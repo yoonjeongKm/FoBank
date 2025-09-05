@@ -2,6 +2,8 @@
 - 🗂️ [ERD](https://www.erdcloud.com/d/DCFnNqbHBPrgFMng9)
 - 🎨 [피그마](https://www.figma.com/files/team/1544231502647030643/all-projects?fuid=1525003154138309164)
 
+** erd는 public으로 권한 설정 시, 한 명만 수정 가능해서 현재 팀 권한으로 되어있습니다. 현재까지의 erd(수정 중)는 아래 사진과 같습니다.
+![erd](ForBank_erd_수정중.png)
 ---
 
 # 프로젝트 소개
