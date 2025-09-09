@@ -16,6 +16,7 @@
  * - 디자인 시스템 구축을 위한 기반
  */
 const colors = {
+  black: '#000000',
   primaryBlue1: '#4A84FF',
   primaryBlue2: '#246EFF',
   errorColor: '#DD5657',
