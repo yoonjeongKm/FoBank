@@ -9,7 +9,7 @@ export default function NoticeLayout() {
       }}
     >
       <Stack.Screen
-        name="index"
+        name="NoticePage"
         options={{
           headerShown: false,
           title: '공지 홈 화면',
