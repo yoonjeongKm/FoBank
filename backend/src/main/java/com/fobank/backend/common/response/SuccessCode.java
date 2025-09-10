@@ -1,0 +1,21 @@
+package com.fobank.backend.common.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@AllArgsConstructor
+public enum SuccessCode {
+
+    //200 OK
+    MEDIA_UPLOAD_SUCCESS(200,HttpStatus.OK,"서버에 성공적으로 저장되었습니다."),
+
+    //201 CREATED
+    UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
+    ;
+
+    private final int code;
+    private final HttpStatus httpStatus;
+    private final String message;
+}
