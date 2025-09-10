@@ -6,9 +6,6 @@ export default function AssetLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: {
-          backgroundColor: colors.backGroundColor2,
-        },
       }}
     >
       <Stack.Screen

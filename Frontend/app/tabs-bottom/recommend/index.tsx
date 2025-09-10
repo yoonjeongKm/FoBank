@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 export default function RecommendScreen() {
   return (
     <SafeAreaView>
-      <Text>공지 홈 화면</Text>
+      <Text>추천 홈 화면</Text>
     </SafeAreaView>
   );
 }
