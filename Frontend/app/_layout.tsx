@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import './global.css';
+import { colors } from '@/constants/colors';
 
 export default function RootLayout() {
   return <RootNavigator />;
@@ -8,7 +9,11 @@ export default function RootLayout() {
 
 function RootNavigator() {
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
       <Stack.Screen name="tabs-bottom" options={{ headerShown: false }} />
     </Stack>
   );

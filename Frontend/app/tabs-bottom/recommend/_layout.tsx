@@ -6,9 +6,6 @@ export default function RecommendLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: {
-          backgroundColor: colors.backGroundColor2,
-        },
       }}
     >
       <Stack.Screen
