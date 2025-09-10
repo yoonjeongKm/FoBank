@@ -1,10 +1,10 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text } from 'react-native';
+import RecommendTab from '@/app/tabs-bottom/recommend/RecommendTab';
 
 export default function RecommendScreen() {
   return (
-    <SafeAreaView>
-      <Text>추천 홈 화면</Text>
+    <SafeAreaView style={{ flex: 1 }}>
+      <RecommendTab />
     </SafeAreaView>
   );
 }
