@@ -9,7 +9,7 @@ export default function QRLayout() {
       }}
     >
       <Stack.Screen
-        name="index"
+        name="QrPage"
         options={{
           headerShown: false,
           title: 'QR 홈 화면',
