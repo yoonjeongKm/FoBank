@@ -1,13 +1,8 @@
 import { Stack } from 'expo-router';
-import { colors } from '@/constants/colors';
 
 export default function QRLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
+    <Stack initialRouteName="QrPage">
       <Stack.Screen
         name="QrPage"
         options={{

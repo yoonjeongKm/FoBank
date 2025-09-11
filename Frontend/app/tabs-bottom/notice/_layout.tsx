@@ -3,11 +3,7 @@ import { colors } from '@/constants/colors';
 
 export default function NoticeLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
+    <Stack initialRouteName="NoticePage">
       <Stack.Screen
         name="NoticePage"
         options={{
