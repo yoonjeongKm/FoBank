@@ -3,11 +3,7 @@ import { colors } from '@/constants/colors';
 
 export default function AssetLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
+    <Stack initialRouteName="AssetPage">
       <Stack.Screen
         name="AssetPage"
         options={{
