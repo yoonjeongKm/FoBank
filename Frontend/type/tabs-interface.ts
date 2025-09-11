@@ -1,8 +1,14 @@
-import React from 'react';
+import { ComponentType } from 'react';
 
-interface RecommendTabs {
+interface RecommendTabProps {
   key: string;
   name: string;
-  component: React.ComponentType;
+  component: ComponentType<any>;
 }
-export { RecommendTabs };
+
+interface TabsProps {
+  tabsItems: RecommendTabProps[];
+  initialRouteName?: string;
+}
+
+export { RecommendTabProps, TabsProps };

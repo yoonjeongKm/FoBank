@@ -1,18 +1,19 @@
 import { Stack } from 'expo-router';
 
 import './global.css';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function RootLayout() {
-  return <RootNavigator />;
+  return (
+    <GestureHandlerRootView>
+      <RootNavigator />
+    </GestureHandlerRootView>
+  );
 }
 
 function RootNavigator() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
+    <Stack initialRouteName="tabs-bottom">
       <Stack.Screen name="tabs-bottom" options={{ headerShown: false }} />
     </Stack>
   );
