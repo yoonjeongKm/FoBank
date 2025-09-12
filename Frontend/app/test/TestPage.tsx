@@ -1,9 +1,10 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 import React, { useState } from 'react';
 import ModalBottom from '@/features/shared/components/layout/ModalBottom';
 import { MaterialIcons } from '@expo/vector-icons';
 import CheckBox from '@/features/shared/components/ui/CheckBox';
+import { router } from 'expo-router';
 
 export default function TestScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -21,6 +22,9 @@ export default function TestScreen() {
       >
         <Text className="text-lg font-semibold text-white">모달 열기 (아이콘)</Text>
       </TouchableOpacity>
+      <Pressable onPress={() => router.push('/common/LoadingPage')}>
+        <Text>로딩페이지로 이동</Text>
+      </Pressable>
       {/* 아이콘이 있는 모달 예시 */}
       <ModalBottom
         isVisible={isModalVisible}
