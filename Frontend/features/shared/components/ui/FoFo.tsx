@@ -1,6 +1,10 @@
-import React from 'react';
-import FoFoImage from '@/assets/svg/FoFo.svg';
+import { Image, View } from 'react-native';
+import FoFoImage from '@/assets/png/FoFo.png';
 
-export default function FoFoSvg() {
-  return <FoFoImage width={100} height={100} />;
+export default function FoFoPng() {
+  return (
+    <View className="h-full w-full items-center justify-center">
+      <Image source={FoFoImage} className={'h-24 w-24'} resizeMode="contain" />
+    </View>
+  );
 }
