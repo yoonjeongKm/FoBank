@@ -1,9 +1,8 @@
-// app/tabs-bottom/recommend/RecommendTab.tsx
 import TabsTop from '@/features/shared/components/layout/TabsTop';
 import { assetTabsScreen } from '@/config/tap-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-function RecommendTab() {
+function RecommendMainPage() {
   return (
     <SafeAreaView className={'flex-1 bg-white'}>
       <TabsTop tabsItems={assetTabsScreen} initialRouteName="Card" />
@@ -11,4 +10,4 @@ function RecommendTab() {
   );
 }
 
-export default RecommendTab;
+export default RecommendMainPage;
