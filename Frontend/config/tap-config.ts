@@ -1,4 +1,4 @@
-import { RecommendTabProps } from '@/type/tabs-interface';
+import { RecommendTabProps } from '@/features/shared/type/tabs-interface';
 import CardPage from '@/app/tabs-bottom/recommend/CardPage';
 import AccountPage from '@/app/tabs-bottom/recommend/AccountPage';
 

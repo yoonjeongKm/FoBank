@@ -1,6 +1,6 @@
 // hooks/useTabsTop.ts
 import { useState } from 'react';
-import { RecommendTabProps } from '@/type/tabs-interface';
+import { RecommendTabProps } from '@/features/shared/type/tabs-interface';
 
 export function useTabsTop(tabsItems: RecommendTabProps[], initialRouteName?: string) {
   const [activeTab, setActiveTab] = useState(initialRouteName ?? tabsItems[0].key);
