@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { colors } from '@/constants/colors';
-import { CheckBoxProps } from '@/type/check-interface';
+import { CheckBoxProps } from '@/features/shared/type/check-interface';
 
 export default function CheckBox({
   checked,
