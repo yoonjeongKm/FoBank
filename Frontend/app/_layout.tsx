@@ -15,6 +15,7 @@ function RootNavigator() {
   return (
     <Stack initialRouteName="tabs-bottom">
       <Stack.Screen name="tabs-bottom" options={{ headerShown: false }} />
+      <Stack.Screen name="common" options={{ headerShown: false }} />
     </Stack>
   );
 }
