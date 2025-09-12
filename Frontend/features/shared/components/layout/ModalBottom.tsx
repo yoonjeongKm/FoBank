@@ -5,10 +5,10 @@ import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { ModalBottomProps } from '@/type/modal-interface';
+import { ModalBottomProps } from '@/features/shared/type/modal-interface';
 import { colors } from '@/constants/colors';
 import { Entypo } from '@expo/vector-icons';
-import { useModalBottom } from '@/hooks/useModalBottom';
+import { useModalBottom } from '@/features/shared/hooks/useModalBottom';
 
 /**
  * ModalBottom 컴포넌트
