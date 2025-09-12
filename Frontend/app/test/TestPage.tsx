@@ -1,9 +1,9 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TouchableOpacity, View } from 'react-native';
 import React, { useState } from 'react';
-import ModalBottom from '@/components/common/ModalBottom';
+import ModalBottom from '@/features/shared/components/layout/ModalBottom';
 import { MaterialIcons } from '@expo/vector-icons';
-import CheckBox from '@/components/common/CheckBox';
+import CheckBox from '@/features/shared/components/ui/CheckBox';
 
 export default function TestScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
