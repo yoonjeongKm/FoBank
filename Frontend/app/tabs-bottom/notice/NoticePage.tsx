@@ -1,10 +1,9 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from 'react-native';
+import NoticeMainPage from '@/features/notice/page/NoticeMainPage';
 
 export default function NoticeScreen() {
   return (
-    <SafeAreaView>
-      <Text>공지 홈 화면</Text>
-    </SafeAreaView>
+    <NoticeMainPage/>
   );
 }
