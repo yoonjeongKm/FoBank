@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import ModalBottom from '@/features/shared/components/layout/ModalBottom';
-import { Button } from '@/features/shared/components/ui/Button';
-import CheckBox from '@/features/shared/components/ui/CheckBox';
+import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
+import { Button } from '@/features/shared/components/ui/button/Button';
+import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
+import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 
 export default function TestScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -13,6 +14,19 @@ export default function TestScreen() {
   const [checked, setChecked] = useState(false);
   const onToggle = () => setChecked(!checked);
   const icon = <CheckBox checked={checked} onToggle={onToggle} />;
+
+  // 태그 상태 관리
+  // 실제 사용할때는 이렇게 만약 클릭된 태그라면 배열에 추가, 취소되면 배열에서 삭제 이런식으로 구상해주면 될듯
+  const [tags, setTags] = useState([
+    { text: 'React', cancel: true },
+    { text: 'Native', cancel: true },
+    { text: 'Expo', cancel: false },
+    { text: 'Tailwind', cancel: false },
+  ]);
+
+  const handleRemoveTag = (text: string) => {
+    setTags((prev) => prev.filter((tag) => tag.text !== text));
+  };
 
   return (
     <View className="flex-1 bg-transparent">
@@ -58,34 +72,12 @@ export default function TestScreen() {
         {/* Half-Width */}
         <View className="gap-2">
           <Text className="body-sm-medium">Half Width</Text>
-
-          {/* Small */}
           <View className="flex-row gap-2">
             <Button variant="secondary" size="sm" className="flex-1">
-              <Text className={'body-sm-bold'}>취소</Text>
+              <Text className="body-sm-bold">취소</Text>
             </Button>
             <Button variant="primary" size="sm" className="flex-1">
-              <Text className={'body-sm-bold'}>확인</Text>
-            </Button>
-          </View>
-
-          {/* Medium */}
-          <View className="flex-row gap-2">
-            <Button variant="secondary" size="md" className="flex-1">
-              <Text className={'body-md-bold'}>취소</Text>
-            </Button>
-            <Button variant="primary" size="md" className="flex-1">
-              <Text className={'body-md-bold'}>확인</Text>
-            </Button>
-          </View>
-
-          {/* Large */}
-          <View className="flex-row gap-2">
-            <Button variant="secondary" size="lg" className="flex-1">
-              <Text className={'title-lg-bold'}>취소</Text>
-            </Button>
-            <Button variant="primary" size="lg" className="flex-1">
-              <Text className={'title-lg-bold'}>확인</Text>
+              <Text className="body-sm-bold">확인</Text>
             </Button>
           </View>
         </View>
@@ -101,6 +93,21 @@ export default function TestScreen() {
           </Button>
         </View>
 
+        {/* Tag */}
+        <View className="gap-2">
+          <Text className="body-sm-medium">Tag</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {tags.map((tag) => (
+              <Tag
+                key={tag.text}
+                text={tag.text}
+                cancel={tag.cancel}
+                onCancel={tag.cancel ? () => handleRemoveTag(tag.text) : undefined}
+              />
+            ))}
+          </View>
+        </View>
+
         {/* 모달 열기 버튼 */}
         <Pressable
           className="mt-4 items-center rounded-lg bg-green-500 px-8 py-4"
@@ -111,7 +118,7 @@ export default function TestScreen() {
 
         {/* 페이지 이동 예시 */}
         <Pressable onPress={() => router.push('/common/LoadingPage')}>
-          <Text className="text-blue-500 ">로딩페이지로 이동</Text>
+          <Text className="text-blue-500">로딩페이지로 이동</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/common/CompletePage')}>
           <Text className="text-blue-500">완료페이지로 이동</Text>
@@ -130,7 +137,6 @@ export default function TestScreen() {
             <Text className="font-medium text-gray-700">거래 알림</Text>
             <MaterialIcons name="toggle-on" size={24} color="#4F46E5" />
           </Pressable>
-
           <Pressable className="flex-row items-center justify-between rounded-lg bg-gray-50 p-4">
             <Text className="font-medium text-gray-700">마케팅 수신 동의</Text>
             <MaterialIcons name="toggle-off" size={24} color="#9CA3AF" />
