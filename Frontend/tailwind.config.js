@@ -39,10 +39,10 @@ module.exports = {
     },
   },
   plugins: [
+    // Text 사이즈 정의
     plugin(function ({ addUtilities }) {
       const textUtils = {
         // Display (32px, 140%)
-        //
         '.display-xxl-bold': makeFont(32, 140, 'Bold'),
         '.display-xxl-medium': makeFont(32, 140, 'Medium'),
         '.display-xxl-regular': makeFont(32, 140, 'Regular'),
@@ -84,4 +84,5 @@ module.exports = {
       addUtilities(textUtils, ['responsive']);
     }),
   ],
+
 };
