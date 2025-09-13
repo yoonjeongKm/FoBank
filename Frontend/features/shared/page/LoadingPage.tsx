@@ -1,6 +1,6 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, View } from 'react-native';
 import { LoadingPageProps } from '@/features/shared/type/loading-interface';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoadingPage({ content, components }: LoadingPageProps) {
   return (
