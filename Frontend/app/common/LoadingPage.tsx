@@ -1,5 +1,5 @@
-import LoadingPage from '@/features/shared/page/LoadingPage';
-import FoFoSvg from '@/features/shared/components/ui/FoFo';
+import LoadingPage from '@/features/shared/page/loading/LoadingPage';
+import FoFoSvg from '@/features/shared/components/ui/FoFo/FoFo';
 
 export default function LoadingScreen() {
   return (

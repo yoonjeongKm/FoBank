@@ -1,6 +1,6 @@
 import { View, Text, Pressable } from 'react-native';
-import { TabsProps } from '@/features/shared/type/tabs-interface';
-import { useTabsTop } from '@/features/shared/hooks/useTabsTop';
+import { TabsProps } from './TabsTop.types';
+import { useTabsTop } from '@/features/shared/components/layout/tabs-bottom/useTabsTop';
 
 function TabsTop({ tabsItems, initialRouteName }: TabsProps) {
   const { activeTab, setActiveTab, getActiveComponent } = useTabsTop(tabsItems, initialRouteName);

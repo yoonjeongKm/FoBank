@@ -1,4 +1,4 @@
-import TabsTop from '@/features/shared/components/layout/TabsTop';
+import TabsTop from '@/features/shared/components/layout/tabs-bottom/TabsTop';
 import { assetTabsScreen } from '@/config/tap-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
