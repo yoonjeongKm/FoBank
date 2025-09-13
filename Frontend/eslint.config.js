@@ -57,8 +57,8 @@ module.exports = defineConfig([
         },
       ],
 
-      // import type { Foo } from 'bar' 형태 권장 → 타입과 값의 import 구분을 명확히
-      '@typescript-eslint/consistent-type-imports': ['warn', { prefer: 'type-imports' }],
+      // import types { Foo } from 'bar' 형태 권장 → 타입과 값의 import 구분을 명확히
+      '@typescript-eslint/consistent-type-imports': ['warn', { prefer: 'types-imports' }],
 
       // import/export 정렬 자동화(읽기성 향상)
       'simple-import-sort/imports': 'warn',
