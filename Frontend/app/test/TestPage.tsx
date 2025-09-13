@@ -1,13 +1,11 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pressable, Text, ScrollView, View } from 'react-native';
-import React, { useState } from 'react';
-import ModalBottom from '@/features/shared/components/layout/ModalBottom';
 import { MaterialIcons } from '@expo/vector-icons';
-import CheckBox from '@/features/shared/components/ui/CheckBox';
 import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
-// ✅ 커스텀 버튼 컴포넌트 import
+import ModalBottom from '@/features/shared/components/layout/ModalBottom';
 import { Button } from '@/features/shared/components/ui/Button';
+import CheckBox from '@/features/shared/components/ui/CheckBox';
 
 export default function TestScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -17,7 +15,7 @@ export default function TestScreen() {
   const icon = <CheckBox checked={checked} onToggle={onToggle} />;
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+    <View className="flex-1 bg-transparent">
       <ScrollView className="flex-1 p-4" contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <Text className="mb-2 title-lg-bold">컴포넌트 테스트 페이지</Text>
 
@@ -39,13 +37,13 @@ export default function TestScreen() {
         <View className="gap-2">
           <Text className="body-sm-medium">Sizes</Text>
           <Button variant="primary" size="sm">
-            Small 버튼
+            <Text className="body-sm-bold">Small 버튼</Text>
           </Button>
           <Button variant="primary" size="md">
-            Medium 버튼
+            <Text className="body-md-bold">Medium 버튼</Text>
           </Button>
           <Button variant="primary" size="lg">
-            Large 버튼
+            <Text className="title-lg-bold">Large 버튼</Text>
           </Button>
         </View>
 
@@ -57,37 +55,37 @@ export default function TestScreen() {
           </Button>
         </View>
 
-        {/* Half Width */}
+        {/* Half-Width */}
         <View className="gap-2">
           <Text className="body-sm-medium">Half Width</Text>
 
           {/* Small */}
           <View className="flex-row gap-2">
             <Button variant="secondary" size="sm" className="flex-1">
-              취소 (sm)
+              <Text className={'body-sm-bold'}>취소</Text>
             </Button>
             <Button variant="primary" size="sm" className="flex-1">
-              확인 (sm)
+              <Text className={'body-sm-bold'}>확인</Text>
             </Button>
           </View>
 
           {/* Medium */}
           <View className="flex-row gap-2">
             <Button variant="secondary" size="md" className="flex-1">
-              취소 (md)
+              <Text className={'body-md-bold'}>취소</Text>
             </Button>
             <Button variant="primary" size="md" className="flex-1">
-              확인 (md)
+              <Text className={'body-md-bold'}>확인</Text>
             </Button>
           </View>
 
           {/* Large */}
           <View className="flex-row gap-2">
             <Button variant="secondary" size="lg" className="flex-1">
-              취소 (lg)
+              <Text className={'title-lg-bold'}>취소</Text>
             </Button>
             <Button variant="primary" size="lg" className="flex-1">
-              확인 (lg)
+              <Text className={'title-lg-bold'}>확인</Text>
             </Button>
           </View>
         </View>
@@ -113,7 +111,7 @@ export default function TestScreen() {
 
         {/* 페이지 이동 예시 */}
         <Pressable onPress={() => router.push('/common/LoadingPage')}>
-          <Text className="text-blue-500">로딩페이지로 이동</Text>
+          <Text className="text-blue-500 ">로딩페이지로 이동</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/common/CompletePage')}>
           <Text className="text-blue-500">완료페이지로 이동</Text>
@@ -139,6 +137,6 @@ export default function TestScreen() {
           </Pressable>
         </View>
       </ModalBottom>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -11,6 +11,8 @@ import clsx from 'clsx';
  * - disabled: true → 버튼 비활성화 (opacity 50%)
  * - onPress: 버튼 클릭 이벤트 핸들러
  * - className: Tailwind 클래스 추가 (외부에서 커스터마이징 가능)
+ * - <Text></Text> 태그에 className 으로 text의 사이즈를 정하고 감싸서 사용하는거를 추천
+ * * ex ) <Text className="body-md-bold">Medium 버튼</Text>
  */
 type ButtonProps = {
   children: React.ReactNode;
