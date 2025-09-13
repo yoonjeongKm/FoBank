@@ -4,12 +4,15 @@ import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AntDesign } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
+import { QueryProvider } from '@/features/shared/providers/QueryProvider';
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView className="flex-1">
-      <RootNavigator />
-    </GestureHandlerRootView>
+    <QueryProvider>
+      <GestureHandlerRootView className="flex-1">
+        <RootNavigator />
+      </GestureHandlerRootView>
+    </QueryProvider>
   );
 }
 
