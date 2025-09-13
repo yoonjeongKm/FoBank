@@ -6,7 +6,7 @@ export default function CommonLayout() {
       <Stack.Screen
         name="LoadingPage"
         options={{
-          headerShown: true,
+          headerShown: false,
           title: '로딩 화면',
         }}
       />
