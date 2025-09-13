@@ -14,7 +14,7 @@ export default function TestScreen() {
   const icon = <CheckBox checked={checked} onToggle={onToggle}></CheckBox>;
 
   return (
-    <SafeAreaView className={'flex-1'}>
+    <View className={'flex-1'}>
       <Text>테스트 화면</Text>
       <TouchableOpacity
         className="rounded-lg bg-green-500 px-8 py-4"
@@ -24,6 +24,9 @@ export default function TestScreen() {
       </TouchableOpacity>
       <Pressable onPress={() => router.push('/common/LoadingPage')}>
         <Text>로딩페이지로 이동</Text>
+      </Pressable>
+      <Pressable onPress={() => router.push('/common/CompletePage')}>
+        <Text>완료페이지로 이동</Text>
       </Pressable>
       {/* 아이콘이 있는 모달 예시 */}
       <ModalBottom
@@ -45,6 +48,6 @@ export default function TestScreen() {
           </TouchableOpacity>
         </View>
       </ModalBottom>
-    </SafeAreaView>
+    </View>
   );
 }

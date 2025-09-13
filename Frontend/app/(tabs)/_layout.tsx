@@ -13,10 +13,10 @@ export default function TabsBottomLayout() {
         headerShown: false, // 헤더 출력, 미출력
         tabBarShowLabel: false, // tabBar의 label 을 숨겨주는 기능
       }}
-      initialRouteName="home"
+      initialRouteName="index"
     >
       <Tabs.Screen
-        name="home"
+        name="index"
         options={{
           title: 'Home',
           tabBarIcon: ({ focused }) => (
