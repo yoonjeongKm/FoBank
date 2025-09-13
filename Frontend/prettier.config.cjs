@@ -1,4 +1,4 @@
-/** @type {import("prettier").Config} */ // JSDoc 타입 힌트: 편집기에서 자동완성/검사 지원
+/** @types {import("prettier").Config} */ // JSDoc 타입 힌트: 편집기에서 자동완성/검사 지원
 module.exports = {
   // CommonJS로 Prettier 설정 객체를 export
 
