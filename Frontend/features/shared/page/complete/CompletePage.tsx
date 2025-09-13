@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import React from 'react';
 import { colors } from '@/constants/colors';
-import { CompletePageProps } from '@/features/shared/type/colplete-interface';
+import { CompletePageProps } from './CompletePage.types';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CompletePage({ content }: CompletePageProps) {

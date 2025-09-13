@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import ModalBottom from '@/features/shared/components/layout/ModalBottom';
-import { Button } from '@/features/shared/components/ui/Button';
-import CheckBox from '@/features/shared/components/ui/CheckBox';
+import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
+import { Button } from '@/features/shared/components/ui/button/Button';
+import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
 
 export default function TestScreen() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -99,6 +99,9 @@ export default function TestScreen() {
           <Button variant="primary" size="md" isLoading>
             로딩 중...
           </Button>
+        </View>
+        <View className="gap-2">
+          <Text className={'body-sm-medium'}>Tag</Text>
         </View>
 
         {/* 모달 열기 버튼 */}
