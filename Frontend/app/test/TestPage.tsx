@@ -25,6 +25,9 @@ export default function TestScreen() {
       <Pressable onPress={() => router.push('/common/LoadingPage')}>
         <Text>로딩페이지로 이동</Text>
       </Pressable>
+      <Pressable onPress={() => router.push('/common/CompletePage')}>
+        <Text>완료페이지로 이동</Text>
+      </Pressable>
       {/* 아이콘이 있는 모달 예시 */}
       <ModalBottom
         isVisible={isModalVisible}
