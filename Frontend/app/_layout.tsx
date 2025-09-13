@@ -21,7 +21,7 @@ function RootNavigator() {
         headerStyle: {
           backgroundColor: 'white', // 헤더 배경색
         },
-        headerTintColor: 'black',   // 헤더 텍스트/아이콘 색
+        headerTintColor: 'black', // 헤더 텍스트/아이콘 색
         headerTitleStyle: {
           fontSize: 20,
           fontWeight: 'bold',
@@ -34,14 +34,8 @@ function RootNavigator() {
       })}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="common"
-        options={{ headerShown: true, title: '' }}
-      />
-      <Stack.Screen
-        name="test"
-        options={{ headerShown: true, title: '' }}
-      />
+      <Stack.Screen name="common" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }
