@@ -1,14 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { TextInput } from 'react-native';
-import { UseFormReturn } from 'react-hook-form';
-import { SearchNoticeRequest } from '@/features/notice/types/notice.dto';
+import { UseNoticeInputFocusProps } from '@/features/notice/types/notice.props';
 
-interface UseNoticeFocusProps {
-  methods: UseFormReturn<SearchNoticeRequest>;
-}
-
-export function useNoticeFocus({ methods }: UseNoticeFocusProps) {
+export function useNoticeInputFocus({ methods }: UseNoticeInputFocusProps) {
   const isFocused = useIsFocused();
   const inputRef = useRef<TextInput>(null);
 

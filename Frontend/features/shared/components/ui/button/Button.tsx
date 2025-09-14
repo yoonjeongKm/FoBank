@@ -44,11 +44,7 @@ export function Button({
         className,
       )}
     >
-      {isLoading ? (
-        <ActivityIndicator color="#fff" />
-      ) : (
-        <Text className="font-medium">{children}</Text>
-      )}
+      {isLoading ? <ActivityIndicator color="#fff" /> : children}
     </Pressable>
   );
 }
