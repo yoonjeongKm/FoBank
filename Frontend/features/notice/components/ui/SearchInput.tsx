@@ -2,10 +2,7 @@ import React, { forwardRef } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { TextInput } from 'react-native';
 import InputField from './InputField';
-
-interface SearchInputProps {
-  onSubmitEditing?: () => void;
-}
+import { SearchInputProps } from '@/features/notice/types/notice.props';
 
 const SearchInput = forwardRef<TextInput, SearchInputProps>((props, ref) => {
   const { control } = useFormContext();
