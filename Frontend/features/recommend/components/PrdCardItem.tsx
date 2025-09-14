@@ -1,15 +1,16 @@
-import { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
 import { Image, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
+import { CardPrdItemProps } from '@/features/recommend/types/card/cardPrd.props';
 
-export default function CardPrdItem({
+export default function PrdCardItem({
   cardUniqueNo,
   cardPrdNm,
   cardPrdDscrpt,
   baselinePerformance,
   cardPrdLogoUrl,
-}: CardProduct) {
+  className,
+}: CardPrdItemProps) {
   return (
     <Pressable
       onPress={() =>
@@ -18,19 +19,18 @@ export default function CardPrdItem({
           params: { id: String(cardUniqueNo) },
         })
       }
+      className={className}
     >
       <View className="flex flex-row items-center justify-start gap-4">
-        <View>
-          <Image source={cardPrdLogoUrl}></Image>
-        </View>
-        <View className={'flex gap-1'}>
-          <Text className={'title-lg-bold'}>{cardPrdNm}</Text>
+        <View>{cardPrdLogoUrl && <Image source={cardPrdLogoUrl} />}</View>
+        <View className="flex gap-1">
+          <Text className="title-lg-bold">{cardPrdNm}</Text>
           <Text>{cardPrdDscrpt}</Text>
-          <View className="flex self-start">
-            <Tag text={baselinePerformance} />
+          <View className="self-start">
+            {baselinePerformance && <Tag text={baselinePerformance} />}
           </View>
           <View className="flex flex-row gap-3">
-            {cardPrdDscrpt.split(',').map((desc, idx) => (
+            {cardPrdDscrpt?.split(',').map((desc, idx) => (
               <Text key={idx} className="text-customGray1 body-sm-regular">
                 {desc.trim()}
               </Text>

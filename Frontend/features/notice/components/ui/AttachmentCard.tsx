@@ -14,7 +14,10 @@ export default function AttachmentCard({ file }: AttachmentCardProps) {
       <View>
         <Text className="text-sm font-medium">{file.fileNm}</Text>
         <Text className="text-xs text-gray-500">
-          {file.fileExt.toUpperCase()} • {(file.fileSizeBytes / 1024).toFixed(1)} KB
+          {file.fileExt?.toUpperCase() ?? 'N/A'} •
+          {file.fileSizeBytes
+            ? `${(file.fileSizeBytes / 1024).toFixed(1)} KB`
+            : 'Unknown size'}{' '}
         </Text>
         {error && <Text className="text-xs text-red-500">{error}</Text>}
       </View>

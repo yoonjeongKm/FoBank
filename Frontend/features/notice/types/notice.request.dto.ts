@@ -12,5 +12,5 @@ export interface NoticeDetailRequest {
 export interface NoticeListRequest {
   page: number;
   size: number;
-  filter: string;
+  filter?: string;
 }
