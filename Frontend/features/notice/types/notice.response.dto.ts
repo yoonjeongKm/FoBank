@@ -7,13 +7,6 @@ export interface SearchNoticeResponse {
   data: NoticeItem[]; // 공지글 검색 결과 목록
 }
 
-// 공지 상세조회 Response
-export interface NoticeDetailResponse {
-  status: number;
-  message: string;
-  data: NoticeDetailItem[]; // 상세 데이터 배열
-}
-
 // 공지 목록 Response
 export interface NoticeListResponse {
   status: number;
@@ -24,4 +17,11 @@ export interface NoticeListResponse {
     total: number;
     acctPrdList: NoticeItem[]; // 공지 item 배열
   };
+}
+
+// 공지 상세조회 Response
+export interface NoticeDetailResponse {
+  status: number;
+  message: string;
+  data: NoticeDetailItem[]; // 상세 데이터 배열
 }
