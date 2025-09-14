@@ -1,12 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import { View, Text } from 'react-native';
+import NoticeDetailPage from '@/features/notice/page/NoticeDetailPage';
 
 export default function NoticeDetailScreen() {
-  const { id } = useLocalSearchParams();
-
-  return (
-    <View>
-      <Text>{id}</Text>
-    </View>
-  );
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <NoticeDetailPage id={Number(id)} />;
 }
