@@ -1,7 +1,7 @@
-import { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
 import { Image, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
+import { CardPrdItemProps } from '@/features/recommend/types/card/cardPrd.props';
 
 export default function CardPrdItem({
   cardUniqueNo,
@@ -9,7 +9,8 @@ export default function CardPrdItem({
   cardPrdDscrpt,
   baselinePerformance,
   cardPrdLogoUrl,
-}: CardProduct) {
+  className,
+}: CardPrdItemProps) {
   return (
     <Pressable
       onPress={() =>
@@ -18,15 +19,16 @@ export default function CardPrdItem({
           params: { id: String(cardUniqueNo) },
         })
       }
+      className={className}
     >
       <View className="flex flex-row items-center justify-start gap-4">
         <View>
-          <Image source={cardPrdLogoUrl}></Image>
+          <Image source={cardPrdLogoUrl} />
         </View>
-        <View className={'flex gap-1'}>
-          <Text className={'title-lg-bold'}>{cardPrdNm}</Text>
+        <View className="flex gap-1">
+          <Text className="title-lg-bold">{cardPrdNm}</Text>
           <Text>{cardPrdDscrpt}</Text>
-          <View className="flex self-start">
+          <View className="self-start">
             <Tag text={baselinePerformance} />
           </View>
           <View className="flex flex-row gap-3">
