@@ -16,7 +16,7 @@ export function useCardPrdList(params: GetCardPrdListRequest) {
 }
 
 // 카드 상품 상세 조회
-export function useCardDetail(cardUniqueNo: string) {
+export function useCardPrdDetail(cardUniqueNo: string) {
   return useQuery<GetCardPrdDetailResponse['data']>({
     queryKey: [cardQueryKeys.CARD, cardQueryKeys.CARD_DETAIL, cardUniqueNo],
     queryFn: () => getCardDetail(cardUniqueNo),
