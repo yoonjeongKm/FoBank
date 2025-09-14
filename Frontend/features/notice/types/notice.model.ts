@@ -12,20 +12,20 @@ export interface NoticeAttachment {
   attchId: number; // 첨부 id
   fileNm: string; // 파일명
   url: string; // 파일 URL
-  fileExt: string; // 파일 확장자
-  fileSizeBytes: number; // 파일 크기 (bytes)
+  fileExt: string | null; // 파일 확장자
+  fileSizeBytes: number | null; // 파일 크기 (bytes)
 }
 // 상세 공지 객체
 export interface NoticeDetailItem {
   noticeId: number; // 공지 id
   title: string; // 제목
-  smryText: string; // 요약 텍스트
-  contentText: string; // 본문 내용
-  noticeCreatedAt: string; // 생성 일시 (ISO 8601)
-  updatedAt: string; // 수정 일시 (ISO 8601)
+  smryText: string | null; // 요약 텍스트
+  contentText: string | null; // 본문 내용
+  noticeCreatedAt: string; // 생성 일시
+  updatedAt: string | null; // 수정 일시
   ctgId: number; // 카테고리 id
   ctgNm: string; // 카테고리명
-  srcUrl?: string; // 출처 URL (선택)
+  srcUrl: string; // 출처 URL (선택)
   attchCnt: number; // 첨부파일 개수
-  attchList: NoticeAttachment[]; // 첨부파일 목록
+  attchList: NoticeAttachment[] | null; // 첨부파일 목록
 }
