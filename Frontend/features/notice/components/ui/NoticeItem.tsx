@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 import dayjs from 'dayjs';
 
-export default function NoticeCard({ id, title, smrText, category, createdAt }: NoticeCardProps) {
+export default function NoticeItem({ id, title, smrText, category, createdAt }: NoticeCardProps) {
   return (
     <Pressable
       onPress={() =>

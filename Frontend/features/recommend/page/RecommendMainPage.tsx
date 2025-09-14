@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 function RecommendMainPage() {
   return (
-    <SafeAreaView className={'flex-1 bg-white'}>
+    <SafeAreaView className={'flex-1 bg-white'} edges={['top']}>
       <TabsTop tabsItems={assetTabsScreen} initialRouteName="Card" />
     </SafeAreaView>
   );

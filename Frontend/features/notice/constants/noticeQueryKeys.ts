@@ -9,7 +9,7 @@
  * - UPDATE: 공지 수정
  * - DELETE: 공지 삭제
  */
-const queryKeys = {
+const noticeQueryKeys = {
   // ...다른 도메인 키들 (auth, post 등)
 
   NOTICE: 'notice', // 공지 그룹 키
@@ -21,4 +21,4 @@ const queryKeys = {
   NOTICE_DELETE: 'noticeDelete', // 공지 삭제
 };
 
-export { queryKeys };
+export { noticeQueryKeys };
