@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getNoticeDetail, getNoticeList, getSearchResult } from '@/features/notice/api/notice.api';
-import { queryKeys } from '@/features/notice/constants/queryKeys';
+import { noticeQueryKeys } from '@/features/notice/constants/noticeQueryKeys';
 import {
   NoticeDetailRequest,
   NoticeListRequest,
@@ -10,7 +10,7 @@ import { NoticeDetailItem, NoticeItem } from '@/features/notice/types/notice.mod
 
 export function useGetSearchList(params: SearchNoticeRequest) {
   return useQuery<NoticeItem[]>({
-    queryKey: [queryKeys.NOTICE, queryKeys.NOTICE_SEARCH, params.keyword],
+    queryKey: [noticeQueryKeys.NOTICE, noticeQueryKeys.NOTICE_SEARCH, params.keyword],
     queryFn: () => getSearchResult(params),
     enabled: Boolean(params.keyword),
   });
@@ -18,14 +18,14 @@ export function useGetSearchList(params: SearchNoticeRequest) {
 
 export function useGetNoticeList(params: NoticeListRequest) {
   return useQuery<NoticeItem[]>({
-    queryKey: [queryKeys.NOTICE_GET_LIST, params],
+    queryKey: [noticeQueryKeys.NOTICE_GET_LIST, params],
     queryFn: () => getNoticeList(params),
   });
 }
 
 export function useGetNoticeDetail(params: NoticeDetailRequest) {
   return useQuery<NoticeDetailItem[]>({
-    queryKey: [queryKeys.NOTICE_GET_DETAIL, params],
+    queryKey: [noticeQueryKeys.NOTICE_GET_DETAIL, params],
     queryFn: () => getNoticeDetail(params),
     enabled: Boolean(params.noticeId),
   });
