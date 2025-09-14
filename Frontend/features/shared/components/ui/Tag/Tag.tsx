@@ -5,8 +5,8 @@ import React from 'react';
 
 export function Tag({ text, cancel, onCancel }: TagProps) {
   return (
-    <View className="flex-row items-center self-start rounded-xl bg-primaryBlue1 px-2 py-1">
-      <Text className="mr-1 text-white body-sm-bold">{text}</Text>
+    <View className="flex-row items-center justify-center rounded-lg bg-primaryBlue1 px-2 py-1">
+      <Text className="text-white body-xs-medium">{text}</Text>
       {cancel && (
         <Pressable onPress={onCancel}>
           <Entypo name="cross" size={16} color="white" />
