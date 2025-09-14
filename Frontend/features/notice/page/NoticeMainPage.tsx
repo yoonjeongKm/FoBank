@@ -1,17 +1,19 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { FormProvider } from 'react-hook-form';
 import SearchInput from '@/features/notice/components/ui/SearchInput';
 import { useNoticeForm } from '@/features/notice/hooks/useNoticeForm';
 import { useNoticeFocus } from '@/features/notice/hooks/useNoticeFocus';
-import useGetSearch from '@/features/notice/hooks/useSearchNotice';
 import { useState } from 'react';
+import { mockNotices } from '@/features/notice/api/notice.mock';
+import NoticeCard from '@/features/notice/components/ui/NoticeCard';
 
 export default function NoticeMainPage() {
   const methods = useNoticeForm();
   const { inputRef } = useNoticeFocus({ methods });
 
   const [searchKeyword, setSearchKeyword] = useState('');
+  const mockupData = mockNotices;
 
   const handleSearch = () => {
     const keyword = methods.getValues('keyword');
@@ -24,9 +26,16 @@ export default function NoticeMainPage() {
 
   return (
     <FormProvider {...methods}>
-      <SafeAreaView className="flex-1 bg-white px-4">
-        <Text className="title-xl-bold">Notice</Text>
-        <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />
+      <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+        <Text className="px-4 title-xl-bold">Notice</Text>
+        <View className="mt-4 px-4">
+          <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />
+        </View>
+        <ScrollView className="mt-4">
+          {mockupData.map((notice) => (
+            <NoticeCard key={notice.id} {...notice} />
+          ))}
+        </ScrollView>
       </SafeAreaView>
     </FormProvider>
   );
