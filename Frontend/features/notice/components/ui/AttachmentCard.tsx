@@ -1,0 +1,28 @@
+import { Pressable, Text, View, ActivityIndicator } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { useDownloadFile } from '@/features/notice/hooks/useDownloadFile';
+import { AttachmentCardProps } from '@/features/notice/types/notice.props';
+
+export default function AttachmentCard({ file }: AttachmentCardProps) {
+  const { downloadFile, isDownloading, error } = useDownloadFile();
+
+  return (
+    <Pressable
+      onPress={() => downloadFile(file)}
+      className="flex-row items-center justify-between rounded-md border border-gray-300 bg-white p-3 active:opacity-70"
+    >
+      <View>
+        <Text className="text-sm font-medium">{file.fileNm}</Text>
+        <Text className="text-xs text-gray-500">
+          {file.fileExt.toUpperCase()} • {(file.fileSizeBytes / 1024).toFixed(1)} KB
+        </Text>
+        {error && <Text className="text-xs text-red-500">{error}</Text>}
+      </View>
+      {isDownloading ? (
+        <ActivityIndicator size="small" color="gray" />
+      ) : (
+        <MaterialIcons name="file-download" size={24} color="black" />
+      )}
+    </Pressable>
+  );
+}
