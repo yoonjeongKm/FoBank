@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 import { CardPrdItemProps } from '@/features/recommend/types/card/cardPrd.props';
 
-export default function CardPrdItem({
+export default function PrdCardItem({
   cardUniqueNo,
   cardPrdNm,
   cardPrdDscrpt,
@@ -22,17 +22,15 @@ export default function CardPrdItem({
       className={className}
     >
       <View className="flex flex-row items-center justify-start gap-4">
-        <View>
-          <Image source={cardPrdLogoUrl} />
-        </View>
+        <View>{cardPrdLogoUrl && <Image source={cardPrdLogoUrl} />}</View>
         <View className="flex gap-1">
           <Text className="title-lg-bold">{cardPrdNm}</Text>
           <Text>{cardPrdDscrpt}</Text>
           <View className="self-start">
-            <Tag text={baselinePerformance} />
+            {baselinePerformance && <Tag text={baselinePerformance} />}
           </View>
           <View className="flex flex-row gap-3">
-            {cardPrdDscrpt.split(',').map((desc, idx) => (
+            {cardPrdDscrpt?.split(',').map((desc, idx) => (
               <Text key={idx} className="text-customGray1 body-sm-regular">
                 {desc.trim()}
               </Text>

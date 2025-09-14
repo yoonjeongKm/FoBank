@@ -1,4 +1,4 @@
-import { AcctPrdList, Bank } from '@/features/recommend/types/account/accountPrd.model';
+import { AcctProduct, Bank } from '@/features/recommend/types/account/accountPrd.model';
 
 export interface GetAccountPrdListResponse {
   status: number;
@@ -7,7 +7,7 @@ export interface GetAccountPrdListResponse {
     page: number;
     size: number;
     total: number;
-    acctPrdList: AcctPrdList[];
+    acctPrdList: AcctProduct[];
   };
 }
 
