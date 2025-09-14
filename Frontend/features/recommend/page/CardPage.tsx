@@ -1,6 +1,6 @@
 import { ScrollView, Text, View } from 'react-native';
 import { mockCardPrdList } from '@/features/recommend/api/prdCardList.mock';
-import CardPrdItem from '@/features/recommend/components/PrdCardItem';
+import PrdCardItem from '@/features/recommend/components/PrdCardItem';
 
 const cardMockData = mockCardPrdList;
 
@@ -11,7 +11,7 @@ function CardPage() {
 
       <View className="gap-10 px-4 pb-5">
         {cardMockData.map((card) => (
-          <CardPrdItem key={card.cardUniqueNo} {...card} />
+          <PrdCardItem key={card.cardUniqueNo} {...card} />
         ))}
       </View>
     </ScrollView>
