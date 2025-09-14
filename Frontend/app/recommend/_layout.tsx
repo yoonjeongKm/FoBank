@@ -10,6 +10,13 @@ export default function RecommendLayout() {
           title: '[id] 화면',
         }}
       />
+      <Stack.Screen
+        name="account/[id]"
+        options={{
+          headerShown: false,
+          title: '[id] 화면',
+        }}
+      />
     </Stack>
   );
 }
