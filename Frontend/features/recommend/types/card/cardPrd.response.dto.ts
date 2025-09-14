@@ -21,12 +21,12 @@ export interface GetCardPrdDetailResponse {
   data: {
     cardUniqueNo: string;
     cardPrdNm: string;
-    cardPrdDscrpt: string;
-    baselinePerformance: string;
-    cardPrdImgUrl: string;
+    cardPrdDscrpt: string | null;
+    baselinePerformance: string | null;
+    cardPrdImgUrl: string | null;
     createAvail: boolean;
-    cardCreateUrl: string;
-    maxBenefitLimit: string;
+    cardCreateUrl: string | null;
+    maxBenefitLimit: string | null;
     benefit: CardBenefit[];
     cardIssuer: CardIssuer[];
   };
