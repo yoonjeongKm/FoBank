@@ -13,7 +13,7 @@ export default function QrMainPage() {
       <Pressable
         className="mt-4 rounded-xl px-4 py-3"
         style={{ backgroundColor: colors.primaryBlue1 }}
-        onPress={() => router.push('/payment/QrScanner')}
+        onPress={() => router.push('/payment/QrScannerPage')}
       >
         <Text className="font-bold text-white">스캔 시작</Text>
       </Pressable>
