@@ -1,6 +1,7 @@
 import CardImage from '@/assets/png/mockCardImage.png';
+import { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
 
-export const prdCardDetailMock = [
+export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
   {
     cardUniqueNo: '1003112315236123',
     cardPrdNm: '삼성카드 택시&생활',
@@ -24,10 +25,12 @@ export const prdCardDetailMock = [
         dscntRate: '10.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '삼성',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/samsung.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '삼성',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/samsung.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236124',
@@ -46,10 +49,12 @@ export const prdCardDetailMock = [
         dscntRate: '15.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '롯데',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/lotte.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '롯데',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/lotte.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236125',
@@ -74,10 +79,12 @@ export const prdCardDetailMock = [
         dscntRate: '10.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: 'KB국민',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/kb.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: 'KB국민',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/kb.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236126',
@@ -102,10 +109,12 @@ export const prdCardDetailMock = [
         dscntRate: '20.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '신한',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/shinhan.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '신한',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/shinhan.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236127',
@@ -124,10 +133,12 @@ export const prdCardDetailMock = [
         dscntRate: '2.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '현대',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/hyundai.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '현대',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/hyundai.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236128',
@@ -146,10 +157,12 @@ export const prdCardDetailMock = [
         dscntRate: '3.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '하나',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/hana.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '하나',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/hana.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236129',
@@ -168,10 +181,12 @@ export const prdCardDetailMock = [
         dscntRate: '10.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: 'NH농협',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/nh.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: 'NH농협',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/nh.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236130',
@@ -190,10 +205,12 @@ export const prdCardDetailMock = [
         dscntRate: '15.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '우리',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/woori.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '우리',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/woori.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236131',
@@ -218,10 +235,12 @@ export const prdCardDetailMock = [
         dscntRate: '10.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '카카오뱅크',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/kakao.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '카카오뱅크',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/kakao.png',
+      },
+    ],
   },
   {
     cardUniqueNo: '1003112315236132',
@@ -240,9 +259,11 @@ export const prdCardDetailMock = [
         dscntRate: '1.0',
       },
     ],
-    cardIssuer: {
-      cardIssuerNm: '토스뱅크',
-      cardIssuerLogoUrl: 'https://www.example.com/logo/toss.png',
-    },
+    cardIssuer: [
+      {
+        cardIssuerNm: '토스뱅크',
+        cardIssuerLogoUrl: 'https://www.example.com/logo/toss.png',
+      },
+    ],
   },
 ];
