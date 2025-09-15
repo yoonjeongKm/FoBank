@@ -20,5 +20,5 @@ export interface CardBenefit {
 
 export interface CardIssuer {
   cardIssuerNm: string;
-  cardIssuerLogoUrl: string;
+  cardIssuerLogoUrl: ImageSourcePropType; // 추후에 수정
 }
