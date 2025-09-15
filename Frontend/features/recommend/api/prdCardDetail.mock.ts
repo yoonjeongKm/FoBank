@@ -1,5 +1,6 @@
 import CardImage from '@/assets/png/mockCardImage.png';
 import { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
+import BankLogoImage from '@/assets/png/mockAccountImage.png';
 
 export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
   {
@@ -28,7 +29,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     cardIssuer: [
       {
         cardIssuerNm: '삼성',
-        cardIssuerLogoUrl: 'https://www.example.com/logo/samsung.png',
+        cardIssuerLogoUrl: BankLogoImage,
       },
     ],
   },

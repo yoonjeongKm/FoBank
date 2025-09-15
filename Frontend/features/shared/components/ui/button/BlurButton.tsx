@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button } from '@/features/shared/components/ui/button/Button';
@@ -12,8 +12,11 @@ type BlurButtonProps = {
 export default function BlurButton({ children, onPress }: BlurButtonProps) {
   return (
     <View className="absolute bottom-0 left-0 right-0 h-[120px]">
-      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
-
+      <BlurView
+        intensity={Platform.OS === 'ios' ? 2 : 30} // iOS는 낮게
+        tint="light"
+        style={StyleSheet.absoluteFillObject}
+      />
       <LinearGradient
         colors={[
           'rgba(255,255,255,1.0)',
