@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { getNoticeDetail, getNoticeList, getSearchResult } from '@/features/notice/api/notice.api';
 import { noticeQueryKeys } from '@/features/notice/constants/noticeQueryKeys';
+import { NoticeDetailItem, NoticeItem } from '@/features/notice/types/notice.model';
 import {
   NoticeDetailRequest,
   NoticeListRequest,
   SearchNoticeRequest,
 } from '@/features/notice/types/notice.request.dto';
-import { NoticeDetailItem, NoticeItem } from '@/features/notice/types/notice.model';
 
 export function useGetSearchList(params: SearchNoticeRequest) {
   return useQuery<NoticeItem[]>({
