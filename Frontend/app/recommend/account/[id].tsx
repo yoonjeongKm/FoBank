@@ -3,7 +3,7 @@ import { prdAccountDetailMock } from '@/features/recommend/api/prdAccountDetail.
 import AccountDetailPage from '@/features/recommend/page/AccountDetailPage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function CardDetailPage() {
+export default function AccoutDetailScreen() {
   const { id } = useLocalSearchParams();
 
   // 해당 페이지 정보 가져오기

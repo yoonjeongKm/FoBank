@@ -3,6 +3,7 @@ import {
   CardIssuer,
   CardProduct,
 } from '@/features/recommend/types/card/cardPrd.model';
+import { ImageSourcePropType } from 'react-native';
 
 export interface GetCardPrdListResponse {
   status: number; // HTTP 상태 코드
@@ -23,7 +24,7 @@ export interface GetCardPrdDetailResponse {
     cardPrdNm: string;
     cardPrdDscrpt: string | null;
     baselinePerformance: string | null;
-    cardPrdImgUrl: string | null;
+    cardPrdImgUrl: ImageSourcePropType | null;
     createAvail: boolean;
     cardCreateUrl: string | null;
     maxBenefitLimit: string | null;

@@ -1,8 +1,5 @@
 import { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
 import { Image, Linking, ScrollView, Text, View, StyleSheet } from 'react-native';
-import { Button } from '@/features/shared/components/ui/button/Button';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import BlurButton from '@/features/shared/components/ui/button/BlurButton';
 
 export default function AccountDetailPage({
