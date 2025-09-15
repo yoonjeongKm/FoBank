@@ -1,13 +1,28 @@
 import { useLocalSearchParams } from 'expo-router';
-import { View, Text } from 'react-native';
+import { prdAccountDetailMock } from '@/features/recommend/api/prdAccountDetail.mock';
+import AccountDetailPage from '@/features/recommend/page/AccountDetailPage';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CardDetailPage() {
   const { id } = useLocalSearchParams();
 
+  // 해당 페이지 정보 가져오기
+  const accountDetail = prdAccountDetailMock.filter(
+    (account) => account.acctPrdId === Number(id),
+  )[0];
+
   return (
-    <View className="flex-1 items-center justify-center bg-white">
-      <Text className="title-lg-bold">Account Detail</Text>
-      <Text className="body-md-regular">선택한 계좌 ID: {id}</Text>
-    </View>
+    <SafeAreaView className={'flex-1'} edges={['bottom']}>
+      <AccountDetailPage
+        acctPrdId={accountDetail.acctPrdId}
+        bank={accountDetail.bank}
+        acctNm={accountDetail.acctNm}
+        basisInterRate={accountDetail.basisInterRate}
+        maxInterRate={accountDetail.maxInterRate}
+        acctPrdInterRateDscprt={accountDetail.acctPrdInterRateDscprt}
+        eligibilityCriteria={accountDetail.eligibilityCriteria}
+        acctCreateUrl={accountDetail.acctCreateUrl}
+      />
+    </SafeAreaView>
   );
 }
