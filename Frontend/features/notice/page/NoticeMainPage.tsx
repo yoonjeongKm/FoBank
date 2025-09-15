@@ -37,7 +37,7 @@ export default function NoticeMainPage() {
   return (
     <FormProvider {...methods}>
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-        <Text className="px-4 title-xl-bold">Notice</Text>
+        <Text className="px-4 pt-4 title-xl-bold">Notice</Text>
         <View className="mt-4 px-4">
           <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />
         </View>
