@@ -2,7 +2,7 @@ import { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
 import CardImage from '@/assets/png/mockCardImage.png';
 export const mockCardPrdList: CardProduct[] = [
   {
-    cardUniqueNo: '1003112315236001',
+    cardUniqueNo: '1003112315236123',
     cardPrdNm: '삼성 생활카드',
     cardPrdDscrpt: '생활 20% 할인, 교통 10% 할인',
     baselinePerformance: '700000',
@@ -12,7 +12,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '13000',
   },
   {
-    cardUniqueNo: '1003112315236002',
+    cardUniqueNo: '1003112315236124',
     cardPrdNm: '현대 M포인트 카드',
     cardPrdDscrpt: '주유소 5% 적립, 영화 20% 할인',
     baselinePerformance: '500000',
@@ -22,7 +22,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '15000',
   },
   {
-    cardUniqueNo: '1003112315236003',
+    cardUniqueNo: '1003112315236125',
     cardPrdNm: '롯데 플래티넘 카드',
     cardPrdDscrpt: '온라인 쇼핑 15% 적립, 편의점 5% 할인',
     baselinePerformance: '300000',
@@ -32,7 +32,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '10000',
   },
   {
-    cardUniqueNo: '1003112315236004',
+    cardUniqueNo: '1003112315236126',
     cardPrdNm: '신한 체크카드',
     cardPrdDscrpt: '카페 10% 할인, 대중교통 5% 할인',
     baselinePerformance: '200000',
@@ -42,7 +42,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '8000',
   },
   {
-    cardUniqueNo: '1003112315236005',
+    cardUniqueNo: '1003112315236127',
     cardPrdNm: 'KB국민 톡톡 카드',
     cardPrdDscrpt: '통신비 15% 할인, 편의점 5% 적립',
     baselinePerformance: '400000',
@@ -52,7 +52,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '12000',
   },
   {
-    cardUniqueNo: '1003112315236006',
+    cardUniqueNo: '1003112315236128',
     cardPrdNm: '우리 포인트 카드',
     cardPrdDscrpt: '해외 결제 3% 적립, 영화 20% 할인',
     baselinePerformance: '350000',
@@ -62,7 +62,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '9000',
   },
   {
-    cardUniqueNo: '1003112315236007',
+    cardUniqueNo: '1003112315236129',
     cardPrdNm: 'NH 농협 카드',
     cardPrdDscrpt: '마트 10% 할인, 주유소 5% 적립',
     baselinePerformance: '450000',
@@ -72,7 +72,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '11000',
   },
   {
-    cardUniqueNo: '1003112315236008',
+    cardUniqueNo: '1003112315236130',
     cardPrdNm: '하나머니 카드',
     cardPrdDscrpt: '온라인 쇼핑 10% 할인, 카페 5% 적립',
     baselinePerformance: '250000',
@@ -82,7 +82,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '7000',
   },
   {
-    cardUniqueNo: '1003112315236009',
+    cardUniqueNo: '1003112315236131',
     cardPrdNm: '카카오뱅크 체크카드',
     cardPrdDscrpt: '편의점 10% 할인, 영화 15% 할인',
     baselinePerformance: '150000',
@@ -92,7 +92,7 @@ export const mockCardPrdList: CardProduct[] = [
     maxBenefitLimit: '6000',
   },
   {
-    cardUniqueNo: '1003112315236010',
+    cardUniqueNo: '1003112315236132',
     cardPrdNm: '토스 현대카드',
     cardPrdDscrpt: '온라인 10% 적립, 주유 5% 할인',
     baselinePerformance: '500000',
