@@ -46,26 +46,26 @@ module.exports = defineConfig([
 
     // 실제로 적용할 규칙들
     rules: {
-      // (중요) 기본 JS용 no-unused-vars는 끄고,
-      // TS 인식이 되는 @typescript-eslint/no-unused-vars로 대체
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'warn',
         {
-          argsIgnorePattern: '^_', // _로 시작하는 매개변수는 사용하지 않아도 경고 X (의도된 무시)
-          varsIgnorePattern: '^_', // _로 시작하는 변수도 동일하게 무시
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
         },
       ],
 
-      // import types { Foo } from 'bar' 형태 권장 → 타입과 값의 import 구분을 명확히
-      '@typescript-eslint/consistent-type-imports': ['warn', { prefer: 'types-imports' }],
+      // ✅ 타입 import 규칙 (separate 방식)
+      '@typescript-eslint/consistent-type-imports': [
+        'warn',
+        {
+          prefer: 'type-imports',
+          fixStyle: 'separate-type-imports',
+        },
+      ],
 
-      // import/export 정렬 자동화(읽기성 향상)
       'simple-import-sort/imports': 'warn',
       'simple-import-sort/exports': 'warn',
-
-      // ✅ Prettier 결과를 ESLint로 표면화
-      // - 'warn'이면 노란줄(권장), 'error'로 바꾸면 CI에서 실패 처리 가능
       'prettier/prettier': ['warn'],
     },
   },

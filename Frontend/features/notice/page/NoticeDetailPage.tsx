@@ -21,9 +21,9 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
   const attachFileList = noticeDetailValues.attchList;
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-white">
       <ScrollView
-        className="flex-1 p-4"
+        className="flex-1 p-2"
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'space-between', // 위/아래 찢기기
@@ -47,7 +47,7 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
         {/* 하단 (첨부파일, 버튼) */}
         <View className=" gap-5">
           <View className="mt-6 gap-2">
-            {attachFileList.map((item) => (
+            {attachFileList?.map((item) => (
               <AttachmentCard key={item.attchId} file={item} />
             ))}
           </View>
@@ -59,11 +59,12 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
                 );
               }
             }}
-            children={<Text className="text-white body-md-bold">본문 보러가기</Text>}
             variant="primary"
             size="lg"
-            className={'active:bg-primaryBlue2'}
-          />
+            className="mb-4 active:bg-primaryBlue2"
+          >
+            <Text className="text-white body-md-bold">본문 보러가기</Text>
+          </Button>
         </View>
       </ScrollView>
     </SafeAreaView>
