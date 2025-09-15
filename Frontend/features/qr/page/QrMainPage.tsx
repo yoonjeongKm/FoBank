@@ -21,6 +21,14 @@ export default function QrMainPage() {
       <Pressable
         className="mt-4 rounded-xl px-4 py-3"
         style={{ backgroundColor: colors.primaryBlue1 }}
+        onPress={() => router.push('/payment/VerificationPage')}
+      >
+        <Text className="font-bold text-white">인증 버튼</Text>
+      </Pressable>
+
+      <Pressable
+        className="mt-4 rounded-xl px-4 py-3"
+        style={{ backgroundColor: colors.primaryBlue1 }}
         onPress={() => router.push('/payment/CardSelectPage')}
       >
         <Text className="font-bold text-white">카드 선택</Text>

@@ -53,7 +53,7 @@ export default function VerificationScreen() {
       if (next.length === LENGTH) {
         if (next === PIN) {
           // 성공 → QR 페이지로 이동
-          router.push('/tabs-bottom/qr/QrPage');
+          router.push('/(tabs)/qr/QrPage');
         } else {
           // 실패 → 즉시 초기화
           return '';
