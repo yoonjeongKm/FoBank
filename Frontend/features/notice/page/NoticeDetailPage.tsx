@@ -4,8 +4,7 @@ import AttachmentCard from '@/features/notice/components/ui/AttachmentCard';
 import { NoticeDetailPageProps } from '@/features/notice/types/notice.props';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 import dayjs from 'dayjs';
-import { Button } from '@/features/shared/components/ui/button/Button';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import BlurButton from '@/features/shared/components/ui/button/BlurButton';
 
 export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
   const noticeDetailValues = mockNoticeDetails.find((notice) => notice.noticeId === id);
@@ -21,52 +20,50 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
   const attachFileList = noticeDetailValues.attchList;
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <ScrollView
-        className="flex-1 p-2"
         contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'space-between', // 위/아래 찢기기
+          paddingBottom: 100, // BlurButton 영역만큼 여백
         }}
+        className="flex-1 p-2"
       >
-        {/* 상단 */}
         <View className="gap-2">
+          {/* 태그 */}
           <View className="flex flex-row gap-2 self-start">
             <Tag text={noticeDetailValues.ctgNm} />
             <Tag text={noticeDetailValues.ctgNm} />
           </View>
 
+          {/* 날짜 */}
           <Text className="body-sm-regular">
             Date {dayjs(noticeDetailValues.noticeCreatedAt).format('YYYY/MM/DD')}
           </Text>
 
+          {/* 제목, 본문 */}
           <Text className="title-xl-bold">{noticeDetailValues.title}</Text>
           <Text className="body-md-medium">{noticeDetailValues.contentText}</Text>
-        </View>
 
-        {/* 하단 (첨부파일, 버튼) */}
-        <View className=" gap-5">
+          {/* 첨부파일 */}
           <View className="mt-6 gap-2">
             {attachFileList?.map((item) => (
               <AttachmentCard key={item.attchId} file={item} />
             ))}
           </View>
-          <Button
-            onPress={() => {
-              if (noticeDetailValues?.srcUrl) {
-                Linking.openURL(noticeDetailValues.srcUrl).catch((err) =>
-                  console.error('링크 열기 실패:', err),
-                );
-              }
-            }}
-            variant="primary"
-            size="lg"
-            className="mb-4 active:bg-primaryBlue2"
-          >
-            <Text className="text-white body-md-bold">본문 보러가기</Text>
-          </Button>
         </View>
       </ScrollView>
-    </SafeAreaView>
+
+      {/* 고정 하단 Blur 영역 */}
+      <BlurButton
+        onPress={() => {
+          if (noticeDetailValues?.srcUrl) {
+            Linking.openURL(noticeDetailValues.srcUrl).catch((err) =>
+              console.error('링크 열기 실패:', err),
+            );
+          }
+        }}
+      >
+        <Text className="text-white body-md-bold">본문 보러가기</Text>
+      </BlurButton>
+    </View>
   );
 }
