@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RecommendTabProps } from '@/features/shared/components/layout/tabs-bottom/TabsTop.types';
+import { RecommendTabProps } from '@/features/shared/components/layout/tabs-top/tabsTop.props';
 
 export function useTabsTop(tabsItems: RecommendTabProps[], initialRouteName?: string) {
   const [activeTab, setActiveTab] = useState(initialRouteName ?? tabsItems[0].key);

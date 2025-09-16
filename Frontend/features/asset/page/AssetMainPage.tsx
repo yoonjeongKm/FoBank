@@ -1,10 +1,76 @@
+import { AntDesign } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React from 'react';
+import { Text, Image, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text } from 'react-native';
+
+import { dummyAccountList } from '@/features/asset/api/accountData.mock';
+import { dummyCardList } from '@/features/asset/api/cardData.mock';
+import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
+import Section from '@/features/shared/components/layout/section/Section';
+import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
+
+// 전체 계좌 잔고
+const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
+// 계좌 더미 데이터
+const accountMockData = dummyAccountList.accounts.sort(
+  (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
+); // 카드 더미 데이터
+
+const cardMockData = dummyCardList.cardList;
 
 export default function AssetMainPage() {
   return (
-    <SafeAreaView>
-      <Text>자산 홈 화면</Text>
+    <SafeAreaView className={'flex-1 bg-white'} edges={['top']}>
+      <ScrollView>
+        <MainHeader
+          mainTitle={<Text className={'title-xl-bold'}>Assets</Text>}
+          onPress={() => router.push('../../test/TestPage')}
+        />
+        <Section title={'My Overview'}>
+          <Text className={'text-customGray1 body-md-bold'}>Net Assets of Hong Gil-dong</Text>
+          <Text className={'text-primaryBlue1 title-xl-bold'}>{totalBalance} KRW</Text>
+        </Section>
+        <Section
+          title={'Account'}
+          titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
+          titleTextClassName={'text-customGray1 body-md-bold'}
+          rightIcon={<AntDesign name={'right'}></AntDesign>}
+        >
+          <View className={'flex gap-2 py-3'}>
+            {accountMockData.slice(0, 5).map((accountMockDatum) => (
+              <MyAccountItem
+                key={accountMockDatum.acctNo}
+                image={<Image source={accountMockDatum.bank[0].bankLogoUrl} />}
+                title={accountMockDatum.acctPrdNm}
+                amount={`${Number(accountMockDatum.acctBalance).toLocaleString('ko-KR')} KRW`}
+              />
+            ))}
+          </View>
+        </Section>
+
+        <Section
+          title={'Card'}
+          titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
+          titleTextClassName={'text-customGray1 body-md-bold'}
+          rightIcon={<AntDesign name={'right'} />}
+        >
+          {cardMockData.slice(0, 5).map((cardMockDatum) => (
+            <MyAccountItem
+              key={cardMockDatum.cardNo}
+              image={
+                <Image
+                  source={cardMockDatum.cardPrdImgUrl!}
+                  style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                />
+              }
+              title={cardMockDatum.cardNick}
+              amount={cardMockDatum.wthdDate}
+              className={'ml-2'}
+            />
+          ))}
+        </Section>
+      </ScrollView>
     </SafeAreaView>
   );
 }

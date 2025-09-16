@@ -5,7 +5,7 @@ import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { ModalBottomProps } from './ModalBottom.types';
+import { ModalBottomProps } from './modalBottom.props';
 import { colors } from '@/constants/colors';
 import { Entypo } from '@expo/vector-icons';
 import { useModalBottom } from '@/features/shared/components/layout/modal-bottom/useModalBottom';
