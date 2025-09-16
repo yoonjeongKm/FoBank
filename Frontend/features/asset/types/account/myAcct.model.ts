@@ -1,7 +1,9 @@
+import type { ImageSourcePropType } from 'react-native';
+
 export interface Bank {
   bankNm: string;
   bankNmEn: string;
-  bankLogoUrl: string;
+  bankLogoUrl: ImageSourcePropType | null;
 }
 
 export interface Accounts {

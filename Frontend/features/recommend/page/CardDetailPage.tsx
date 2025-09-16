@@ -1,7 +1,7 @@
 import { CardPrdItemDetailProps } from '@/features/recommend/types/card/cardPrd.props';
 import { Image, Linking, Text, View } from 'react-native';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
-import Section from '@/features/shared/components/layout/Section';
+import Section from '@/features/shared/components/layout/section/Section';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 
 export default function CardDetailPage({
