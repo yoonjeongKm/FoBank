@@ -1,6 +1,8 @@
 package com.fobank.backend.domain.file.controller;
 
 import com.fobank.backend.common.s3.S3StorageService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
+@Tag(name = "File", description = "S3 파일 관련 API ")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/files")
@@ -40,6 +43,7 @@ public class FileController {
     }
 
     /** 업로드 (visibility=public|private) */
+    @Operation(summary = "파일 업로드", description = "S3에 파일을 업로드합니다. visibility 파라미터로 공개 여부를 설정할 수 있습니다. public으로 업로드 시 CloudFront 도메인으로 바로 접근 가능합니다.")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, String> upload(@RequestParam("file") MultipartFile file,
                                       @RequestParam(defaultValue = "private") String visibility) throws Exception {
@@ -64,6 +68,7 @@ public class FileController {
     }
 
     /** 메타 조회 */
+    @Operation(summary = "파일 메타 조회", description = "S3에 저장된 파일의 메타 정보를 조회합니다. 파일 크기, 콘텐츠 타입, ETag, CloudFront URL 등을 반환합니다.")
     @GetMapping("/meta")
     public Map<String, Object> meta(@RequestParam String key) {
         HeadObjectResponse h = storage.head(key);
@@ -76,7 +81,8 @@ public class FileController {
         );
     }
 
-    /** 프리사인드 다운로드 URL 발급 (private에 권장) */
+    /** 프리사인드 다운로드 URL 발급 */
+    @Operation(summary = "프리사인드 다운로드 URL 발급", description = "지정한 키의 파일에 접근할 수 있는 프리사인드 URL을 발급합니다. expiresSec 파라미터로 URL 유효 기간(초)을 설정할 수 있습니다. 주로 private 파일 접근용으로 사용됩니다.")
     @GetMapping("/presign")
     public Map<String, String> presign(@RequestParam String key,
                                        @RequestParam(defaultValue = "600") long expiresSec) {
@@ -85,6 +91,7 @@ public class FileController {
     }
 
     /** 직접 스트리밍 다운로드 (소규모 파일용) */
+    @Operation(summary = "파일 직접 다운로드", description = "지정한 키의 파일을 직접 스트리밍하여 다운로드합니다. 소규모 파일에 적합하며, 대용량 파일은 프리사인드 URL 방식을 권장합니다.")
     @GetMapping("/stream")
     public ResponseEntity<InputStreamResource> stream(@RequestParam String key) {
         var in = storage.openStream(key);
@@ -98,6 +105,7 @@ public class FileController {
     }
 
     /** 삭제 */
+    @Operation(summary = "파일 삭제", description = "지정한 키의 파일을 S3에서 삭제합니다.")
     @DeleteMapping
     public Map<String, String> delete(@RequestParam String key) {
         storage.delete(key);
