@@ -1,3 +1,3 @@
-export interface GetAccountListRequest {
+export interface GetMyAccountListRequest {
   size?: number;
 }

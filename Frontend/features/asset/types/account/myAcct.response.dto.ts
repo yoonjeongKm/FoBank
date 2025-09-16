@@ -1,6 +1,6 @@
 import { Accounts } from '@/features/asset/types/account/myAcct.model';
 
-export interface GetAccountListResponse {
+export interface GetMyAccountListResponse {
   status: number;
   message: string;
   data: {
