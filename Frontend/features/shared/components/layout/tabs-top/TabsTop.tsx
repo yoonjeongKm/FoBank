@@ -1,6 +1,6 @@
 import { View, Text, Pressable } from 'react-native';
-import { TabsProps } from './TabsTop.types';
-import { useTabsTop } from '@/features/shared/components/layout/tabs-bottom/useTabsTop';
+import { TabsProps } from './tabsTop.props';
+import { useTabsTop } from '@/features/shared/components/layout/tabs-top/useTabsTop';
 
 function TabsTop({ tabsItems, initialRouteName }: TabsProps) {
   const { activeTab, setActiveTab, getActiveComponent } = useTabsTop(tabsItems, initialRouteName);
@@ -14,7 +14,7 @@ function TabsTop({ tabsItems, initialRouteName }: TabsProps) {
           <Pressable
             key={tab.key}
             onPress={() => setActiveTab(tab.key)}
-            className={`h-20 flex-1 items-center justify-center ${
+            className={`h-10 flex-1 items-center justify-center ${
               activeTab === tab.key ? 'border-b-2 border-b-black' : 'border-b-customGray2'
             }`}
             style={{ borderBottomWidth: 3 }}

@@ -6,9 +6,7 @@ const cardMockData = mockCardPrdList;
 
 function CardPage() {
   return (
-    <ScrollView className="bg-white">
-      <Text className="p-4 title-xl-bold">Recommended Cards</Text>
-
+    <ScrollView className="mt-4 bg-white">
       <View className="gap-10 px-4 pb-5">
         {cardMockData.map((card) => (
           <PrdCardItem key={card.cardUniqueNo} {...card} />

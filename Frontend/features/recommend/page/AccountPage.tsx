@@ -7,9 +7,7 @@ const accountMockData = mockAccountPrdList;
 function AccountPage() {
   return (
     <ScrollView className={'bg-white'}>
-      <Text className={'p-4 title-xl-bold'}>Recommended Accounts</Text>
-
-      <View className="gap-10 px-4 pb-5">
+      <View className="mt-5 gap-10 px-4 pb-4">
         {accountMockData.map((account) => (
           <PrdAccountItem key={account.acctPrdId} {...account} />
         ))}

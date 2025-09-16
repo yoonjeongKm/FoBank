@@ -4,9 +4,11 @@ import { FormProvider } from 'react-hook-form';
 import SearchInput from '@/features/notice/components/ui/SearchInput';
 import { useNoticeForm } from '@/features/notice/hooks/useNoticeForm';
 import { useNoticeInputFocus } from '@/features/notice/hooks/useNoticeInputFocus';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { mockNotices } from '@/features/notice/api/notice.mock';
 import NoticeItem from '@/features/notice/components/ui/NoticeItem';
+import { router } from 'expo-router';
+import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 
 // 검색 로직 어떻게 할지 고민
 /*
@@ -37,8 +39,11 @@ export default function NoticeMainPage() {
   return (
     <FormProvider {...methods}>
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-        <Text className="px-4 pt-4 title-xl-bold">Notice</Text>
-        <View className="mt-4 px-4">
+        <MainHeader
+          mainTitle={<Text className={'title-xl-bold'}>Notice</Text>}
+          onPress={() => router.push('../../test/TestPage')}
+        />
+        <View className="mt-2 px-4">
           <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />
         </View>
         <ScrollView className="mt-4">
