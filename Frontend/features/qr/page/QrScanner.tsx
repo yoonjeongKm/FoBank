@@ -48,11 +48,11 @@ export default function QrPage() {
   const onScanned = (result: BarcodeScanningResult) => {
     if (handlingRef.current) return;
     handlingRef.current = true;
-    // setTimeout(() => {
-    //   handlingRef.current = false;
-    //   router.back();
-    // }, 300);
-    // router.push('');
+    setTimeout(() => {
+      handlingRef.current = false;
+      router.back();
+    }, 300);
+    router.push('/payment/CardSelectPage');
   };
 
   // 가운데만 구멍나는 오버레이
