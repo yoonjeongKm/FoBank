@@ -1,15 +1,18 @@
-import { GetAccountPrdListRequest } from '@/features/recommend/types/account/accountPrd.request.dto';
-import axiosInstance from '@/features/shared/utils/axios';
-import {
+import type { GetAccountPrdListRequest } from '@/features/recommend/types/account/accountPrd.request.dto';
+import type {
   GetAccountPrdDetailResponse,
   GetAccountPrdListResponse,
 } from '@/features/recommend/types/account/accountPrd.response.dto';
+import axiosInstance from '@/features/shared/utils/axios';
 
 // Get /api/account/products?page=1&size=10&rate=1-2,2-3,3- 계좌 상품 목록 조회 (추천용)
 export async function getPrdAccountList(
   params: GetAccountPrdListRequest,
 ): Promise<GetAccountPrdListResponse['data']> {
-  const { data } = await axiosInstance.get<GetAccountPrdListResponse>('/api/account/products');
+  const { data } = await axiosInstance.get<GetAccountPrdListResponse>('/api/account/products', {
+    params,
+  });
+
   return data.data;
 }
 
