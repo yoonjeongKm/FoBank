@@ -1,6 +1,6 @@
 import { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
 import { Image, Linking, Text, View } from 'react-native';
-import Section from '@/features/shared/components/layout/Section';
+import Section from '@/features/shared/components/layout/section/Section';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 
 export default function AccountDetailPage({

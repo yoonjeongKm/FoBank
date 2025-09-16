@@ -1,5 +1,5 @@
-import { GetCardPrdListRequest } from '@/features/recommend/types/card/cardPrd.request.dto';
-import {
+import type { GetCardPrdListRequest } from '@/features/recommend/types/card/cardPrd.request.dto';
+import type {
   GetCardPrdDetailResponse,
   GetCardPrdListResponse,
 } from '@/features/recommend/types/card/cardPrd.response.dto';
