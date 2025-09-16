@@ -22,4 +22,10 @@ public class BenefitCreateRequestDTO {
     @Digits(integer = 3, fraction = 2)
     @DecimalMin(value = "0.00")
     private BigDecimal dscntRate;
+
+    @NotNull
+    private Integer benefitCategoryId;
+
+    @NotNull
+    private Integer cardPrdId;
 }
