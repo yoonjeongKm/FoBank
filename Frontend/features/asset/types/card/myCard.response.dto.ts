@@ -1,4 +1,4 @@
-import { Card } from '@/features/asset/types/card/myCard.model';
+import type { Card } from '@/features/asset/types/card/myCard.model';
 
 export interface GetMyCardListResponse {
   status: number;
