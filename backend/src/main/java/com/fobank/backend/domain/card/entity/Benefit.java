@@ -25,6 +25,17 @@ public class Benefit {
     @Column(name = "dscnt_rate", nullable = false, precision = 5, scale = 2)
     private BigDecimal dscntRate;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "benefit_ctg_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_benefit_category")
+    )
+    private BenefitCategory category;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "card_prd_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_benefit_card_prd")) // 제약명은 DB와 달라도 동작함
+    private CardProduct cardProduct;
 
 }
