@@ -14,12 +14,13 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/ops/s3/**").permitAll()
-                        .requestMatchers("/api/files/**").permitAll()
-                        .requestMatchers("/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated()
+//                        .requestMatchers("/ops/s3/**").permitAll()
+//                        .requestMatchers("/api/files/**").permitAll()
+//                        .requestMatchers("/v3/api-docs/**",
+//                                "/swagger-ui/**",
+//                                "/swagger-ui.html").permitAll()
+                        .anyRequest().permitAll()
+//                        .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable());
 
