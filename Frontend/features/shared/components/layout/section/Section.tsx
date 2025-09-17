@@ -16,13 +16,15 @@ export default function Section({
   return (
     <View className={`flex border-b-8 border-backGroundColor2 p-4 ${className ?? ''}`}>
       {/* 헤더 영역 */}
-      <View className={`flex-row items-center justify-between ${titleStyleClassName ?? ''}`}>
-        <Text className={`title-xl-bold ${titleTextClassName ?? ''}`}>
-          {leftIcon && `${leftIcon} `}
-          {title}
-        </Text>
-        {rightIcon && <View>{rightIcon}</View>}
-      </View>
+      {title && (
+        <View className={`flex-row items-center justify-between ${titleStyleClassName ?? ''}`}>
+          <Text className={`title-xl-bold ${titleTextClassName ?? ''}`}>
+            {leftIcon && `${leftIcon} `}
+            {title}
+          </Text>
+          {rightIcon && <View>{rightIcon}</View>}
+        </View>
+      )}
 
       {/* 콘텐츠 영역 */}
       <View className={`mt-2 ${childrenClassName}`}>{children}</View>
