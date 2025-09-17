@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 //TODO: JPA Auditing 활성화
 @Entity
@@ -64,14 +65,9 @@ public class User {
     //SELECT 시에는 DB에서 채워준 값이 엔티티로 매핑
     @Column(name = "full_nm", nullable = false, length = 150, insertable = false, updatable = false)
     private String fullNm; // 전체 이름 (DB에서 자동 생성되는 컬럼 GENERATED COLUMN)
-    /*
-    * 2. DB DDL 예시 (MySQL 기준)
-    ALTER TABLE User
-    MODIFY COLUMN full_nm VARCHAR(150)
-    GENERATED ALWAYS AS (CONCAT_WS(' ', first_nm, middle_nm, last_nm)) STORED;
-    CONCAT_WS(' ', …) → 중간 이름이 NULL이어도 알아서 공백 처리.
-    STORED → 실제 물리적으로 저장 (조회 성능 ↑).
-    VIRTUAL → 계산된 값만 반환 (저장 공간 절약).*/
+
+    @Column(name = "user_key", nullable = false, length = 60, unique = true)
+    private String userKey;
 
     // ---------------- ARC ----------------
     @Column(name = "nationality", nullable = false, length = 50)
@@ -170,10 +166,11 @@ public class User {
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
+                .userKey(UUID.randomUUID().toString()) //  userKey 자동 생성
                 .build();
 
         if (agreements != null) {
-            agreements.forEach(agr -> agr.setUser(user)); // 🔹 setUsers
+            agreements.forEach(agr -> agr.setUser(user));
             user.getAgreements().addAll(agreements);
         }
 
@@ -201,6 +198,7 @@ public class User {
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
+                .userKey(java.util.UUID.randomUUID().toString()) // userKey 자동 생성
                 .build();
     }
 }
