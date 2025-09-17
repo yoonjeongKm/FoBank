@@ -7,7 +7,6 @@ type KeyProps = {
   type?: KeyType;
   label?: string;           // type==="digit"일 때 표시 숫자
   onPress?: () => void;
-  onLongPress?: () => void; // backspace 길게(전체 삭제 등)
   disabled?: boolean;
   className?: string;
   hitSlop?: number | Insets;
@@ -17,7 +16,6 @@ export const Key: React.FC<KeyProps> = ({
   type = "digit",
   label,
   onPress,
-  onLongPress,
   disabled,
   className = "",
   hitSlop = 8,
@@ -36,7 +34,6 @@ export const Key: React.FC<KeyProps> = ({
       accessibilityRole="button"
       accessibilityLabel={a11y}
       onPress={onPress}
-      onLongPress={onLongPress}
       disabled={disabled}
       hitSlop={hitSlop}
       className={`items-center justify-center ${className}`} 

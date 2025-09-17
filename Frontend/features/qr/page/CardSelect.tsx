@@ -1,34 +1,4 @@
-// import { Button } from "@/features/shared/components/ui/button/Button";
-// import { router } from "expo-router";
-// import { Pressable, Text, View } from "react-native";
-// import { SafeAreaView } from "react-native-safe-area-context";
 
-
-// export default function CardSelect(){
-//      return (
-//         <SafeAreaView  className="flex-1 bg-white">
-          
-    
-//           <View className="flex-1 items-center justify-center">
-//           <Text className="title-xl-bold">멀티캠퍼스 7000KRW </Text>
-//           <Text className="title-xl-regular">Proceed with payment?</Text>
-//           </View>
-    
-//           <View className="w-full flex-row items-center px-4 -translate-y-20">
-//           <Button  onPress={() => router.push('/payment/VerificationPage')} size="sm" className="flex-1 h-12 mr-2">
-//           <Text className="body-md-bold text-white">Pay</Text>
-//           </Button>
-//           <Button onPress={() => console.log("취소하기")} size="sm" variant="secondary" className="flex-1 h-12 ml-2">
-//             <Text className="body-md-bold text-white">Cancel</Text>
-//           </Button>
-//         </View>
-         
-//         </SafeAreaView>
-//       );
-// }
-
-
-// PayConfirmMockScreen.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Dimensions, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -132,8 +102,10 @@ export default function PayConfirmMockScreen() {
         snapToInterval={ITEM_SIZE}
         getItemLayout={getItemLayout}                      // ✅ 성능/정확도
         onMomentumScrollEnd={onMomentumScrollEnd}          // ✅ 스냅 뒤 동기화
+        overScrollMode="never"          // Android: 끝에서 보이는 회색/하이라이트 제거
+        bounces={false}                 // iOS: 튕김 효과 제거
+        alwaysBounceHorizontal={false}  // iOS: 가로 방향 강제 바운스 방지
         renderItem={({ item, index }) => {
-          const active = item.cardNo === selectedCardNo;
           return (
             <Pressable
               onPress={() => {
@@ -141,7 +113,7 @@ export default function PayConfirmMockScreen() {
                 listRef.current?.scrollToOffset({ offset: ITEM_SIZE * index, animated: true });
                 setSelectedCardNo(item.cardNo);
               }}
-              className={`rounded-2xl ${active ? "ring-2 ring-blue-500" : "ring-0"} bg-white`}
+              className={` bg-white`}
               style={{ width: CARD_W }}
             >
               <View className="rounded-2xl overflow-hidden bg-gray-100" style={{ height: Math.round(CARD_W * 0.6) }}>
