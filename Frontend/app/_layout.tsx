@@ -1,9 +1,10 @@
 import './global.css';
 
-import { Stack } from 'expo-router';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AntDesign } from '@expo/vector-icons';
+import { Stack } from 'expo-router';
 import { Pressable } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
 import { QueryProvider } from '@/features/shared/providers/QueryProvider';
 
 export default function RootLayout() {
@@ -41,6 +42,7 @@ function RootNavigator() {
       <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="notice" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="recommend" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="asset" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }
