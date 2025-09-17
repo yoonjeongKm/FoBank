@@ -11,9 +11,10 @@ export default function Section({
   className,
   titleStyleClassName,
   titleTextClassName,
+  childrenClassName,
 }: SectionProps) {
   return (
-    <View className={`border-b-8 border-backGroundColor2 p-4 ${className ?? ''}`}>
+    <View className={`flex border-b-8 border-backGroundColor2 p-4 ${className ?? ''}`}>
       {/* 헤더 영역 */}
       <View className={`flex-row items-center justify-between ${titleStyleClassName ?? ''}`}>
         <Text className={`title-xl-bold ${titleTextClassName ?? ''}`}>
@@ -24,7 +25,7 @@ export default function Section({
       </View>
 
       {/* 콘텐츠 영역 */}
-      <View className="mt-2">{children}</View>
+      <View className={`mt-2 ${childrenClassName}`}>{children}</View>
     </View>
   );
 }
