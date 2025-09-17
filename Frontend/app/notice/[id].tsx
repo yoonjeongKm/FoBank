@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import NoticeDetailPage from '@/features/notice/page/NoticeDetailPage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import NoticeDetailPage from '@/features/notice/page/NoticeDetailPage';
 
 export default function NoticeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
