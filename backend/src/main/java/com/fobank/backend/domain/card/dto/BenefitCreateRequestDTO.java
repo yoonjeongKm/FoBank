@@ -27,5 +27,5 @@ public class BenefitCreateRequestDTO {
     private Integer benefitCategoryId;
 
     @NotNull
-    private Integer cardPrdId;
+    private Long cardPrdId;
 }
