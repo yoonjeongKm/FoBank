@@ -35,12 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     // JWT 검증을 제외할 API 경로
-    private static final String[] EXCLUDED_PATHS = {
-            "/api/auth/signup",
-            "/api/auth/otp/**",
-            "/api/auth/pin/**",
-            // "/api/auth/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
-    };
+    private static final String[] EXCLUDED_PATHS = SecurityWhitelist.AUTH_WHITELIST;
 
     //모든 HTTP 요청이 이 메서드를 거침
     @Override
@@ -79,9 +74,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
 
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            log.warn("JWT 토큰 만료: {}", e.getMessage());
+            throw new CustomException(ErrorCode.EXPIRED_TOKEN);
+
+        } catch (io.jsonwebtoken.JwtException e) {
+            log.error("JWT 유효성 검증 실패: {}", e.getMessage());
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+
         } catch (CustomException e) {
             log.error("JWT 인증 실패: {}", e.getErrorCode().getMessage());
-            throw e;
+            throw e; // 그대로 던짐
+
         } catch (Exception e) {
             log.error("JWT 필터 처리 중 알 수 없는 오류 발생: {}", e.getMessage());
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);

@@ -1,7 +1,8 @@
 package com.fobank.backend.common.security;
 
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.domain.user.service.CustomUserDetailsService;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +19,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+
 import java.util.List;
 
 /**
@@ -36,6 +39,7 @@ public class SecurityConfig {
     /**
      * 비밀번호 암호화기
      * - BCrypt: 안전한 단방향 해시 알고리즘
+     * - 회원가입 시 PIN/비밀번호 암호화, 로그인 시 검증에 사용
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -66,6 +70,7 @@ public class SecurityConfig {
     /**
      * SecurityFilterChain (보안 필터 체인)
      * - 요청별 접근 권한, JWT 필터, 예외 처리 등을 정의
+     * - 스프링 시큐리티는 필터 체인 기반으로 동작 → 순서 매우 중요
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -78,12 +83,12 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // (3) CORS 설정 (React Native / 웹 프론트엔드 허용)
+                // (3) CORS 설정 (프론트엔드 앱에서 API 호출 허용)
                 .cors(cors -> cors.configurationSource(request -> {
-                    var config = new org.springframework.web.cors.CorsConfiguration();
+                    var config = new CorsConfiguration();
                     config.setAllowedOriginPatterns(List.of("*")); // TODO: 운영 시 특정 도메인으로 제한
-                    config.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
-                    config.setAllowedHeaders(List.of("Authorization","Content-Type"));
+                    config.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS")); //허용할 메서드
+                    config.setAllowedHeaders(List.of("Authorization","Content-Type")); //클라이언트 요청 시 허용할 헤더
                     config.setExposedHeaders(List.of("Authorization")); // 클라이언트에서 Authorization 읽기 가능
                     config.setAllowCredentials(true);
                     return config;
@@ -91,21 +96,9 @@ public class SecurityConfig {
 
                 // (4) URL별 접근 권한
                 .authorizeHttpRequests(authz -> authz
-                        // 인증 없이 접근 가능한 API
-                        .requestMatchers(
-                                "/api/auth/signup",
-                                "/api/auth/otp/**",
-                                "/api/auth/pin/**"
-                        ).permitAll()
 
-                        // Swagger & Health Check → 공개
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/api-docs/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html",
-                                "/actuator/health"
-                        ).permitAll()
+                        // 인증 없이 접근 가능한 API → 화이트리스트 상수 사용
+                        .requestMatchers(SecurityWhitelist.AUTH_WHITELIST).permitAll()
 
                         // 파일 업로드 Presigned URL → 인증 필요
                         .requestMatchers("/ops/s3/**").authenticated()
@@ -126,15 +119,17 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider())
 
                 // (6) JWT 인증 필터를 UsernamePasswordAuthenticationFilter 앞에 배치
+                // 로그인 시 UsernamePasswordAuthenticationFilter 가 동작하기 전에 JWT 검증 필터 실행
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 
-                // (7) 인증/인가 실패 시 처리 (기본적인 401/403 응답)
-                // 실제 서비스에서는 CustomException + GlobalExceptionHandler로 처리하는 게 더 바람직
+                // (7) 인증/인가 실패 시 처리
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((req, res, ex2) ->
-                                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "인증이 필요합니다."))
-                        .accessDeniedHandler((req, res, ex2) ->
-                                res.sendError(HttpServletResponse.SC_FORBIDDEN, "접근 권한이 없습니다."))
+                        .authenticationEntryPoint((req, res, ex2) -> {
+                            throw new CustomException(ErrorCode.USER_NOT_AUTHENTICATED);
+                        })
+                        .accessDeniedHandler((req, res, ex2) -> {
+                            throw new CustomException(ErrorCode.ACCESS_DENIED);
+                        })
                 );
 
         return http.build();
