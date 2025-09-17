@@ -18,6 +18,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/files/**").permitAll()
                         .requestMatchers("/api/benefits/admin/**").permitAll()
                         .requestMatchers("/api/cardIssuers/**").permitAll()
+                        .requestMatchers("/api/cardProducts/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable());
