@@ -33,6 +33,14 @@ export default function QrMainPage() {
       >
         <Text className="font-bold text-white">카드 선택</Text>
       </Pressable>
+
+      <Pressable
+        className="mt-4 rounded-xl px-4 py-3"
+        style={{ backgroundColor: colors.primaryBlue1 }}
+        onPress={() => router.push('/payment/PayCompletePage')}
+      >
+        <Text className="font-bold text-white">결제 완료</Text>
+      </Pressable>
     </SafeAreaView>
   );
 }
