@@ -42,7 +42,7 @@ function RootNavigator() {
       <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="notice" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="recommend" options={{ headerShown: true, title: '' }} />
-      <Stack.Screen name="asset" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="asset" options={{ headerShown: false, title: '' }} />
     </Stack>
   );
 }

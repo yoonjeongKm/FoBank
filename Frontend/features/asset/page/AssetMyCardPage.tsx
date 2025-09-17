@@ -27,18 +27,27 @@ export default function AssetMyCardPage() {
             <Text className={'title-xl-bold'}>197,760 KRW</Text>
 
             {cardMockData.slice(0, 5).map((cardMockDatum) => (
-              <MyAccountItem
-                key={cardMockDatum.cardNo}
-                image={
-                  <Image
-                    source={cardMockDatum.cardPrdImgUrl!}
-                    style={{ width: 40, height: 80, resizeMode: 'contain' }}
-                  />
+              <Pressable
+                key={cardMockDatum.cardNo} // ✅ key는 최상위인 Pressable에
+                onPress={() =>
+                  router.push({
+                    pathname: '/asset/card/[id]',
+                    params: { id: cardMockDatum.cardNo.toString() },
+                  })
                 }
-                title={cardMockDatum.cardNick}
-                amount={cardMockDatum.wthdDate}
-                className={'ml-2'}
-              />
+              >
+                <MyAccountItem
+                  image={
+                    <Image
+                      source={cardMockDatum.cardPrdImgUrl!}
+                      style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                    />
+                  }
+                  title={cardMockDatum.cardNick}
+                  amount={cardMockDatum.wthdDate}
+                  className={'ml-2'}
+                />
+              </Pressable>
             ))}
           </View>
         </Section>

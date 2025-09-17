@@ -1,11 +1,11 @@
-import { CardPrdItemDetailProps } from '@/features/recommend/types/card/cardPrd.props';
 import { Image, Linking, Text, View } from 'react-native';
-import { Tag } from '@/features/shared/components/ui/Tag/Tag';
-import Section from '@/features/shared/components/layout/section/Section';
+
+import type { CardPrdItemDetailProps } from '@/features/recommend/types/card/cardPrd.props';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+import Section from '@/features/shared/components/layout/section/Section';
+import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 
 export default function CardDetailPage({
-  cardUniqueNo,
   cardPrdNm,
   cardPrdDscrpt,
   baselinePerformance,
@@ -58,7 +58,7 @@ export default function CardDetailPage({
         </View>
 
         {/* 🎉 주요 혜택 */}
-        <Section title="주요 혜택" icon="🎉">
+        <Section title="주요 혜택" leftIcon={'🎉'}>
           {benefit?.map((b) => (
             <Text key={b.benefitCtgId} className="ml-2 mt-1 text-customGray1 body-md-bold">
               - {b.benefitDscrpt} ({b.dscntRate}%)
@@ -67,7 +67,7 @@ export default function CardDetailPage({
         </Section>
 
         {/* 🏦 카드 기본 정보 */}
-        <Section title="카드 기본 정보" icon="🏦">
+        <Section title="카드 기본 정보" leftIcon={'🏦'}>
           <Text className="ml-2 mt-1 text-customGray1 body-md-bold">
             - 기준실적: {baselinePerformance} KRW
           </Text>
@@ -80,7 +80,7 @@ export default function CardDetailPage({
         </Section>
 
         {/* 🏦 발급사 */}
-        <Section title="발급사" icon="🏦">
+        <Section title="발급사" leftIcon={'🏦'}>
           {cardIssuer?.map((issuer, idx) => (
             <View key={idx} className="ml-2 mt-2 flex-row items-center gap-1">
               <Image
