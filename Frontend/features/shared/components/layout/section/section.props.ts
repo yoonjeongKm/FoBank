@@ -9,4 +9,5 @@ export type SectionProps = {
   className?: string;
   titleStyleClassName?: string;
   titleTextClassName?: string;
+  childrenClassName?: string;
 };

@@ -1,14 +1,14 @@
 import { AntDesign } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Text, Image, View, ScrollView } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import { dummyCardList } from '@/features/asset/api/cardData.mock';
+import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import Section from '@/features/shared/components/layout/section/Section';
-import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
 
 // 전체 계좌 잔고
 const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
@@ -35,13 +35,21 @@ export default function AssetMainPage() {
           title={'Account'}
           titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
           titleTextClassName={'text-customGray1 body-md-bold'}
-          rightIcon={<AntDesign name={'right'}></AntDesign>}
+          rightIcon={
+            <Pressable onPress={() => router.push('/test/TestPage')}>
+              <AntDesign name={'right'}></AntDesign>
+            </Pressable>
+          }
         >
           <View className={'flex gap-2 py-3'}>
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
               <MyAccountItem
                 key={accountMockDatum.acctNo}
-                image={<Image source={accountMockDatum.bank[0].bankLogoUrl} />}
+                image={
+                  accountMockDatum.bank?.[0]?.bankLogoUrl ? (
+                    <Image source={accountMockDatum.bank[0].bankLogoUrl} />
+                  ) : null
+                }
                 title={accountMockDatum.acctPrdNm}
                 amount={`${Number(accountMockDatum.acctBalance).toLocaleString('ko-KR')} KRW`}
               />
@@ -53,7 +61,11 @@ export default function AssetMainPage() {
           title={'Card'}
           titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
           titleTextClassName={'text-customGray1 body-md-bold'}
-          rightIcon={<AntDesign name={'right'} />}
+          rightIcon={
+            <Pressable onPress={() => router.push('/asset/AssetMyCardPage')}>
+              <AntDesign name={'right'} />
+            </Pressable>
+          }
         >
           {cardMockData.slice(0, 5).map((cardMockDatum) => (
             <MyAccountItem
