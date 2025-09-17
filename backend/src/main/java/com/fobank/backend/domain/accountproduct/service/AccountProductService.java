@@ -51,23 +51,6 @@ public class AccountProductService {
         Bank bank = bankRepository.findByBankCode(request.getBankCode())
                 .orElseThrow(() -> new IllegalArgumentException("은행 코드가 유효하지 않습니다."));
 
-        // SSAFY OpenAPI Header 생성
-//        LocalDateTime now = LocalDateTime.now();
-//        String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-//        String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
-//        String uniqueNo = date + time + String.format("%06d", new Random().nextInt(999999));
-//
-//        SsafyOpenApiHeader header = SsafyOpenApiHeader.builder()
-//                .apiName("createDemandDeposit")
-//                .transmissionDate(date)
-//                .transmissionTime(time)
-//                .institutionCode("00100")
-//                .fintechAppNo("001")
-//                .apiServiceCode("createDemandDeposit")
-//                .institutionTransactionUniqueNo(uniqueNo)
-//                .apiKey(ssafyOpenApiConfig.getApiKey())
-//                .build();
-
         // 유틸 사용해서 SSAFY OpenAPI Header 생성
         SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
                 "createDemandDeposit",
