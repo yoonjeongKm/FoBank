@@ -1,7 +1,8 @@
-import { ReactNode } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+
 import { Button } from '@/features/shared/components/ui/button/Button';
 
 type BlurButtonProps = {
