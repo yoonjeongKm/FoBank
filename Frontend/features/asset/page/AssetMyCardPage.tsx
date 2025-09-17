@@ -31,7 +31,7 @@ export default function AssetMyCardPage() {
                 key={cardMockDatum.cardNo} // ✅ key는 최상위인 Pressable에
                 onPress={() =>
                   router.push({
-                    pathname: '/asset/card/[id]',
+                    pathname: '/asset/card-detail/[id]',
                     params: { id: cardMockDatum.cardNo.toString() },
                   })
                 }

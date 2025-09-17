@@ -25,8 +25,9 @@ export function useCardMonthNavigation() {
   // 헤더 옵션 제어
   useEffect(() => {
     navigation.setOptions({
+      headerTitleAlign: 'center', // ✅ 중앙 고정
       headerTitle: () => (
-        <View className="mr-12 flex-row items-center justify-center gap-2">
+        <View className="flex-row items-center justify-center gap-2">
           <Pressable onPress={goToPreviousMonth} hitSlop={10}>
             <FontAwesome5 name="caret-left" size={18} />
           </Pressable>
