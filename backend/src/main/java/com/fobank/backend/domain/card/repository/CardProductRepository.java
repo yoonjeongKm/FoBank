@@ -1,4 +1,4 @@
-package com.fobank.backend.domain.card.repoeitory;
+package com.fobank.backend.domain.card.repository;
 
 
 import com.fobank.backend.domain.card.entity.CardProduct;
