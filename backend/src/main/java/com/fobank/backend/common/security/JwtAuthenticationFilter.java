@@ -1,5 +1,7 @@
 package com.fobank.backend.common.security;
 
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.JwtUtil;
 import com.fobank.backend.domain.user.service.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
@@ -13,15 +15,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-//TODO: 체크
 /**
- * JWT 인증 필터
+ * JWT 인증 필터(모든 요청을 가로채서 JWT가 유효한지 확인하고, 맞으면 SecurityContext에 인증 정보를 세팅)
  * - PIN 인증 성공 후 발급된 토큰만 검증
- * - 회원가입/본인인증/PIN 인증 API는 예외 처리
+ * - 회원가입/본인인증/PIN 인증/외국인 등록증 인증 API는 예외 처리
  */
 @Slf4j
 @Component
@@ -30,52 +32,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
+    // JWT 검증을 제외할 API 경로
+    private static final String[] EXCLUDED_PATHS = {
+            "/api/auth/signup",
+            "/api/auth/otp/**",
+            "/api/auth/pin/**",
+            // "/api/auth/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
+    };
+
+    //모든 HTTP 요청이 이 메서드를 거침
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
 
         String requestPath = request.getRequestURI();
 
-        // (1) 회원가입, 본인인증, PIN 인증 API는 토큰 검증 건너뜀
-        if (requestPath.startsWith("/api/auth/signup")
-                || requestPath.startsWith("/api/auth/verify-sms")
-                || requestPath.startsWith("/api/auth/pin")) {
+        // (1) 화이트리스트 api 경로는 건너뛰기
+        if(isExcludedPath(requestPath)){
             filterChain.doFilter(request, response);
             return;
         }
 
-        // (2) Authorization 헤더에서 JWT 추출
-        String authHeader = request.getHeader("Authorization");
-        String token = null;
-        Long userId = null;
+        try {
+            // (2) 요청 헤더에서 userId 추출
+            Long userId = getUserIdFromRequest(request);
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = jwtUtil.resolveToken(authHeader);
-
-            // 토큰 유효성 검증 및 userId 추출
-            if (token != null && jwtUtil.isValid(token)) {
-                try {
-                    userId = jwtUtil.getUserIdFromToken(token);
-                } catch (Exception e) {
-                    log.error("JWT 토큰에서 userId 추출 실패: {}", e.getMessage());
-                }
-            }
-        }
-
-        // (3) userId가 있고, 아직 인증 정보가 없는 경우 SecurityContext에 세팅
-        if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            try {
-                // DB에서 사용자 로드 (UserDetailsService는 기본적으로 username을 받음 → userId를 문자열로 변환)
+            // (3) userId가 있고, 아직 인증 정보가 없는 경우 SecurityContext에 세팅
+            if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(String.valueOf(userId));
 
-                // 토큰이 여전히 유효한지 이중 검증
-                jwtUtil.validateToken(token);
-
-                // 인증 객체 생성
+                //인증 객체 생성
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
@@ -83,16 +72,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 userDetails.getAuthorities()
                         );
 
+                //어느 세션에서, 어느 IP로 들어온 요청인지 추가 정보(필수는 아님)
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
+                //인증 객체 SecurityContext에 세팅
                 SecurityContextHolder.getContext().setAuthentication(authToken);
-
-            } catch (Exception e) {
-                log.error("JWT 인증 처리 중 오류 발생: {}", e.getMessage());
             }
+
+        } catch (CustomException e) {
+            log.error("JWT 인증 실패: {}", e.getErrorCode().getMessage());
+            throw e;
+        } catch (Exception e) {
+            log.error("JWT 필터 처리 중 알 수 없는 오류 발생: {}", e.getMessage());
+            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
 
         // (4) 다음 필터로 진행
         filterChain.doFilter(request, response);
+    }
+
+
+    //요청 경로와 제외한 경로 동일한지 확인(화이트 리스트)
+    private boolean isExcludedPath(String requestPath) {
+        for (String path : EXCLUDED_PATHS) {
+            if (pathMatcher.match(path, requestPath)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 헤더에서 토큰 파싱 & userId 추출
+    private Long getUserIdFromRequest(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if(authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return null; // 토큰이 요청 헤더에 없을때
+        }
+
+        String token = jwtUtil.resolveToken(authHeader);
+        jwtUtil.validateToken(token); //토큰 유효한지 검증
+        return jwtUtil.getUserIdFromToken(token);
     }
 }

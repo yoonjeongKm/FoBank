@@ -1,5 +1,7 @@
 package com.fobank.backend.common.security;
 
+import com.fobank.backend.domain.user.service.CustomUserDetailsService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,13 +18,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import com.fobank.backend.domain.user.service.CustomUserDetailsService;
+import java.util.List;
 
-//TODO: 체크
 /**
- * - 어떤 경로를 열어둘지, 어떤 경로는 토큰이 필요할지 결정
- * - 회원가입/본인인증/PIN 인증 API는 인증 없이 접근 가능
- * - 그 외 API는 JWT 토큰이 필요하도록 강제
+ * Spring Security 보안 설정
+ * - URL 접근 권한, JWT 필터 적용 위치, 세션 정책, 예외 처리 등을 정의
  */
 @Configuration
 @EnableWebSecurity
@@ -30,16 +30,12 @@ import com.fobank.backend.domain.user.service.CustomUserDetailsService;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    // DB에서 사용자 정보를 불러오는 커스텀 서비스 (Spring Security 표준 UserDetailsService 구현체)
-    private final CustomUserDetailsService userDetailsService;
-
-    // 모든 요청에서 JWT를 검사하는 커스텀 필터
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final CustomUserDetailsService userDetailsService;   // 사용자 정보 로드
+    private final JwtAuthenticationFilter jwtAuthenticationFilter; // JWT 인증 필터
 
     /**
-     * 비밀번호 암호화기 (PasswordEncoder)
-     * - BCrypt: 금융권에서도 권장되는 강력한 단방향 해시 알고리즘
-     * - 비밀번호를 평문으로 저장하지 않고 해시 처리해서 DB에 저장
+     * 비밀번호 암호화기
+     * - BCrypt: 안전한 단방향 해시 알고리즘
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -48,23 +44,19 @@ public class SecurityConfig {
 
     /**
      * AuthenticationProvider (인증 제공자)
-     * - DaoAuthenticationProvider: DB 기반으로 사용자 정보(username, password)를 조회하고 검증
-     * - CustomUserDetailsService + BCryptPasswordEncoder를 묶어서 사용
+     * - DB 기반 로그인 인증을 처리
      */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        // 사용자 정보 조회 담당 (DB → User 엔티티 조회)
-        authProvider.setUserDetailsService(userDetailsService);
-        // 비밀번호 비교 시 BCrypt 알고리즘 적용
-        authProvider.setPasswordEncoder(passwordEncoder());
+        authProvider.setUserDetailsService(userDetailsService); // DB 사용자 정보 조회
+        authProvider.setPasswordEncoder(passwordEncoder());     // 비밀번호 검증 (BCrypt)
         return authProvider;
     }
 
     /**
      * AuthenticationManager (인증 매니저)
-     * - 로그인 시도 시 실제 인증 로직을 실행하는 매니저
-     * - 내부적으로 authenticationProvider를 호출하여 인증 처리
+     * - 로그인 요청 시 실제 인증 로직을 실행
      */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
@@ -73,33 +65,40 @@ public class SecurityConfig {
 
     /**
      * SecurityFilterChain (보안 필터 체인)
-     * - HTTP 요청마다 어떤 보안 규칙을 적용할지 정의
-     * - URL 경로별 접근 권한, JWT 필터 적용 위치 등을 설정
+     * - 요청별 접근 권한, JWT 필터, 예외 처리 등을 정의
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // (1) CSRF 보안 비활성화
-                // - CSRF: 웹 브라우저 세션을 악용한 요청 위조 공격 방어
-                // - 우리는 세션을 쓰지 않고, JWT 기반이므로 불필요 → disable
+                // (1) CSRF 비활성화 (JWT 기반 인증이므로 불필요)
                 .csrf(AbstractHttpConfigurer::disable)
 
-                // (2) 세션 관리 정책
+                // (2) 세션을 STATELESS로 설정 (JWT 인증만 사용)
                 .sessionManagement(session ->
-                        // STATELESS: 세션을 생성하지 않음. (매 요청마다 JWT로만 인증)
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // (3) URL별 접근 권한 설정
+                // (3) CORS 설정 (React Native / 웹 프론트엔드 허용)
+                .cors(cors -> cors.configurationSource(request -> {
+                    var config = new org.springframework.web.cors.CorsConfiguration();
+                    config.setAllowedOriginPatterns(List.of("*")); // TODO: 운영 시 특정 도메인으로 제한
+                    config.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
+                    config.setAllowedHeaders(List.of("Authorization","Content-Type"));
+                    config.setExposedHeaders(List.of("Authorization")); // 클라이언트에서 Authorization 읽기 가능
+                    config.setAllowCredentials(true);
+                    return config;
+                }))
+
+                // (4) URL별 접근 권한
                 .authorizeHttpRequests(authz -> authz
-                        // 인증 없이 접근 허용되는 API
+                        // 인증 없이 접근 가능한 API
                         .requestMatchers(
-                                "/api/auth/signup",     // 회원가입 API
-                                "/api/auth/verify-sms", // 휴대폰 본인인증 API
-                                "/api/auth/pin"         // PIN 인증 API
+                                "/api/auth/signup",
+                                "/api/auth/otp/**",
+                                "/api/auth/pin/**"
                         ).permitAll()
 
-                        // Swagger UI & API 문서 & Health Check도 공개 허용
+                        // Swagger & Health Check → 공개
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/api-docs/**",
@@ -108,33 +107,36 @@ public class SecurityConfig {
                                 "/actuator/health"
                         ).permitAll()
 
-                        //  S3 Presigned URL 발급 관련 API
-                        // - 업로드 URL 발급은 반드시 로그인한 사용자만 가능해야 안전 → 인증 필요
+                        // 파일 업로드 Presigned URL → 인증 필요
                         .requestMatchers("/ops/s3/**").authenticated()
 
-                        //  파일 관련 API
-                        // - /api/files/public/** → 약관 PDF 같은 공개 자료 → 누구나 접근 가능
+                        // 공개 파일은 누구나 접근 가능
                         .requestMatchers("/api/files/public/**").permitAll()
-                        // - /api/files/** → 그 외 파일은 개인 데이터일 수 있으므로 인증 필요
+                        // 그 외 파일은 인증 필요
                         .requestMatchers("/api/files/**").authenticated()
 
                         // 관리자 전용 API
-                        // - ADMIN 권한이 있는 사용자만 접근 가능
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                        // 나머지 모든 요청은 JWT 인증 필수
+                        // 나머지 요청은 모두 JWT 인증 필요
                         .anyRequest().authenticated()
                 )
 
-                // (4) 인증 제공자 등록
+                // (5) 인증 제공자 등록
                 .authenticationProvider(authenticationProvider())
 
-                // (5) JWT 인증 필터 등록
-                // - UsernamePasswordAuthenticationFilter (기본 로그인 필터) 실행 전에
-                //   우리가 만든 JwtAuthenticationFilter를 먼저 실행시켜 JWT 확인
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                // (6) JWT 인증 필터를 UsernamePasswordAuthenticationFilter 앞에 배치
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 
-        // 최종적으로 SecurityFilterChain 객체를 빌드해서 Spring Context에 등록
+                // (7) 인증/인가 실패 시 처리 (기본적인 401/403 응답)
+                // 실제 서비스에서는 CustomException + GlobalExceptionHandler로 처리하는 게 더 바람직
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((req, res, ex2) ->
+                                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "인증이 필요합니다."))
+                        .accessDeniedHandler((req, res, ex2) ->
+                                res.sendError(HttpServletResponse.SC_FORBIDDEN, "접근 권한이 없습니다."))
+                );
+
         return http.build();
     }
 }
