@@ -13,7 +13,8 @@ public enum ErrorCode {
     BAD_REQUEST(400, HttpStatus.BAD_REQUEST, "잘못된 접근입니다."),
 
     // 401 UNAUTHORIZED
-    UNAUTHORIZED(401, HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),
+    USER_NOT_AUTHENTICATED(401, HttpStatus.UNAUTHORIZED, "인증되지 않은 사용자입니다."),
+    INVALID_PIN(401, HttpStatus.UNAUTHORIZED, "잘못된 PIN 코드입니다."),
 
     // JWT 관련 에러 코드
     INVALID_TOKEN(401, HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다."),
@@ -22,9 +23,12 @@ public enum ErrorCode {
 
     // 403 FORBIDDEN
     ACCESS_DENIED(403, HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
+    USER_DISABLED(403, HttpStatus.FORBIDDEN, "비활성화된 계정입니다."),
+    USER_LOCKED(403, HttpStatus.FORBIDDEN, "잠긴 계정입니다."),
 
     //404 NOT FOUND
     NOT_FOUND(404, HttpStatus.NOT_FOUND, "해당 API를 찾을 수 없습니다."),
+    USER_NOT_FOUND(404, HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
