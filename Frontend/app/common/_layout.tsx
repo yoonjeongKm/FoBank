@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 
 export default function CommonLayout() {
   return (
-    <Stack initialRouteName="LoadingPage">
+    <Stack>
       <Stack.Screen
         name="LoadingPage"
         options={{
