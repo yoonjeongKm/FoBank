@@ -3,7 +3,7 @@ package com.fobank.backend.domain.card.service;
 import com.fobank.backend.domain.card.dto.BenefitCategoryCreateRequestDTO;
 import com.fobank.backend.domain.card.dto.BenefitCategoryCreateResponseDTO;
 import com.fobank.backend.domain.card.entity.BenefitCategory;
-import com.fobank.backend.domain.card.repoeitory.BenefitCategoryRepository;
+import com.fobank.backend.domain.card.repository.BenefitCategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
