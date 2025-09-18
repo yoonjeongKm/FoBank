@@ -14,19 +14,22 @@ export default function AssetLayout() {
           fontSize: 20,
           fontWeight: 'bold',
         },
+        headerTitleAlign: 'center',
+        headerShadowVisible: false,
         headerLeft: () => (
           <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
-            <AntDesign name="arrowleft" size={22} color="black" />
+            <AntDesign name="arrow-left" size={22} color="black" />
           </Pressable>
         ),
       })}
     >
-      <Stack.Screen name="my-account/[id]" options={{ headerShown: true, title: 'My Account' }} />
-      <Stack.Screen name="my-card/MyCardPage" options={{ headerShown: true, title: 'My Card' }} />
       <Stack.Screen
-        name="my-card-detail/[id]"
-        options={{ headerShown: true, title: '카드 상세' }}
+        name="my-account/MyAccountPage"
+        options={{ headerShown: true, title: 'My Account' }}
       />
+      <Stack.Screen name="my-account-detail/[id]" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="my-card/MyCardPage" options={{ headerShown: true, title: 'My Card' }} />
+      <Stack.Screen name="my-card-detail/[id]" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }

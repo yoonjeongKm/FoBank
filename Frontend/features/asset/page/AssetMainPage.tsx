@@ -36,7 +36,7 @@ export default function AssetMainPage() {
           titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
           titleTextClassName={'text-customGray1 body-md-bold'}
           rightIcon={
-            <Pressable onPress={() => router.push('/test/TestPage')}>
+            <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
               <AntDesign name={'right'}></AntDesign>
             </Pressable>
           }
@@ -44,8 +44,13 @@ export default function AssetMainPage() {
           <View className={'flex gap-2 py-3'}>
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
               <Pressable
-                key={accountMockDatum.acctNo} // 여기!
-                onPress={() => router.push(`/asset/my-account/${accountMockDatum.acctNo}`)}
+                key={accountMockDatum.acctNo}
+                onPress={() =>
+                  router.push({
+                    pathname: '/asset/my-account-detail/[id]',
+                    params: { id: accountMockDatum.acctNo.toString() },
+                  })
+                }
               >
                 <MyAccountItem
                   image={
@@ -73,7 +78,7 @@ export default function AssetMainPage() {
         >
           {cardMockData.slice(0, 5).map((cardMockDatum) => (
             <Pressable
-              key={cardMockDatum.cardNo} // ✅ key는 최상위인 Pressable에
+              key={cardMockDatum.cardNo}
               onPress={() =>
                 router.push({
                   pathname: '/asset/my-card-detail/[id]',

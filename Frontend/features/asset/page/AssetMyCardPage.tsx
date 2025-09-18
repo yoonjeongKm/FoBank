@@ -1,17 +1,12 @@
-import { AntDesign } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import { dummyCardList } from '@/features/asset/api/cardData.mock';
 import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
 import Section from '@/features/shared/components/layout/section/Section';
 
-const accountMockData = dummyAccountList.accounts.sort(
-  (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
-); // 카드 더미 데이터
 const cardMockData = dummyCardList.cardList;
 
 export default function AssetMyCardPage() {
