@@ -45,7 +45,7 @@ public class ImmigrationCrawler {
     private final NoticeSyncService syncService;
 
     /** 30분마다 실행 */
-    @Scheduled(cron = "0 0/30 * * * *")
+    @Scheduled(cron = "0 0 0 1 * *")
     @Transactional
     public void crawl() throws Exception {
         System.out.println("[Crawler] tick");
