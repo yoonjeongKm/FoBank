@@ -6,9 +6,11 @@ import dayjs from 'dayjs';
  * @param dateField - 날짜 필드명 (기본값: 'cardTxntCreatedAt')
  * @returns 날짜별로 그룹핑된 거래내역 배열
  */
+type DateField = 'cardTxntCreatedAt' | 'acctTxntCreatedAt';
+
 export function groupByDate<T extends Record<string, any>>(
   billList: T[],
-  dateField: keyof T = 'cardTxntCreatedAt' as keyof T,
+  dateField: Extract<keyof T, DateField> = 'cardTxntCreatedAt' as Extract<keyof T, DateField>,
 ) {
   const grouped = billList.reduce(
     (acc, bill) => {

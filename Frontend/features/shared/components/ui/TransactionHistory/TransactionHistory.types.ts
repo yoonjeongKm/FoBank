@@ -52,4 +52,6 @@ export interface TransactionHistoryProps {
   previousBalance?: number;
   /** 거래내역 타입 ('card' 또는 'account') */
   type: 'card' | 'account';
+
+  onPressItem?: (bill: TransactionItem) => void;
 }
