@@ -1,5 +1,9 @@
-import type { Card } from '@/features/asset/types/card/myCard.model';
+import type { benefit, Card, cardIssuer, merchant } from '@/features/asset/types/card/myCard.model';
 
+/**
+ * 카드 목록 조회 응답 DTO
+ * - cardList : 카드 Card[]
+ */
 export interface GetMyCardListResponse {
   status: number;
   message: string;
@@ -8,5 +12,63 @@ export interface GetMyCardListResponse {
     size: number | null;
     total: number | null;
     cardList: Card[];
+  };
+}
+
+/**
+ * 카드 상세 조회 응답 DTO
+ * - benefit: benefit[]
+ * - cardIssuer: cardIssuer[]
+ */
+export interface GetMyCardDetailResponse {
+  status: number;
+  message: string;
+  data: {
+    cardNo: string;
+    accNo: string;
+    wthdDate: string;
+    cardNick: string;
+    cvc: string;
+    cardPrdImgUrl: string;
+    benefit: benefit[];
+    cardIssuer: cardIssuer[];
+  };
+}
+
+/** 카드 사용 내역 목록 조회 응답 DTO
+ * - cardTxntList: Card[];
+ */
+export interface GetCardTransactionListResponse {
+  status: number;
+  message: string;
+  data: {
+    page: number;
+    size: number;
+    total: number;
+    cardTxntList: Card[];
+  };
+}
+
+/**
+ * 카드 사용 내역 상세 조회 응답 DTO
+ * - cardTxntUniqueNo : 거래 고유 번호
+ * - cardTxntBalance : 거래 금액
+ * - cardTxntStatus : 거래 상태
+ * - cardBillStatementsStatus : 결제 상태
+ * - cardTxntCreatedAt : 거래 날짜
+ * - txntCtgNm : 거래 카테고리 명
+ * - Merchant : merchant[] 가맹점{mchtCtgNm	: 가맹점 카테고리명, mchtNm : 가맹점명 }
+ */
+export interface GetCardTransactionDetailResponse {
+  status: number;
+  message: string;
+  data: {
+    cardTxntUniqueNo: string;
+    cardTxntBalance: string;
+    cardTxntStatus: boolean;
+    cardBillStatementsStatus: boolean;
+    cardTxntCreatedAt: string;
+    txntCtgNm: string;
+    merchant: merchant[];
   };
 }
