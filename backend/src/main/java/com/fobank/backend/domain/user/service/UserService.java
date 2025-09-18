@@ -1,5 +1,6 @@
 package com.fobank.backend.domain.user.service;
 
+import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.EncryptionUtil;
@@ -12,14 +13,21 @@ import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
@@ -27,6 +35,10 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AgreementRepository agreementRepository;
     private final EncryptionUtil encryptionUtil;
+    private final SsafyOpenApiConfig ssafyOpenApiConfig;
+
+    @Qualifier("ssafyWebClient")
+    private final WebClient ssafyWebClient;
 
     @Transactional
     public User signup(SignupRequestDTO request) {
@@ -92,6 +104,31 @@ public class UserService {
         // 8. Redis 인증 정보 삭제 (가입 완료 후 더 이상 필요 없음)
         phoneAuthService.deletePhoneAuth(request.getTempKey());
 
+        // 9. SSAFY OpenAPI 외부 회원가입 연동
+        registerExternalUser(saved);
+
         return saved;
+    }
+
+    //외부 회원가입 api
+    private void registerExternalUser(User user) {
+        try {
+            Map<String, Object> body = new HashMap<>();
+            body.put("apiKey", ssafyOpenApiConfig.getApiKey());
+            body.put("userId", user.getEmail());
+
+            Map<String, Object> response = ssafyWebClient.post()
+                    .uri("/member")
+                    .bodyValue(body)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            log.info("SSAFY OpenAPI 회원가입 성공 - userId: {}, 응답: {}", user.getEmail(), response);
+
+        } catch (Exception e) {
+            log.error("SSAFY OpenAPI 회원가입 연동 실패 - userId: {}", user.getEmail(), e);
+            throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+        }
     }
 }

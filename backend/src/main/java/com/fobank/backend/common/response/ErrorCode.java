@@ -45,6 +45,8 @@ public enum ErrorCode {
     //409 CONFLICT
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "필수 약관이 누락되었습니다."),
+    // --- 회원가입 외부 API ---
+    EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다.")
     ;
     private final int code;
     private final HttpStatus httpStatus;
