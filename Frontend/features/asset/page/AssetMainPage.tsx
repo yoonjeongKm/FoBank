@@ -45,7 +45,7 @@ export default function AssetMainPage() {
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
               <Pressable
                 key={accountMockDatum.acctNo} // 여기!
-                onPress={() => router.push(`/asset/account/${accountMockDatum.acctNo}`)}
+                onPress={() => router.push(`/asset/my-account/${accountMockDatum.acctNo}`)}
               >
                 <MyAccountItem
                   image={
