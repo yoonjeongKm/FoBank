@@ -14,7 +14,7 @@ export default function PrdAccountItem({
     <Pressable
       onPress={() =>
         router.push({
-          pathname: '/recommend/my-account/[id]',
+          pathname: '/recommend/account/[id]',
           params: { id: String(acctPrdId) },
         })
       }
