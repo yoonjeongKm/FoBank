@@ -3,32 +3,36 @@ package com.fobank.backend.common.redis;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 public class RedisConfig {
 
-    /**
-     * StringRedisTemplate Bean 등록
-     * - Redis에서 제공하는 RedisTemplate의 문자열 특화 버전
-     * - key, value를 모두 문자열로 다룸
-     */
     @Bean
-    public StringRedisTemplate stringRedisTemplate(RedisConnectionFactory connectionFactory) {
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
 
-        // Redis 연결을 담당하는 템플릿 객체 생성
-        StringRedisTemplate template = new StringRedisTemplate();
+        /**
+         * RedisTemplate Bean 등록
+         * - Redis에 데이터를 저장/조회할 때 사용하는 핵심 객체
+         * - Key는 String, Value는 Object(JSON)으로 처리
+         */
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
 
-        // Redis 서버와의 연결정보(호스트, 포트 등)를 가진 ConnectionFactory 주입
+        // Redis 서버와의 연결을 담당
         template.setConnectionFactory(connectionFactory);
 
-        // Key → String 타입으로 직렬화 (ex. "refresh:1")
+        // Key → String
         template.setKeySerializer(new StringRedisSerializer());
 
-        // Value → String 타입으로 직렬화 (ex. "ed98aFUAd4jn12d0..")
-        template.setValueSerializer(new StringRedisSerializer());
+        // Value → JSON 직렬화/역직렬화
+        template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
 
+        // Redis Hash 자료구조에서도 JSON 직렬화 사용
+        template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
+
+        // 완성된 RedisTemplate Bean 반환
         return template;
     }
 }
