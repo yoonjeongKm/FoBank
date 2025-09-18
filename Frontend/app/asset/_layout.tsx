@@ -16,7 +16,7 @@ export default function AssetLayout() {
         },
         headerLeft: () => (
           <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
-            <AntDesign name="arrowleft" size={22} color="black" />
+            <AntDesign name="arrow-left" size={22} color="black" />
           </Pressable>
         ),
       })}
