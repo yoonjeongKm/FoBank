@@ -1,4 +1,4 @@
-package com.fobank.backend.domain.card.dto;
+package com.fobank.backend.domain.cardissuer.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
