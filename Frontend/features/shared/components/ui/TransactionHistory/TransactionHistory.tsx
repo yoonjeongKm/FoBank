@@ -1,0 +1,90 @@
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { formatDateTime } from '@/features/shared/utils/dateFormat';
+import type { TransactionHistoryProps, TransactionItem } from './TransactionHistory.types';
+
+const TransactionHistory: React.FC<TransactionHistoryProps> = ({
+  groupedBills,
+  type,
+  onPressItem,
+}) => {
+  const getTransactionId = (bill: TransactionItem) => {
+    return type === 'card' ? bill.cardTxntUniqueNo : bill.acctTxntUniqueNo;
+  };
+
+  const getTransactionCreatedAt = (bill: TransactionItem) => {
+    return type === 'card' ? bill.cardTxntCreatedAt : bill.acctTxntCreatedAt;
+  };
+
+  const getTransactionBalance = (bill: TransactionItem): string | undefined => {
+    return type === 'card' ? bill.cardTxntBalance : bill.acctTxntBalance;
+  };
+
+  const getMerchantName = (bill: TransactionItem): string => {
+    return type === 'card' ? bill.mchtNm || '' : bill.txntCounterpartyNm || '';
+  };
+
+  return (
+    <>
+      {groupedBills.map((group, groupIdx) => (
+        <View key={group.date} className="flex-1 flex-row">
+          {/* 날짜 영역 */}
+          <View className="flex-1">
+            <View className="flex flex-row items-center">
+              <View className="mr-2 items-center">
+                <View
+                  className={`w-[1.4px] flex-1 ${groupIdx === 0 ? 'bg-white' : 'bg-gray-300'}`}
+                />
+                <View className="h-3 w-3 rounded-full border-2 border-gray-400 bg-white" />
+                {groupIdx !== groupedBills.length - 1 && (
+                  <View className="w-[1.4px] flex-1 bg-gray-300" />
+                )}
+              </View>
+              <Text className="title-md-bold text-gray-600">{formatDateTime(group.date).day}</Text>
+            </View>
+
+            {/* 거래내역 리스트 */}
+            {group.list.map((bill, billIdx) => (
+              <Pressable
+                key={getTransactionId(bill)}
+                className="mb-[3px] ml-[5.2px] flex-row"
+                onPress={() => onPressItem?.(bill)}
+              >
+                {/* 세로줄 */}
+                <View className="items-center">
+                  {billIdx !== 0 && <View className="w-[1.4px] flex-1 bg-gray-300" />}
+                  {billIdx !== group.list.length - 1 && (
+                    <View className="w-[1.4px] flex-1 bg-gray-300" />
+                  )}
+                </View>
+
+                {/* 거래 내역 내용 */}
+                <View className="ml-2 flex-1 flex-row items-center justify-between px-2 py-2">
+                  <View>
+                    <Text className="body-sm-medium">{getMerchantName(bill)}</Text>
+                    <Text className="text-customGray1 body-xs-regular">
+                      {formatDateTime(getTransactionCreatedAt(bill) || '').time}
+                    </Text>
+                  </View>
+                  <View>
+                    <Text className="body-sm-medium">
+                      {Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
+                    </Text>
+                    {type === 'account' && bill.balanceAfter && (
+                      <Text className="text-customGray1 body-xs-regular">
+                        {Number(bill.balanceAfter).toLocaleString('ko-KR')} KRW
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
+    </>
+  );
+};
+
+export default TransactionHistory;
