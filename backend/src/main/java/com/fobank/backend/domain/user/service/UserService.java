@@ -9,6 +9,7 @@ import com.fobank.backend.domain.agreement.entity.UserAgreement;
 import com.fobank.backend.domain.agreement.repository.AgreementRepository;
 import com.fobank.backend.domain.auth.service.PhoneAuthService;
 import com.fobank.backend.domain.user.dto.SignupRequestDTO;
+import com.fobank.backend.domain.user.dto.SsafySignupResponseDTO;
 import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -60,7 +61,12 @@ public class UserService {
         // 4. ARC 번호 AES 암호화
         byte[] arcNoEncrypted = encryptionUtil.encrypt(request.getArcNo());
 
-        // 5. UserAgreement 리스트 변환
+        // 5. SSAFY OpenAPI 외부 회원가입 연동 후 응답 값 저장
+        SsafySignupResponseDTO ssafySignupResponse = registerExternalUser(request.getEmail());
+
+        log.info("SsafySignupResponseDTO 확인: {}", ssafySignupResponse);
+
+        // 6. UserAgreement 리스트 변환
         List<UserAgreement> agreements = request.getAgreements().stream()
                 .map(dto -> {
                     // (1) 클라이언트가 보낸 agrmId로 Agreement 엔티티 조회
@@ -76,7 +82,7 @@ public class UserService {
                 })
                 .collect(Collectors.toList());
 
-        // 6. User 엔티티 생성
+        // 7. User 엔티티 생성
         User user = User.createUser(
                 request.getEmail(),
                 phoneNo,
@@ -92,43 +98,39 @@ public class UserService {
                 request.getArcIssuingAuth(),
                 pinHash,
                 request.getPreferredLang(),
+                ssafySignupResponse.getUserKey(), //유저키
                 agreements
         );
 
-        // FK 세팅 (User ↔ UserAgreement 양방향 관계 보완)
+        // 8. FK 세팅 (User ↔ UserAgreement 양방향 관계 보완)
         agreements.forEach(ua -> ua.setUser(user));
 
-        // 7. User 저장 (agreements도 cascade로 같이 저장됨)
+        // 9. User 저장 (agreements도 cascade로 같이 저장됨)
         User saved = userRepository.save(user);
 
-        // 8. Redis 인증 정보 삭제 (가입 완료 후 더 이상 필요 없음)
+        // 10. Redis 인증 정보 삭제 (가입 완료 후 더 이상 필요 없음)
         phoneAuthService.deletePhoneAuth(request.getTempKey());
-
-        // 9. SSAFY OpenAPI 외부 회원가입 연동
-        registerExternalUser(saved);
 
         return saved;
     }
 
     //외부 회원가입 api
-    private void registerExternalUser(User user) {
+    private SsafySignupResponseDTO registerExternalUser(String email) {
         try {
             Map<String, Object> body = new HashMap<>();
             body.put("apiKey", ssafyOpenApiConfig.getApiKey());
-            body.put("userId", user.getEmail());
+            body.put("userId", email);
 
-            Map<String, Object> response = ssafyWebClient.post()
+            return ssafyWebClient.post()
                     .uri("/member")
                     .bodyValue(body)
                     .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .bodyToMono(SsafySignupResponseDTO.class)
                     .block();
-
-            log.info("SSAFY OpenAPI 회원가입 성공 - userId: {}, 응답: {}", user.getEmail(), response);
-
         } catch (Exception e) {
-            log.error("SSAFY OpenAPI 회원가입 연동 실패 - userId: {}", user.getEmail(), e);
+            log.error("SSAFY OpenAPI 회원가입 연동 실패 - userId: {}", email, e);
             throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
         }
     }
 }
+

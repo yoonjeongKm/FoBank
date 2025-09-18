@@ -32,23 +32,5 @@ public class PhoneAuthController {
         return ResponseEntity.ok(Map.of("tempKey", tempKey));
     }
 
-    /**
-     * 인증 성공 시 레디스에 전화번호 저장하는 흐름 참고!
-     *  핸드폰 인증 API 성공 시 호출
-     * - 외부 API에서 검증된 phoneNo와 성공 여부를 전달받음
-     * - 성공하면 Redis에 인증 정보 저장 후 tempKey 반환
-     */
-//    @PostMapping("/verify")
-//    public ResponseEntity<String> verifyPhone(@RequestParam String phoneNo,
-//                                              @RequestParam boolean success) {
-//        if (!success) {
-//            return ResponseEntity.badRequest().body("인증 실패");
-//        }
-//
-//        // 인증 성공 → Redis에 저장 후 tempKey 발급
-//        String tempKey = phoneAuthService.savePhoneAuth(phoneNo, true);
-//
-//        return ResponseEntity.ok(tempKey);
-//    }
 
 }

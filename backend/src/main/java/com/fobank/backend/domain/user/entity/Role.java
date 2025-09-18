@@ -6,6 +6,6 @@ package com.fobank.backend.domain.user.entity;
  * - ADMIN: 관리자
  */
 public enum Role {
-    USER, //일반 사용자
-    ADMIN //관리자
+    ROLE_USER, //일반 사용자
+    ROLE_ADMIN //관리자
 }

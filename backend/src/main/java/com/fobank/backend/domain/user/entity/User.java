@@ -45,7 +45,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
     @Builder.Default
-    private Role role = Role.USER; // 기본 USER(USER, ADMIN)
+    private Role role = Role.ROLE_USER; // 기본 USER(USER, ADMIN)
 
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email; // 유저 email
@@ -149,6 +149,7 @@ public class User {
             String arcIssuingAuth,
             String pinHash,
             String preferredLang,
+            String userKey,
             List<UserAgreement> agreements
     ) {
         User user = User.builder()
@@ -166,12 +167,12 @@ public class User {
                 .arcIssuingAuth(arcIssuingAuth)
                 .pinHash(pinHash)
                 .preferredLang(preferredLang)
-                .role(Role.USER)   // 기본 USER
+                .role(Role.ROLE_USER)   // 기본 USER
                 .isActive(true)
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
-                .userKey(UUID.randomUUID().toString()) //  userKey 자동 생성 TODO : 싸피 회원가입 api 연결
+                .userKey(userKey)
                 .build();
 
         if (agreements != null) {
@@ -190,7 +191,8 @@ public class User {
             String phoneNo,
             String firstNm,
             String lastNm,
-            String pinHash
+            String pinHash,
+            String userKey
     ) {
         return User.builder()
                 .email(email)
@@ -198,12 +200,15 @@ public class User {
                 .firstNm(firstNm)
                 .lastNm(lastNm)
                 .pinHash(pinHash)
-                .role(Role.ADMIN)  // ADMIN 고정
+                .arcNo("ADMIN-ARC".getBytes())         // 더미 ARC 번호
+                .arcIssueDate(LocalDate.now())        // 생성 시점 날짜로 기본값
+                .preferredLang("ko-KR")               // 기본 언어를 한국어로
+                .role(Role.ROLE_ADMIN)                     // ADMIN 고정
                 .isActive(true)
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
-                .userKey(java.util.UUID.randomUUID().toString()) // userKey 자동 생성
+                .userKey(userKey) // userKey
                 .build();
     }
 }
