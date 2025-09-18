@@ -51,6 +51,10 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools' // 자동 리빌드/핫스왑
 
+	// --- 크롤링 ---
+	implementation 'org.jsoup:jsoup:1.18.1'              // HTML 파싱/정제
+	implementation 'commons-codec:commons-codec:1.16.0'   // SHA-256
+
 	// --- Test ---
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
