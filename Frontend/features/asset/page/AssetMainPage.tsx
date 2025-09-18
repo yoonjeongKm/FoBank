@@ -25,7 +25,7 @@ export default function AssetMainPage() {
       <ScrollView>
         <MainHeader
           mainTitle={<Text className={'title-xl-bold'}>Assets</Text>}
-          onPress={() => router.push('../../test/TestPage')}
+          onPress={() => router.push('/test/TestPage')}
         />
         <Section title={'My Overview'}>
           <Text className={'text-customGray1 body-md-bold'}>Net Assets of Hong Gil-dong</Text>

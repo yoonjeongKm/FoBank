@@ -11,7 +11,7 @@ function RecommendMainPage() {
     <SafeAreaView className={'flex-1 bg-white'} edges={['top']}>
       <MainHeader
         mainTitle={<Text className={'title-xl-bold'}>Recommed</Text>}
-        onPress={() => router.push('../../test/TestPage')}
+        onPress={() => router.push('/test/TestPage')}
       />
       <TabsTop tabsItems={assetTabsScreen} initialRouteName="Card" />
     </SafeAreaView>

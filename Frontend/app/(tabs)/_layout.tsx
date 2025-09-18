@@ -33,7 +33,7 @@ export default function TabsBottomLayout() {
         options={{
           title: 'Recommend',
           tabBarIcon: ({ focused }) => (
-            <AntDesign name="like2" size={25} color={focused ? colors.black : colors.customGray1} />
+            <AntDesign name="heart" size={25} color={focused ? colors.black : colors.customGray1} />
           ),
         }}
       />
@@ -76,7 +76,7 @@ export default function TabsBottomLayout() {
           title: 'Notice',
           tabBarIcon: ({ color, focused }) => (
             <AntDesign
-              name={'exclamationcircleo'}
+              name={'notification'}
               size={25}
               color={focused ? colors.black : colors.customGray1}
             />
