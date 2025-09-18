@@ -32,7 +32,7 @@ function RootNavigator() {
         },
         headerLeft: () => (
           <Pressable onPress={() => navigation.goBack()} hitSlop={10}>
-            <AntDesign name="arrowleft" size={22} color="black" />
+            <AntDesign name="arrow-left" size={22} color="black" />
           </Pressable>
         ),
       })}
@@ -42,6 +42,7 @@ function RootNavigator() {
       <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="notice" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="recommend" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="payment" options={{ headerShown: false, title: '' }} />
       <Stack.Screen name="asset" options={{ headerShown: false, title: '' }} />
     </Stack>
   );
