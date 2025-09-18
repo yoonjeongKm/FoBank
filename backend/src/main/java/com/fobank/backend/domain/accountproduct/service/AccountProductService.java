@@ -2,7 +2,6 @@ package com.fobank.backend.domain.accountproduct.service;
 
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
-import com.fobank.backend.common.util.SsafyOpenApiUtil;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductResponseDTO;
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
@@ -51,12 +50,22 @@ public class AccountProductService {
         Bank bank = bankRepository.findByBankCode(request.getBankCode())
                 .orElseThrow(() -> new IllegalArgumentException("은행 코드가 유효하지 않습니다."));
 
-        // 유틸 사용해서 SSAFY OpenAPI Header 생성
-        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
-                "createDemandDeposit",
-                ssafyOpenApiConfig,
-                null // 상품 생성 API라 userKey 필요 없음
-        );
+        // SSAFY OpenAPI Header 생성
+        LocalDateTime now = LocalDateTime.now();
+        String date = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String time = now.format(DateTimeFormatter.ofPattern("HHmmss"));
+        String uniqueNo = date + time + String.format("%06d", new Random().nextInt(999999));
+
+        SsafyOpenApiHeader header = SsafyOpenApiHeader.builder()
+                .apiName("createDemandDeposit")
+                .transmissionDate(date)
+                .transmissionTime(time)
+                .institutionCode("00100")
+                .fintechAppNo("001")
+                .apiServiceCode("createDemandDeposit")
+                .institutionTransactionUniqueNo(uniqueNo)
+                .apiKey(ssafyOpenApiConfig.getApiKey())
+                .build();
 
         // SSAFY OpenAPI 요청 Body 구성
         Map<String, Object> apiRequest = new HashMap<>();
