@@ -41,7 +41,7 @@ export default function NoticeMainPage() {
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
         <MainHeader
           mainTitle={<Text className={'title-xl-bold'}>Notice</Text>}
-          onPress={() => router.push('../../test/TestPage')}
+          onPress={() => router.push('/test/TestPage')}
         />
         <View className="mt-2 px-4">
           <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />

@@ -37,13 +37,13 @@ export default function TestPage() {
         <View className="gap-2">
           <Text className="body-sm-medium">Variants</Text>
           <Button variant="primary" size="md">
-            Primary 버튼
+            <Text className="body-md-bold">Primary 버튼</Text>
           </Button>
           <Button variant="secondary" size="md">
-            Secondary 버튼
+            <Text className="body-md-bold">Secondary 버튼</Text>
           </Button>
           <Button variant="danger" size="md">
-            Danger 버튼
+            <Text className="body-md-bold">Danger 버튼</Text>
           </Button>
         </View>
 
@@ -65,7 +65,7 @@ export default function TestPage() {
         <View className="gap-2">
           <Text className="body-sm-medium">Full Width</Text>
           <Button variant="primary" size="md" fullWidth>
-            전체 너비 버튼
+            <Text className="body-md-bold">전체 너비 버튼</Text>
           </Button>
         </View>
 
@@ -86,10 +86,10 @@ export default function TestPage() {
         <View className="gap-2">
           <Text className="body-sm-medium">Disabled & Loading</Text>
           <Button variant="primary" size="md" disabled>
-            비활성화 버튼
+            <Text className="body-md-bold">비활성화 버튼</Text>
           </Button>
           <Button variant="primary" size="md" isLoading>
-            로딩 중...
+            <Text className="body-md-bold">로딩 중...</Text>
           </Button>
         </View>
 

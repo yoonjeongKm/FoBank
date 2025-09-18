@@ -10,10 +10,10 @@ export default function HomeMainPage() {
     <SafeAreaView className="h-full flex-1 bg-gray-50">
       <MainHeader
         mainTitle={<Image source={MainLogoImage} />}
-        onPress={() => router.push('../../test/TestPage')}
+        onPress={() => router.push('/test/TestPage')}
       />
       <View className="h-full flex-1 items-center justify-center px-6">
-        <TouchableOpacity onPress={() => router.push('../../test/TestPage')}>
+        <TouchableOpacity onPress={() => router.push('/test/TestPage')}>
           <Text>테스트 페이지</Text>
         </TouchableOpacity>
       </View>
