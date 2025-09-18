@@ -1,8 +1,8 @@
-package com.fobank.backend.domain.card.controller;
+package com.fobank.backend.domain.cardissuer.controller;
 
-import com.fobank.backend.domain.card.dto.CardIssuerCreateRequestDTO;
-import com.fobank.backend.domain.card.entity.CardIssuer;
-import com.fobank.backend.domain.card.service.CardIssuerService;
+import com.fobank.backend.domain.cardissuer.dto.CardIssuerCreateRequestDTO;
+import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
+import com.fobank.backend.domain.cardissuer.service.CardIssuerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

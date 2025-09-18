@@ -1,8 +1,8 @@
-package com.fobank.backend.domain.card.service;
+package com.fobank.backend.domain.cardissuer.service;
 
-import com.fobank.backend.domain.card.dto.CardIssuerCreateRequestDTO;
-import com.fobank.backend.domain.card.entity.CardIssuer;
-import com.fobank.backend.domain.card.repository.CardIssuerRepository;
+import com.fobank.backend.domain.cardissuer.dto.CardIssuerCreateRequestDTO;
+import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
+import com.fobank.backend.domain.cardissuer.repository.CardIssuerRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

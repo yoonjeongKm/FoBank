@@ -1,8 +1,8 @@
-package com.fobank.backend.domain.card.controller;
+package com.fobank.backend.domain.cardproduct.controller;
 
-import com.fobank.backend.domain.card.dto.CardProductCreateRequestDTO;
-import com.fobank.backend.domain.card.dto.CardProductCreateResponseDTO;
-import com.fobank.backend.domain.card.service.CardProductService;
+import com.fobank.backend.domain.cardproduct.dto.CardProductCreateRequestDTO;
+import com.fobank.backend.domain.cardproduct.dto.CardProductCreateResponseDTO;
+import com.fobank.backend.domain.cardproduct.service.CardProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
