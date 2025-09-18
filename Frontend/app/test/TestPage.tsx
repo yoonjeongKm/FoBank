@@ -8,7 +8,7 @@ import { Button } from '@/features/shared/components/ui/button/Button';
 import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 
-export default function TestScreen() {
+export default function TestPage() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const closeModal = () => setIsModalVisible(false);
   const [checked, setChecked] = useState(false);
