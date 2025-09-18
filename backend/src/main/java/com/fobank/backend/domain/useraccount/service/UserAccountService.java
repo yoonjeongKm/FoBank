@@ -21,7 +21,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 사용자 계좌 관련 서비스
@@ -99,7 +98,7 @@ public class UserAccountService {
                         String acctPrdNmEn = null;
                         if (bank != null) {
                             acctPrdNmEn = accountProductRepository
-                                    .findByBank_idAndAcctPrdNm(bank.getId(), (String) rec.get("accountName"))
+                                    .findByBank_IdAndAcctPrdNm(bank.getId(), (String) rec.get("accountName"))
                                     .map(AccountProduct::getAcctPrdNmEn)
                                     .orElse((String) rec.get("accountName"));
                         }

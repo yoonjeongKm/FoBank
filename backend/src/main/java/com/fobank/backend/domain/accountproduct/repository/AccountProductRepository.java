@@ -16,5 +16,5 @@ public interface AccountProductRepository extends JpaRepository<AccountProduct, 
      * @param acctPrdNm 계좌 상품명 (한글)
      * @return 해당 은행의 계좌 상품 (Optional)
      */
-    Optional<AccountProduct> findByBank_idAndAcctPrdNm(Long bankId, String acctPrdNm);
+    Optional<AccountProduct> findByBank_IdAndAcctPrdNm(Long bankId, String acctPrdNm);
 }
