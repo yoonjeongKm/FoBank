@@ -14,6 +14,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.security.Key;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -139,7 +140,7 @@ public class JwtUtil {
                 // 토큰 만료 시간
                 .setExpiration(expiryDate)
                 // 서명 생성 (RSA-SHA256 알고리즘, PrivateKey 사용)
-                .signWith(privateKey, SignatureAlgorithm.RS256)
+                .signWith((Key) privateKey, SignatureAlgorithm.RS256)
                 // 최종적으로 JWT 문자열로 압축
                 .compact();
     }

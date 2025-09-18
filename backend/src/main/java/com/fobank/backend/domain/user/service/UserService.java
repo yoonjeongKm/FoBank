@@ -1,0 +1,97 @@
+package com.fobank.backend.domain.user.service;
+
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
+import com.fobank.backend.common.util.EncryptionUtil;
+import com.fobank.backend.domain.agreement.entity.Agreement;
+import com.fobank.backend.domain.agreement.entity.UserAgreement;
+import com.fobank.backend.domain.agreement.repository.AgreementRepository;
+import com.fobank.backend.domain.auth.service.PhoneAuthService;
+import com.fobank.backend.domain.user.dto.SignupRequestDTO;
+import com.fobank.backend.domain.user.entity.User;
+import com.fobank.backend.domain.user.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PhoneAuthService phoneAuthService;
+    private final PasswordEncoder passwordEncoder;
+    private final AgreementRepository agreementRepository;
+    private final EncryptionUtil encryptionUtil;
+
+    @Transactional
+    public User signup(SignupRequestDTO request) {
+
+        // 1. 휴대폰 인증키를 통해 redis에서 핸드폰 인증 세션 조회
+        var sessionOpt = phoneAuthService.getPhoneAuth(request.getTempKey());
+
+        // 인증 세션이 없거나 인증 성공 상태가 아닐 때
+        if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
+            throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
+        }
+
+        // 2. Redis에서 핸드폰 번호 가져오기
+        String phoneNo = sessionOpt.get().getPhoneNo();
+
+        // 3. PIN 코드 해시화 (BCrypt/Argon2 사용)
+        String pinHash = passwordEncoder.encode(request.getPinCode());
+
+        // 4. ARC 번호 AES 암호화
+        byte[] arcNoEncrypted = encryptionUtil.encrypt(request.getArcNo());
+
+        // 5. UserAgreement 리스트 변환
+        List<UserAgreement> agreements = request.getAgreements().stream()
+                .map(dto -> {
+                    // (1) 클라이언트가 보낸 agrmId로 Agreement 엔티티 조회
+                    Agreement agreement = agreementRepository.findById(dto.getAgrmId())
+                            .orElseThrow(() -> new CustomException(ErrorCode.AGREEMENT_NOT_FOUND));
+
+                    // (2) UserAgreement 엔티티 생성
+                    return UserAgreement.builder()
+                            .agreement(agreement)
+                            .isAgreed(dto.isAgreed())
+                            .agreedAt(dto.getAgreedAt())
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        // 6. User 엔티티 생성
+        User user = User.createUser(
+                request.getEmail(),
+                phoneNo,
+                request.getFirstNm(),
+                request.getMiddleNm(),
+                request.getLastNm(),
+                request.getNationality(),
+                arcNoEncrypted,
+                request.getArcGender(),
+                request.getArcVisaType(),
+                request.getArcIssueDate(),
+                request.getArcExpiryDate(),
+                request.getArcIssuingAuth(),
+                pinHash,
+                request.getPreferredLang(),
+                agreements
+        );
+
+        // FK 세팅 (User ↔ UserAgreement 양방향 관계 보완)
+        agreements.forEach(ua -> ua.setUser(user));
+
+        // 7. User 저장 (agreements도 cascade로 같이 저장됨)
+        User saved = userRepository.save(user);
+
+        // 8. Redis 인증 정보 삭제 (가입 완료 후 더 이상 필요 없음)
+        phoneAuthService.deletePhoneAuth(request.getTempKey());
+
+        return saved;
+    }
+}
