@@ -4,7 +4,7 @@ import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.redis.RedisService;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.JwtUtil;
-import com.fobank.backend.domain.auth.dto.TokenResponse;
+import com.fobank.backend.domain.auth.dto.TokenResponseDTO;
 import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ public class AuthService {
     private final UserRepository userRepository; // 실제 DB 조회용
 
     // 로그인 시 토큰 발급
-    public TokenResponse login(User user) {
+    public TokenResponseDTO login(User user) {
         String accessToken = jwtUtil.generateAccessToken(user);
         String refreshToken = jwtUtil.generateRefreshToken(user);
 
@@ -30,7 +30,7 @@ public class AuthService {
                 jwtUtil.getRefreshTokenExpiration()
         );
 
-        return new TokenResponse(
+        return new TokenResponseDTO(
                 accessToken,
                 refreshToken,
                 jwtUtil.getRemainingExpirationTime(accessToken) // 실제 남은 시간 반환
@@ -50,7 +50,7 @@ public class AuthService {
     }
 
     // Refresh Token으로 AccessToken 재발급
-    public TokenResponse reissue(String refreshToken, Long userId) {
+    public TokenResponseDTO reissue(String refreshToken, Long userId) {
         // Refresh Token 검증
         if (!redisService.validateRefreshToken(userId, refreshToken)) {
             throw new CustomException(ErrorCode.INVALID_TOKEN); // 예외 통일
@@ -62,7 +62,7 @@ public class AuthService {
 
         String newAccessToken = jwtUtil.generateAccessToken(user);
 
-        return new TokenResponse(
+        return new TokenResponseDTO(
                 newAccessToken,
                 refreshToken,
                 jwtUtil.getRemainingExpirationTime(newAccessToken)
