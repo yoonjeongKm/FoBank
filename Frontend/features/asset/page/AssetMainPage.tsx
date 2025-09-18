@@ -43,16 +43,20 @@ export default function AssetMainPage() {
         >
           <View className={'flex gap-2 py-3'}>
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
-              <MyAccountItem
-                key={accountMockDatum.acctNo}
-                image={
-                  accountMockDatum.bank?.[0]?.bankLogoUrl ? (
-                    <Image source={accountMockDatum.bank[0].bankLogoUrl} />
-                  ) : null
-                }
-                title={accountMockDatum.acctPrdNm}
-                amount={`${Number(accountMockDatum.acctBalance).toLocaleString('ko-KR')} KRW`}
-              />
+              <Pressable
+                key={accountMockDatum.acctNo} // 여기!
+                onPress={() => router.push(`/asset/my-account/${accountMockDatum.acctNo}`)}
+              >
+                <MyAccountItem
+                  image={
+                    accountMockDatum.bank?.[0]?.bankLogoUrl ? (
+                      <Image source={accountMockDatum.bank[0].bankLogoUrl} />
+                    ) : null
+                  }
+                  title={accountMockDatum.acctPrdNm}
+                  amount={`${Number(accountMockDatum.acctBalance).toLocaleString('ko-KR')} KRW`}
+                />
+              </Pressable>
             ))}
           </View>
         </Section>
@@ -62,24 +66,33 @@ export default function AssetMainPage() {
           titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
           titleTextClassName={'text-customGray1 body-md-bold'}
           rightIcon={
-            <Pressable onPress={() => router.push('/asset/AssetMyCardPage')}>
+            <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
               <AntDesign name={'right'} />
             </Pressable>
           }
         >
           {cardMockData.slice(0, 5).map((cardMockDatum) => (
-            <MyAccountItem
-              key={cardMockDatum.cardNo}
-              image={
-                <Image
-                  source={cardMockDatum.cardPrdImgUrl!}
-                  style={{ width: 40, height: 80, resizeMode: 'contain' }}
-                />
+            <Pressable
+              key={cardMockDatum.cardNo} // ✅ key는 최상위인 Pressable에
+              onPress={() =>
+                router.push({
+                  pathname: '/asset/my-card-detail/[id]',
+                  params: { id: cardMockDatum.cardNo.toString() },
+                })
               }
-              title={cardMockDatum.cardNick}
-              amount={cardMockDatum.wthdDate}
-              className={'ml-2'}
-            />
+            >
+              <MyAccountItem
+                image={
+                  <Image
+                    source={cardMockDatum.cardPrdImgUrl!}
+                    style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                  />
+                }
+                title={cardMockDatum.cardNick}
+                amount={cardMockDatum.wthdDate}
+                className={'ml-2'}
+              />
+            </Pressable>
           ))}
         </Section>
       </ScrollView>

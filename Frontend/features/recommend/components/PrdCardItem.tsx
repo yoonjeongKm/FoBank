@@ -15,7 +15,7 @@ export default function PrdCardItem({
     <Pressable
       onPress={() =>
         router.push({
-          pathname: '/recommend/card/[id]',
+          pathname: '/recommend/my-card/[id]',
           params: { id: String(cardUniqueNo) },
         })
       }
