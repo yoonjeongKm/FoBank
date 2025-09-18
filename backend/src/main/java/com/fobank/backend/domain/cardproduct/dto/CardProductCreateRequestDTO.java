@@ -1,36 +1,51 @@
 package com.fobank.backend.domain.cardproduct.dto;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 카드 상품 등록 요청 DTO
+ * DB card_product, benefit 테이블과 매핑
+ */
 @Getter
 @Setter
 public class CardProductCreateRequestDTO {
 
-    @NotNull
+    /** 카드사(PK) */
     private Long cardIssuerId;
 
-    @Size(max = 20)
-    @NotNull
-    private String cardUniqueNo;
-
-    @Size(max = 50)
-    @NotNull
+    /** 카드 상품명 */
     private String cardPrdNm;
 
+    /** 카드 상품 설명 */
     private String cardPrdDscrpt;
 
+    /** 기준실적 (원) */
     private Long baselinePerformance;
 
-    @Size(max = 500)
+    /** 카드 이미지 URL */
     private String cardPrdImgUrl;
 
-    private Long cardPrdSize;
+    /** 이미지 파일 사이즈 등 부가정보 */
+    private String cardPrdSize;
 
-    private Boolean createAvail;
+    /** 신규 발급 가능 여부 */
+//    private Boolean createAvail;
 
-    @Size(max = 500)
+    /** 카드 발급/신청 URL */
     private String cardCreateUrl;
+
+    /** 혜택 리스트 */
+    private List<BenefitCreateDTO> benefits;
+
+    @Getter @Setter
+    public static class BenefitCreateDTO {
+        /** 카테고리(PK) */
+        private String categoryId;
+        /** 할인율 (%) DECIMAL(5,2) */
+        private String discountRate;
+    }
 }
