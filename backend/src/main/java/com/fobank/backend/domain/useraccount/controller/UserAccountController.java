@@ -3,6 +3,8 @@ package com.fobank.backend.domain.useraccount.controller;
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
+import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountResponseDTO;
 import com.fobank.backend.domain.useraccount.service.UserAccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -37,4 +39,27 @@ public class UserAccountController {
                 .status(SuccessCode.USER_ACCOUNT_AVAILABLE.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_AVAILABLE, response));
     }
+
+    /**
+     * SSAFY OpenAPI에서 계좌 목록을 조회하여
+     * DB에 없는 계좌를 user_account 테이블에 등록합니다.
+     *
+     * @param request 사용자 계좌 등록 요청 DTO
+     * @return 등록된 계좌 개수
+     */
+    @PostMapping
+    public ResponseEntity<ApiResponseDTO<RegisteredUserAccountResponseDTO>> registerUserAccounts(
+            @RequestBody RegisteredUserAccountRequestDTO request) {
+
+        int registeredCount = userAccountService.registerUserAccounts(request);
+
+        RegisteredUserAccountResponseDTO responseDto =
+                new RegisteredUserAccountResponseDTO(registeredCount);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_ACCOUNT_REGISTERED.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_REGISTERED, responseDto));
+    }
+
+
 }
