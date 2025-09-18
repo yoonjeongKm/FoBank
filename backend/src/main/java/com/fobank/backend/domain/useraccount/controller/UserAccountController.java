@@ -1,0 +1,40 @@
+package com.fobank.backend.domain.useraccount.controller;
+
+import com.fobank.backend.common.response.ApiResponseDTO;
+import com.fobank.backend.common.response.SuccessCode;
+import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
+import com.fobank.backend.domain.useraccount.service.UserAccountService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 사용자 계좌 관련 컨트롤러
+ */
+@RestController
+@RequestMapping("/api/users/me/accounts")
+@RequiredArgsConstructor
+public class UserAccountController {
+
+    private final UserAccountService userAccountService;
+
+    /**
+     * 사용자 연결 가능한 계좌 목록 조회
+     * SSAFY OpenAPI에서 계좌 목록을 불러와 은행/상품 정보와 함께 반환합니다.
+     *
+     * @param userId 사용자 ID (JWT 적용 전까지 임시 사용)
+     * @return 사용자 계좌 목록 응답 DTO 리스트
+     */
+    @GetMapping("/available")
+    public ResponseEntity<ApiResponseDTO<List<AvailableUserAccountResponseDTO>>> getAvailableAccounts(
+            @RequestParam Long userId) {
+
+        List<AvailableUserAccountResponseDTO> response = userAccountService.getAvailableAccounts(userId);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_ACCOUNT_AVAILABLE.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_AVAILABLE, response));
+    }
+}
