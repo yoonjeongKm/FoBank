@@ -18,9 +18,12 @@ public enum SuccessCode {
     ACCOUNT_PRODUCT_CREATED(201, HttpStatus.CREATED , "계좌 상품이 성공적으로 등록되었습니다."),
 
     // 회원가입 관련
-    USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다.");
+    USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다."),
+    // --- 회원가입 외부 API ---
+    EXTERNAL_API_SUCCESS(200, HttpStatus.OK, "외부 API 연동이 성공했습니다.")
+    ;
 
-   
+
 
     private final int code;
     private final HttpStatus httpStatus;
