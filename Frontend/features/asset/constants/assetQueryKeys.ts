@@ -1,13 +1,28 @@
 /**
- * React Query에서 사용하는 쿼리 키 상수 (my-card 상품 전용)
+ * React Query에서 사용하는 쿼리 키 상수 (ASSET 전용)
  *
- * - CARD: 카드 관련 최상위 그룹
- * - LIST: 카드 상품 목록 조회
- * - DETAIL: 단일 카드 상품 상세 조회
+ * - 구조: ['ASSET', ...세부 키]
  */
-export const assetQueryKeys = {
-  ASSET: 'asset', // 최상위
-  MY_ASSET_LIST: 'myAsset', // 내 자산 목록 조회 (계좌 + 카드)리스트
-  MY_ACCOUNT_LIST: 'myAccount', // 내 계좌 목록 조회
-  MY_CARD_LIST: 'myCard', // 내 카드 목록 조회
+export const ASSET_QUERY_KEYS = {
+  ASSET: ['ASSET'] as const,
+
+  MY_ASSET_LIST: ['ASSET', 'MY_ASSET_LIST'] as const,
+
+  ACCOUNT: {
+    ROOT: ['ASSET', 'ACCOUNT'] as const,
+    LIST: ['ASSET', 'ACCOUNT', 'LIST'] as const,
+    DETAIL: (acctNo: string) => ['ASSET', 'ACCOUNT', 'DETAIL', acctNo] as const,
+    TRANSACTIONS: (acctNo: string) => ['ASSET', 'ACCOUNT', acctNo, 'TRANSACTIONS'] as const,
+    TRANSACTION_DETAIL: (acctNo: string, txntNo: string) =>
+      ['ASSET', 'ACCOUNT', acctNo, 'TRANSACTION_DETAIL', txntNo] as const,
+  },
+
+  CARD: {
+    ROOT: ['ASSET', 'CARD'] as const,
+    LIST: ['ASSET', 'CARD', 'LIST'] as const,
+    DETAIL: (cardNo: string) => ['ASSET', 'CARD', 'DETAIL', cardNo] as const,
+    TRANSACTIONS: (cardNo: string) => ['ASSET', 'CARD', cardNo, 'TRANSACTIONS'] as const,
+    TRANSACTION_DETAIL: (cardNo: string, txntNo: string) =>
+      ['ASSET', 'CARD', cardNo, 'TRANSACTION', txntNo] as const,
+  },
 };
