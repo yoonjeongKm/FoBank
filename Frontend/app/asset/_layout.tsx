@@ -21,9 +21,12 @@ export default function AssetLayout() {
         ),
       })}
     >
-      <Stack.Screen name="account/[id]" options={{ headerShown: true, title: 'My Account' }} />
-      <Stack.Screen name="card/AssetMyCardPage" options={{ headerShown: true, title: 'My Card' }} />
-      <Stack.Screen name="card-detail/[id]" options={{ headerShown: true, title: '카드 상세' }} />
+      <Stack.Screen name="my-account/[id]" options={{ headerShown: true, title: 'My Account' }} />
+      <Stack.Screen name="my-card/MyCardPage" options={{ headerShown: true, title: 'My Card' }} />
+      <Stack.Screen
+        name="my-card-detail/[id]"
+        options={{ headerShown: true, title: '카드 상세' }}
+      />
     </Stack>
   );
 }
