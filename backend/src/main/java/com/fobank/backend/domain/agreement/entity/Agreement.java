@@ -26,7 +26,8 @@ public class Agreement {
     @Column(name = "agrm_code", nullable = false, length = 20)
     private String code; // 약관 코드
 
-    @Column(name = "agrm_type", nullable = false, columnDefinition = "ENUM('SERVICE','PRIVACY','MARKETING')")
-    private String type; // 약관 타입
+    @Enumerated(EnumType.STRING) // Enum을 문자열로 매핑 (SERVICE, PRIVACY, MARKETING)
+    @Column(name = "agrm_type", nullable = false, length = 20)
+    private AgrmType type; // 약관 타입
 
 }

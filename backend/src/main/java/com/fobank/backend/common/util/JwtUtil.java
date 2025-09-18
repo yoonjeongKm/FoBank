@@ -124,7 +124,7 @@ public class JwtUtil {
         // JWT 빌더를 사용하여 토큰 생성
         return Jwts.builder()
                 // jti (토큰 고유 ID)
-                .setId(UUID.randomUUID().toString())
+                .setId(user.getUserKey())
                 // 발급자
                 .setIssuer("FoBank")
                 // 대상자
@@ -155,7 +155,7 @@ public class JwtUtil {
         Date expiryDate = new Date(now.getTime() + refreshTokenExpiration);
 
         return Jwts.builder()
-                .setId(UUID.randomUUID().toString())
+                .setId(user.getUserKey())
                 .setIssuer("FoBank")
                 .setAudience("FoBank-Client")
                 .setSubject(String.valueOf(user.getUserId()))
