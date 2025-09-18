@@ -1,13 +1,46 @@
-import type { GetMyCardListResponse } from '@/features/asset/types/card/myCard.response.dto';
-import type { GetMyCardListRequest } from '@/features/asset/types/card/myCard.request.dto';
+import type {
+  GetCardTransactionDetailRequest,
+  GetCardTransactionListRequest,
+  GetMyCardDetailRequest,
+  GetMyCardListRequest,
+} from '@/features/asset/types/card/myCard.request.dto';
+import type {
+  GetCardTransactionDetailResponse,
+  GetCardTransactionListResponse,
+  GetMyCardDetailResponse,
+  GetMyCardListResponse,
+} from '@/features/asset/types/card/myCard.response.dto';
 import axiosInstance from '@/features/shared/utils/axios';
 
-// Get /api/users/me/cards 카드 목록 조회
-export async function getMyCardList(
-  params: GetMyCardListRequest,
-): Promise<GetMyCardListResponse['data']> {
-  const { data } = await axiosInstance.get<GetMyCardListResponse>('/api/cards', {
+/** Get /api/users/me/cards 카드 목록 조회 */
+export async function getMyCardList(params: GetMyCardListRequest) {
+  const { data } = await axiosInstance.get<GetMyCardListResponse>('/api/users/me/cards', {
     params,
   });
+  return data.data;
+}
+
+/** Get /api/users/me/cards/{cardNo} 카드 상세 조회 */
+export async function getMyCardDetail(cardNo: GetMyCardDetailRequest) {
+  const { data } = await axiosInstance.get<GetMyCardDetailResponse>(`/api/user/me/cards/${cardNo}`);
+  return data.data;
+}
+
+/** Get /api/users/me/cards/{cardNo}/transactions 카드 사용 내역 목록 조회 */
+export async function getMyCardTransactionList({ cardNo }: GetCardTransactionListRequest) {
+  const { data } = await axiosInstance.get<GetCardTransactionListResponse>(
+    `/api/users/me/cards/${cardNo}/transactions`,
+  );
+  return data.data;
+}
+
+/** Get /api/users/me/cards/{cardNo}/transactions/{transactionUniqueNo} 카드 사용 내역 상세 조회 */
+export async function getMyCardTransactionDetail({
+  cardNo,
+  transactionUniqueNo,
+}: GetCardTransactionDetailRequest) {
+  const { data } = await axiosInstance.get<GetCardTransactionDetailResponse>(
+    `/api/users/me/cards/${cardNo}/transactions/${transactionUniqueNo}`,
+  );
   return data.data;
 }
