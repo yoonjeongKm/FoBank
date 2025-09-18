@@ -15,7 +15,7 @@ import java.util.UUID;
 
 //TODO: JPA Auditing 활성화
 @Entity
-@Table(name = "User")
+@Table(name = "user")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,6 +44,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
+    @Builder.Default
     private Role role = Role.USER; // 기본 USER(USER, ADMIN)
 
     @Column(name = "email", nullable = false, length = 100, unique = true)
@@ -70,25 +71,25 @@ public class User {
     private String userKey;
 
     // ---------------- ARC ----------------
-    @Column(name = "nationality", nullable = false, length = 50)
+    @Column(name = "nationality", length = 50)
     private String nationality; // 국적
 
     @Column(name = "arc_no", nullable = false, columnDefinition = "VARBINARY(512)")
     private byte[] arcNo; // 외국인 등록번호 (암호화된 값, byte[]로 저장)
 
-    @Column(name = "arc_gender", nullable = false, length = 1)
+    @Column(name = "arc_gender", length = 1)
     private String arcGender; // 성별 (M/F)
 
-    @Column(name = "arc_visa_type", nullable = false, length = 20)
+    @Column(name = "arc_visa_type", length = 20)
     private String arcVisaType; // 비자 유형
 
     @Column(name = "arc_issue_date", nullable = false)
     private LocalDate arcIssueDate; // ARC 발급일
 
-    @Column(name = "arc_expiry_date", nullable = false)
+    @Column(name = "arc_expiry_date")
     private LocalDate arcExpiryDate; // ARC 만료일
 
-    @Column(name = "arc_issuing_auth", nullable = false, length = 50)
+    @Column(name = "arc_issuing_auth", length = 50)
     private String arcIssuingAuth; // 발급기관
 
     // ---------------- 인증/보안 ----------------
@@ -99,9 +100,11 @@ public class User {
     private String preferredLang; // 사용자가 선택한 서비스 언어 (ISO 코드: ko-KR, en-US 등)
 
     @Column(name = "is_active", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    @Builder.Default
     private Boolean isActive = true; // 계정 활성 여부 (TRUE=정상, FALSE=탈퇴/차단)
 
     @Column(name = "anonymized", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
     private Boolean anonymized = false; // 익명화 여부(탈퇴 후 데이터 익명 처리)
 
     @CreatedDate
@@ -116,13 +119,15 @@ public class User {
     private LocalDateTime deletedAt; // 탈퇴 일시 (soft delete 시 사용)
 
     @Column(name = "is_locked", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
     private Boolean isLocked = false; // 계정 잠금 여부 (비밀번호 5회 이상 오류 시 차단)
 
     @Column(name = "pin_fail_count", nullable = false, columnDefinition = "INT DEFAULT 0")
+    @Builder.Default
     private Integer pinFailCount = 0; // PIN 실패 횟수 (최대 5회, 이후 is_locked 처리)
 
     // ---------------- 약관 동의 ----------------
-    @OneToMany(mappedBy = "users", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<UserAgreement> agreements = new ArrayList<>();
 
@@ -166,7 +171,7 @@ public class User {
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
-                .userKey(UUID.randomUUID().toString()) //  userKey 자동 생성
+                .userKey(UUID.randomUUID().toString()) //  userKey 자동 생성 TODO : 싸피 회원가입 api 연결
                 .build();
 
         if (agreements != null) {

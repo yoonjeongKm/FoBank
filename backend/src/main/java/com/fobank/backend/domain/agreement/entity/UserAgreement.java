@@ -7,7 +7,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "UserAgreement")
+@Table(name = "user_agreement")
 @Getter
 @Setter
 @NoArgsConstructor
