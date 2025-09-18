@@ -38,33 +38,33 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
               {/* 날짜 띄워주는 뷰 */}
               <View className={'flex-1'}>
                 <View className={'flex flex-row items-center'}>
-                  <View className="mb-0.5 mr-2 items-center">
+                  <View className=" mr-2 items-center">
                     <View
-                      className={`w-px flex-1 ${groupIdx === 0 ? 'bg-white' : 'bg-gray-300'}`}
+                      className={`w-[1.4px] flex-1 ${groupIdx === 0 ? 'bg-white' : 'bg-gray-300'}`}
                     />
                     {/* 동그라미 */}
                     <View className="h-3 w-3 rounded-full border-2 border-gray-400 bg-white" />
                     {/* 아래쪽 선 */}
                     {groupIdx !== groupedBills.length - 1 && (
-                      <View className="w-px flex-1 bg-gray-300" />
+                      <View className="w-[1.4px] flex-1 bg-gray-300" />
                     )}
                   </View>
                   {/* 날짜 + 거래내역 */}
-                  <Text className="title-md-bold pb-1 text-gray-600">
+                  <Text className="title-md-bold text-gray-600">
                     {formatDateTime(group.date).day}
                   </Text>
                 </View>
 
                 {/* 거래내역 리스트 */}
                 {group.list.map((bill, billIdx) => (
-                  <View key={bill.cardTxntUniqueNo} className="mb-[1px] ml-[5.2px] flex-row">
+                  <View key={bill.cardTxntUniqueNo} className="mb-[3px] ml-[5.2px] flex-row">
                     {/* 세로줄 */}
                     <View className="items-center">
                       {/* 위쪽 연결선 */}
-                      {billIdx !== 0 && <View className="w-px flex-1 bg-gray-300" />}
+                      {billIdx !== 0 && <View className="w-[1.4px] flex-1 bg-gray-300" />}
                       {/* 아래쪽 연결선 */}
                       {billIdx !== group.list.length - 1 && (
-                        <View className="w-px flex-1 bg-gray-300" />
+                        <View className="w-[1.4px] flex-1 bg-gray-300" />
                       )}
                     </View>
 
