@@ -66,7 +66,7 @@ export default function AssetMainPage() {
           titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
           titleTextClassName={'text-customGray1 body-md-bold'}
           rightIcon={
-            <Pressable onPress={() => router.push('/asset/card/AssetMyCardPage')}>
+            <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
               <AntDesign name={'right'} />
             </Pressable>
           }
@@ -76,7 +76,7 @@ export default function AssetMainPage() {
               key={cardMockDatum.cardNo} // ✅ key는 최상위인 Pressable에
               onPress={() =>
                 router.push({
-                  pathname: '/asset/card-detail/[id]',
+                  pathname: '/asset/my-card-detail/[id]',
                   params: { id: cardMockDatum.cardNo.toString() },
                 })
               }

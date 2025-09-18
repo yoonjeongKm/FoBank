@@ -1,5 +1,5 @@
 /**
- * React Query에서 사용하는 쿼리 키 상수 (card 상품 전용)
+ * React Query에서 사용하는 쿼리 키 상수 (my-card 상품 전용)
  *
  * - CARD: 카드 관련 최상위 그룹
  * - LIST: 카드 상품 목록 조회
