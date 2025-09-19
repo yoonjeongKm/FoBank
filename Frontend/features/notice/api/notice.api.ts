@@ -1,32 +1,29 @@
-import axiosInstance from '@/features/shared/utils/axios';
-import {
+import type {
   NoticeDetailRequest,
   NoticeListRequest,
   SearchNoticeRequest,
 } from '@/features/notice/types/notice.request.dto';
-import { NoticeDetailItem, NoticeItem } from '@/features/notice/types/notice.model';
-import {
+import type {
   NoticeDetailResponse,
   NoticeListResponse,
   SearchNoticeResponse,
 } from '@/features/notice/types/notice.response.dto';
+import axiosInstance from '@/features/shared/utils/axios';
 
-// 공지사항 목록 조회 api
-export async function getNoticeList(params: NoticeListRequest): Promise<NoticeItem[]> {
+/** Get /api/notice?page=1&size=10&filter=visa 공지글 목록 조회 */
+export async function getNoticeList(params: NoticeListRequest) {
   const { data } = await axiosInstance.get<NoticeListResponse>('/api/notice', { params });
-
-  return data.data.acctPrdList;
-}
-
-// 공지사항 검색 api
-export async function getSearchResult(params: SearchNoticeRequest): Promise<NoticeItem[]> {
-  const { data } = await axiosInstance.get<SearchNoticeResponse>('/api/notice', { params });
-
   return data.data;
 }
 
-// 공지사항 상세 페이지 api
-export async function getNoticeDetail(params: NoticeDetailRequest): Promise<NoticeDetailItem[]> {
-  const { data } = await axiosInstance.get<NoticeDetailResponse>('/api/notice', { params });
+/** Get /api/notice?keyword=검색어 공지글 검색 */
+export async function getSearchResult(params: SearchNoticeRequest) {
+  const { data } = await axiosInstance.get<SearchNoticeResponse>(`/api/notice/`, { params });
+  return data.data;
+}
+
+/** Get /api/notice/{noticeId} 공지글 상세 조회 */
+export async function getNoticeDetail(params: NoticeDetailRequest) {
+  const { data } = await axiosInstance.get<NoticeDetailResponse>(`/api/notice/${params.noticeId}`);
   return data.data;
 }
