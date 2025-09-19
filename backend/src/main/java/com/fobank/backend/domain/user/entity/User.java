@@ -45,7 +45,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
     @Builder.Default
-    private Role role = Role.ROLE_USER; // 기본 USER(USER, ADMIN)
+    private Role role = Role.USER; // 기본 USER(USER, ADMIN)
 
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email; // 유저 email
@@ -193,7 +193,7 @@ public class User {
                 .arcIssuingAuth(arcIssuingAuth)
                 .pinHash(pinHash)
                 .preferredLang(preferredLang)
-                .role(Role.ROLE_USER)   // 기본 USER
+                .role(Role.USER)   // 기본 USER
                 .isActive(true)
                 .anonymized(false)
                 .isLocked(false)
@@ -229,7 +229,7 @@ public class User {
                 .arcNo("ADMIN-ARC".getBytes())         // 더미 ARC 번호
                 .arcIssueDate(LocalDate.now())        // 생성 시점 날짜로 기본값
                 .preferredLang("ko-KR")               // 기본 언어를 한국어로
-                .role(Role.ROLE_ADMIN)                     // ADMIN 고정
+                .role(Role.ADMIN)                     // ADMIN 고정
                 .isActive(true)
                 .anonymized(false)
                 .isLocked(false)
