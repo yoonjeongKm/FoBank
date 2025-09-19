@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { dummyCardList } from '@/features/asset/api/cardData.mock';
-import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
+import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import Section from '@/features/shared/components/layout/section/Section';
 
 const cardMockData = dummyCardList.cardList;
@@ -31,7 +31,7 @@ export default function AssetMyCardPage() {
                   })
                 }
               >
-                <MyAccountItem
+                <MyAssetItem
                   image={
                     <Image
                       source={cardMockDatum.cardPrdImgUrl!}

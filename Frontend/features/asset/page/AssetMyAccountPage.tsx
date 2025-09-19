@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { dummyAccountList } from '@/features/asset/api/accountData.mock';
-import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
+import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import Section from '@/features/shared/components/layout/section/Section';
 
 const accountMockData = dummyAccountList.accounts.sort(
@@ -33,7 +33,7 @@ export default function AssetMyAccountPage() {
                   })
                 }
               >
-                <MyAccountItem
+                <MyAssetItem
                   image={
                     <Image
                       source={accountMockData.bank[0].bankLogoUrl!}

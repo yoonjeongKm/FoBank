@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import { dummyCardList } from '@/features/asset/api/cardData.mock';
-import MyAccountItem from '@/features/asset/components/ui/MyAccountItem';
+import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import Section from '@/features/shared/components/layout/section/Section';
 
@@ -52,7 +52,7 @@ export default function AssetMainPage() {
                   })
                 }
               >
-                <MyAccountItem
+                <MyAssetItem
                   image={
                     accountMockDatum.bank?.[0]?.bankLogoUrl ? (
                       <Image source={accountMockDatum.bank[0].bankLogoUrl} />
@@ -86,7 +86,7 @@ export default function AssetMainPage() {
                 })
               }
             >
-              <MyAccountItem
+              <MyAssetItem
                 image={
                   <Image
                     source={cardMockDatum.cardPrdImgUrl!}
