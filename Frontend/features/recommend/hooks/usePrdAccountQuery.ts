@@ -11,7 +11,7 @@ import type {
 // 계좌 상품 목록 조회
 export function useAccountPrdList(params: GetAccountPrdListRequest) {
   return useQuery<GetAccountPrdListResponse['data']>({
-    queryKey: [accountQueryKeys.ACCOUNT, accountQueryKeys.ACCOUNT_LIST, params],
+    queryKey: accountQueryKeys.ACCOUNT_LIST(params), // params 기반 캐싱
     queryFn: () => getPrdAccountList(params),
   });
 }
@@ -19,7 +19,7 @@ export function useAccountPrdList(params: GetAccountPrdListRequest) {
 // 계좌 상품 상세 조회
 export function useAccountPrdDetail(accountProductCode: string) {
   return useQuery<GetAccountPrdDetailResponse['data']>({
-    queryKey: [accountQueryKeys.ACCOUNT, accountQueryKeys.ACCOUNT_DETAIL, accountProductCode],
+    queryKey: accountQueryKeys.ACCOUNT_DETAIL(accountProductCode), // productCode 기반 캐싱
     queryFn: () => getPrdAccountDetail(accountProductCode),
     enabled: !!accountProductCode,
   });

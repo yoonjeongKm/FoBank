@@ -1,5 +1,5 @@
-import { AcctProduct } from '@/features/recommend/types/account/accountPrd.model';
 import BankLogoImage from '@/assets/png/mockAccountImage.png';
+import type { AcctProduct } from '@/features/recommend/types/account/accountPrd.model';
 
 export const mockAccountPrdList: AcctProduct[] = [
   {
