@@ -1,6 +1,22 @@
-import { NoticeDetailItem } from '@/features/notice/types/notice.model';
-
-export const mockNoticeDetails: NoticeDetailItem[] = [
+export const mockNoticeDetails: {
+  noticeId: number;
+  title: string;
+  smryText: string;
+  contentText: string;
+  noticeCreatedAt: string;
+  updatedAt: string;
+  ctgId: number;
+  ctgNm: string;
+  srcUrl: string;
+  attchCnt: number;
+  attchList: {
+    attchId: number;
+    fileNm: string;
+    url: string;
+    fileExt: string;
+    fileSizeBytes: number;
+  }[];
+}[] = [
   {
     noticeId: 1,
     title: 'Notice 1 Title',

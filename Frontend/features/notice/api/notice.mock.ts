@@ -1,4 +1,4 @@
-import { NoticeCardProps } from '@/features/notice/types/notice.props';
+import type { NoticeCardProps } from '@/features/notice/types/notice.props';
 
 export const mockNotices: NoticeCardProps[] = [
   {
