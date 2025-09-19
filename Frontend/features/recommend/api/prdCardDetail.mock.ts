@@ -1,6 +1,6 @@
-import CardImage from '@/assets/png/mockCardImage.png';
-import { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
 import BankLogoImage from '@/assets/png/mockAccountImage.png';
+import CardImage from '@/assets/png/mockCardImage.png';
+import type { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
 
 export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
   {
@@ -28,7 +28,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '삼성',
+        cardIssuerNmEn: '삼성',
         cardIssuerLogoUrl: BankLogoImage,
       },
     ],
@@ -52,8 +52,8 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '롯데',
-        cardIssuerLogoUrl: 'https://www.example.com/logo/lotte.png',
+        cardIssuerNmEn: '롯데',
+        cardIssuerLogoUrl: BankLogoImage,
       },
     ],
   },
@@ -82,7 +82,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: 'KB국민',
+        cardIssuerNmEn: 'KB국민',
         cardIssuerLogoUrl: 'https://www.example.com/logo/kb.png',
       },
     ],
@@ -112,7 +112,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '신한',
+        cardIssuerNmEn: '신한',
         cardIssuerLogoUrl: 'https://www.example.com/logo/shinhan.png',
       },
     ],
@@ -136,7 +136,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '현대',
+        cardIssuerNmEn: '현대',
         cardIssuerLogoUrl: 'https://www.example.com/logo/hyundai.png',
       },
     ],
@@ -160,7 +160,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '하나',
+        cardIssuerNmEn: '하나',
         cardIssuerLogoUrl: 'https://www.example.com/logo/hana.png',
       },
     ],
@@ -184,7 +184,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: 'NH농협',
+        cardIssuerNmEn: 'NH농협',
         cardIssuerLogoUrl: 'https://www.example.com/logo/nh.png',
       },
     ],
@@ -208,7 +208,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '우리',
+        cardIssuerNmEn: '우리',
         cardIssuerLogoUrl: 'https://www.example.com/logo/woori.png',
       },
     ],
@@ -238,7 +238,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '카카오뱅크',
+        cardIssuerNmEn: '카카오뱅크',
         cardIssuerLogoUrl: 'https://www.example.com/logo/kakao.png',
       },
     ],
@@ -262,7 +262,7 @@ export const prdCardDetailMock: GetCardPrdDetailResponse['data'][] = [
     ],
     cardIssuer: [
       {
-        cardIssuerNm: '토스뱅크',
+        cardIssuerNmEn: '토스뱅크',
         cardIssuerLogoUrl: 'https://www.example.com/logo/toss.png',
       },
     ],

@@ -1,5 +1,5 @@
-import { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
 import CardImage from '@/assets/png/mockCardImage.png';
+import type { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
 export const mockCardPrdList: CardProduct[] = [
   {
     cardUniqueNo: '1003112315236123',
@@ -9,7 +9,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.samsungcard.com/product/1003-a123',
-    maxBenefitLimit: '13000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236124',
@@ -19,7 +19,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: false,
     cardCreateUrl: 'https://www.hyundaicard.com/product/2001-b456',
-    maxBenefitLimit: '15000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236125',
@@ -29,7 +29,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.lottecard.co.kr/product/3001-c789',
-    maxBenefitLimit: '10000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236126',
@@ -39,7 +39,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.shinhancard.com/product/4001-d321',
-    maxBenefitLimit: '8000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236127',
@@ -49,7 +49,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: false,
     cardCreateUrl: 'https://www.kbcard.com/product/5001-e654',
-    maxBenefitLimit: '12000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236128',
@@ -59,7 +59,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.wooricard.com/product/6001-f987',
-    maxBenefitLimit: '9000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236129',
@@ -69,7 +69,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.nhcard.com/product/7001-g123',
-    maxBenefitLimit: '11000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236130',
@@ -79,7 +79,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: false,
     cardCreateUrl: 'https://www.hanacard.com/product/8001-h456',
-    maxBenefitLimit: '7000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236131',
@@ -89,7 +89,7 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.kakaobank.com/product/9001-i789',
-    maxBenefitLimit: '6000',
+    cardIssuerNmEn: null,
   },
   {
     cardUniqueNo: '1003112315236132',
@@ -99,6 +99,6 @@ export const mockCardPrdList: CardProduct[] = [
     cardPrdLogoUrl: CardImage,
     createAvailability: true,
     cardCreateUrl: 'https://www.tosscard.com/product/1001-j321',
-    maxBenefitLimit: '14000',
+    cardIssuerNmEn: null,
   },
 ];
