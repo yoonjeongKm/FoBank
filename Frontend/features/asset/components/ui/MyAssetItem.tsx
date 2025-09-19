@@ -1,5 +1,5 @@
-import { View, Text } from 'react-native';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
 
 type MyAccountItemProps = {
   image: ReactNode;
@@ -8,7 +8,7 @@ type MyAccountItemProps = {
   className?: string;
 };
 
-export default function MyAccountItem({ image, title, amount, className }: MyAccountItemProps) {
+export default function MyAssetItem({ image, title, amount, className }: MyAccountItemProps) {
   return (
     <View className={`flex flex-row items-center justify-between px-1 ${className ?? ''}`}>
       <View className={'flex flex-row items-center gap-4'}>

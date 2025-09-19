@@ -3,35 +3,50 @@ import { Pressable, Text, View } from 'react-native';
 
 import { formatDateTime } from '@/features/shared/utils/dateFormat';
 
-import type { TransactionHistoryProps, TransactionItem } from './TransactionHistory.types';
+import type {
+  AccountTransactionItem,
+  CardTransactionItem,
+  TransactionHistoryProps,
+  TransactionItem,
+} from './TransactionHistory.types';
 
-const TransactionHistory: React.FC<TransactionHistoryProps> = ({
+function TransactionHistory<T extends TransactionItem>({
   groupedBills,
   type,
   onPressItem,
-}) => {
+}: TransactionHistoryProps<T>) {
   const getTransactionId = (bill: TransactionItem) => {
-    return type === 'card' ? bill.cardTxntUniqueNo : bill.acctTxntUniqueNo;
+    return type === 'card'
+      ? (bill as CardTransactionItem).cardTxntUniqueNo
+      : (bill as AccountTransactionItem).acctTxntUniqueNo;
   };
 
   const getTransactionCreatedAt = (bill: TransactionItem) => {
-    return type === 'card' ? bill.cardTxntCreatedAt : bill.acctTxntCreatedAt;
+    return type === 'card'
+      ? (bill as CardTransactionItem).cardTxntCreatedAt
+      : (bill as AccountTransactionItem).acctTxntCreatedAt;
   };
 
   const getTransactionBalance = (bill: TransactionItem): string | undefined => {
-    return type === 'card' ? bill.cardTxntBalance : bill.acctTxntBalance;
+    return type === 'card'
+      ? (bill as CardTransactionItem).cardTxntBalance
+      : (bill as AccountTransactionItem).acctTxntBalance;
   };
 
   const getMerchantName = (bill: TransactionItem): string => {
-    return type === 'card' ? bill.mchtNm || '' : bill.txntCounterpartyNm || '';
+    if (type === 'card') {
+      const cardBill = bill as CardTransactionItem;
+      return cardBill.merchant?.[0]?.mchtNm || '';
+    }
+    return (bill as AccountTransactionItem).txntCounterpartyNm || '';
   };
 
   return (
     <>
       {groupedBills.map((group, groupIdx) => (
         <View key={group.date} className="flex-1 flex-row">
-          {/* 날짜 영역 */}
           <View className="flex-1">
+            {/* 날짜 표시 */}
             <View className="flex flex-row items-center">
               <View className="mr-2 items-center">
                 <View
@@ -50,7 +65,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
               <Pressable
                 key={getTransactionId(bill)}
                 className="mb-[3px] ml-[5.2px] flex-row"
-                onPress={() => onPressItem?.(bill)}
+                onPress={() => onPressItem?.(bill as T)} // ✅ 제네릭 적용
               >
                 {/* 세로줄 */}
                 <View className="items-center">
@@ -72,9 +87,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
                     <Text className="body-sm-medium">
                       {Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
                     </Text>
-                    {type === 'account' && bill.balanceAfter && (
+                    {type === 'account' && (bill as AccountTransactionItem).balanceAfter && (
                       <Text className="text-customGray1 body-xs-regular">
-                        {Number(bill.balanceAfter).toLocaleString('ko-KR')} KRW
+                        {Number((bill as AccountTransactionItem).balanceAfter).toLocaleString(
+                          'ko-KR',
+                        )}{' '}
+                        KRW
                       </Text>
                     )}
                   </View>
@@ -86,6 +104,6 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
       ))}
     </>
   );
-};
+}
 
 export default TransactionHistory;
