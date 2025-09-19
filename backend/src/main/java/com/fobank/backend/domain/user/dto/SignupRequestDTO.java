@@ -2,7 +2,9 @@ package com.fobank.backend.domain.user.dto;
 
 import com.fobank.backend.domain.agreement.dto.AgreementRequestDTO;
 import com.fobank.backend.domain.user.entity.User;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -15,6 +17,8 @@ import java.util.List;
  */
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class SignupRequestDTO {
 
     private String tempKey; // Redis tempKey
