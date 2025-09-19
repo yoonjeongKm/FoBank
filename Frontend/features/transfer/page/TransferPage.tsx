@@ -1,21 +1,21 @@
-import React, { useCallback, useMemo, useState } from "react";
-import { Text, View, Pressable, ImageSourcePropType } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import React, { useCallback, useMemo, useState } from 'react';
+import { Text, View, Pressable, ImageSourcePropType } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 
-import DetailLayout from "@/features/shared/components/layout/DetailLayout";
-import { Keypad } from "@/features/shared/components/layout/KeyPad";
-import QuickChip from "../components/QuickChip";
-import AccountsSheet from "./AccountSheet";
-import BankChooseModal, { BankItem } from "./BankChooseModal";
-import AccountInputModal, { AccountInputBank } from "./AccountInputModal";
+import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+import { Keypad } from '@/features/shared/components/layout/KeyPad';
+import QuickChip from '../components/QuickChip';
+import AccountsSheet from './AccountSheet';
+import BankChooseModal, { BankItem } from './BankChooseModal';
+import AccountInputModal, { AccountInputBank } from './AccountInputModal';
 
 /** ---------- 금액 포맷 ---------- */
 const formatKRW = (raw: string) => {
-  if (!raw) return "0";
-  const onlyDigits = raw.replace(/\D/g, "");
-  const normalized = onlyDigits.replace(/^0+/, "") || "0";
-  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  if (!raw) return '0';
+  const onlyDigits = raw.replace(/\D/g, '');
+  const normalized = onlyDigits.replace(/^0+/, '') || '0';
+  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
 /** ---------- 타입 ---------- */
@@ -31,47 +31,77 @@ export type TransferAccountItem = {
 /** ---------- 목업 데이터 ---------- */
 export const MOCK_ACCOUNTS: TransferAccountItem[] = [
   {
-    id: "1",
-    bankLogoUrl: require("../../../assets/png/mockAccountImage.png"),
-    acctNick: "생활비 계좌",
-    acctNo: "한국은행 0016 1746 4838 792",
+    id: '1',
+    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
+    acctNick: '생활비 계좌',
+    acctNo: '한국은행 0016 1746 4838 792',
     logoSize: 30,
-    bankCode: "030",
+    bankCode: '030',
   },
   {
-    id: "2",
-    bankLogoUrl: require("../../../assets/png/mockAccountImage.png"),
-    acctNick: "월급통장",
-    acctNo: "국민은행 0023 4567 8912 345",
+    id: '2',
+    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
+    acctNick: '월급통장',
+    acctNo: '국민은행 0023 4567 8912 345',
     logoSize: 30,
-    bankCode: "039",
+    bankCode: '039',
   },
   {
-    id: "3",
-    bankLogoUrl: require("../../../assets/png/mockAccountImage.png"),
-    acctNick: "적금통장",
-    acctNo: "농협은행 0039 8765 4321 000",
+    id: '3',
+    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
+    acctNick: '적금통장',
+    acctNo: '농협은행 0039 8765 4321 000',
     logoSize: 30,
-    bankCode: "034",
+    bankCode: '034',
   },
 ];
 
 const BANKS: BankItem[] = [
-  { id: "kb", name: "국민은행", logo: require("../../../assets/png/mockAccountImage.png"), code: "001" },
-  { id: "nh", name: "NH농협", logo: require("../../../assets/png/mockAccountImage.png"), code: "002" },
-  { id: "sb", name: "저축은행", logo: require("../../../assets/png/mockAccountImage.png"), code: "003" },
-  { id: "wr", name: "우리은행", logo: require("../../../assets/png/mockAccountImage.png"), code: "001" },
-  { id: "sh", name: "신한은행", logo: require("../../../assets/png/mockAccountImage.png"), code: "002" },
-  { id: "hn", name: "하나은행", logo: require("../../../assets/png/mockAccountImage.png"), code: "003" },
+  {
+    id: 'kb',
+    name: '국민은행',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '001',
+  },
+  {
+    id: 'nh',
+    name: 'NH농협',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '002',
+  },
+  {
+    id: 'sb',
+    name: '저축은행',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '003',
+  },
+  {
+    id: 'wr',
+    name: '우리은행',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '001',
+  },
+  {
+    id: 'sh',
+    name: '신한은행',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '002',
+  },
+  {
+    id: 'hn',
+    name: '하나은행',
+    logo: require('../../../assets/png/mockAccountImage.png'),
+    code: '003',
+  },
 ];
 
 /** ---------- 화면 ---------- */
 export default function TransferScreen() {
   // 금액
   const [balance] = useState<number>(2_450_000);
-  const [amountRaw, setAmountRaw] = useState("");
+  const [amountRaw, setAmountRaw] = useState('');
   const amountDisplay = useMemo(() => formatKRW(amountRaw), [amountRaw]);
-  const amountNum = useMemo(() => Number(amountRaw || "0"), [amountRaw]);
+  const amountNum = useMemo(() => Number(amountRaw || '0'), [amountRaw]);
   const exceeds = amountNum > balance;
   const isAmountEmpty = amountRaw.length === 0;
   const hasInput = amountRaw.length > 0;
@@ -103,20 +133,23 @@ export default function TransferScreen() {
       closeBank();
       setTimeout(() => setAcctOpen(true), 10);
     },
-    [closeBank]
+    [closeBank],
   );
 
-  const handleConfirmAccount = useCallback(({ bank, accountNo }: { bank: AccountInputBank; accountNo: string }) => {
-    setAcctOpen(false);
-    setRecipient({
-      id: `manual-${bank.id}-${accountNo}`,
-      bankLogoUrl: bank.logo,
-      acctNick: bank.name,
-      acctNo: accountNo,
-      logoSize: 30,
-      bankCode: bank.code ?? "",
-    });
-  }, []);
+  const handleConfirmAccount = useCallback(
+    ({ bank, accountNo }: { bank: AccountInputBank; accountNo: string }) => {
+      setAcctOpen(false);
+      setRecipient({
+        id: `manual-${bank.id}-${accountNo}`,
+        bankLogoUrl: bank.logo,
+        acctNick: bank.name,
+        acctNo: accountNo,
+        logoSize: 30,
+        bankCode: bank.code ?? '',
+      });
+    },
+    [],
+  );
 
   // 키패드
   const MAX_LEN = 9;
@@ -124,35 +157,35 @@ export default function TransferScreen() {
     if (!/^\d$/.test(digit)) return;
     setAmountRaw((prev) => {
       if (prev.length >= MAX_LEN) return prev;
-      const next = (prev + digit).replace(/^0+/, "");
-      return next || "0";
+      const next = (prev + digit).replace(/^0+/, '');
+      return next || '0';
     });
   }, []);
   const onBackspace = useCallback(() => {
-    setAmountRaw((prev) => (prev.length <= 1 ? "" : prev.slice(0, -1)));
+    setAmountRaw((prev) => (prev.length <= 1 ? '' : prev.slice(0, -1)));
   }, []);
   const handleQuickAdd = useCallback((plus: number) => {
-    setAmountRaw((prev) => String(Number(prev || "0") + plus));
+    setAmountRaw((prev) => String(Number(prev || '0') + plus));
   }, []);
 
   // Next
   const goNext = useCallback(() => {
     if (isAmountEmpty || !recipient || exceeds) return;
     router.push({
-      pathname: "/",
-      params: { amount: amountRaw, recipientId: recipient?.id ?? "" },
+      pathname: '/',
+      params: { amount: amountRaw, recipientId: recipient?.id ?? '' },
     });
   }, [amountRaw, recipient?.id, exceeds, isAmountEmpty]);
 
   return (
-    <SafeAreaView edges={["bottom"]} className="flex-1 bg-white">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
       <DetailLayout buttonText="Next" onPress={goNext}>
         {/* From / To */}
-        <View className="px-6 pt-2 pb-4 gap-2 mt-4">
+        <View className="mt-4 gap-2 px-6 pb-4 pt-2">
           <View className="flex-row items-center justify-between">
             <Text className="body-xxs-medium">From</Text>
             <QuickChip
-              logo={require("../../../assets/png/mockAccountImage.png")}
+              logo={require('../../../assets/png/mockAccountImage.png')}
               label="Checking Account"
               backNum="0645"
               className="bg-grayBackground"
@@ -163,41 +196,63 @@ export default function TransferScreen() {
             <Text className="body-xxs-medium">To</Text>
             <QuickChip
               logo={recipient?.bankLogoUrl}
-              label={recipient ? recipient.acctNick : "Select Recipient Account"}
+              label={recipient ? recipient.acctNick : 'Select Recipient Account'}
               backNum={recipient ? recipient.acctNo.slice(-4) : undefined}
               onPress={openRecipient}
-              textClassName={`body-xxs-medium ${recipient ? "text-neutral-900" : "text-neutral-400"}`}
+              textClassName={`body-xxs-medium ${recipient ? 'text-neutral-900' : 'text-neutral-400'}`}
               className="bg-grayBackground"
             />
           </View>
         </View>
 
         {/* 금액 박스 */}
-        <View className="px-6 py-4 bg-white mx-4 mt-20">
+        <View className="mx-4 mt-20 bg-white px-6 py-4">
           {!hasInput ? (
-            <Text className="display-xxl-bold text-grayText">Enter Amount</Text>
+            <Text className="text-grayText display-xxl-bold">Enter Amount</Text>
           ) : (
-            <Text className={`display-xxl-bold ${exceeds ? "text-errorColor" : "text-black"}`}>
+            <Text className={`display-xxl-bold ${exceeds ? 'text-errorColor' : 'text-black'}`}>
               {amountDisplay} KRW
             </Text>
           )}
-          <Text className="body-xs-medium text-grayText mt-3">Balance: {formatKRW(String(balance))} KRW</Text>
-          {exceeds && <Text className="body-xs-medium text-errorColor mt-2">Amount exceeds available balance.</Text>}
+          <Text className="mt-3 text-grayText body-xs-medium">
+            Balance: {formatKRW(String(balance))} KRW
+          </Text>
+          {exceeds && (
+            <Text className="mt-2 text-errorColor body-xs-medium">
+              Amount exceeds available balance.
+            </Text>
+          )}
         </View>
 
         {/* spacer */}
         <View className="flex-1" />
 
         {/* QuickChip + Keypad */}
-        <View className="px-6 pb-6 mt-20">
-          <View className="flex-row gap-2 justify-center mb-4 flex-wrap">
-            <QuickChip label="+1K KRW" onPress={() => handleQuickAdd(1_000)} className="bg-grayBackground" />
-            <QuickChip label="+10K KRW" onPress={() => handleQuickAdd(10_000)} className="bg-grayBackground" />
-            <QuickChip label="+50K KRW" onPress={() => handleQuickAdd(50_000)} className="bg-grayBackground" />
-            <QuickChip label="+100K KRW" onPress={() => handleQuickAdd(100_000)} className="bg-grayBackground" />
+        <View className="mt-20 px-6 pb-6">
+          <View className="mb-4 flex-row flex-wrap justify-center gap-2">
+            <QuickChip
+              label="+1K KRW"
+              onPress={() => handleQuickAdd(1_000)}
+              className="bg-grayBackground"
+            />
+            <QuickChip
+              label="+10K KRW"
+              onPress={() => handleQuickAdd(10_000)}
+              className="bg-grayBackground"
+            />
+            <QuickChip
+              label="+50K KRW"
+              onPress={() => handleQuickAdd(50_000)}
+              className="bg-grayBackground"
+            />
+            <QuickChip
+              label="+100K KRW"
+              onPress={() => handleQuickAdd(100_000)}
+              className="bg-grayBackground"
+            />
           </View>
 
-          <View className="pt-2 bg-white">
+          <View className="bg-white pt-2">
             <Keypad
               onNumberPress={onNumberPress}
               onBackspace={onBackspace}
@@ -217,15 +272,15 @@ export default function TransferScreen() {
         onClose={closeRecipient}
         title="My Accounts"
         data={MOCK_ACCOUNTS}
-        snapPoints={["75%"]}
+        snapPoints={['75%']}
         onSelect={handleSelect}
         footer={
           <Pressable
             onPress={handleOpenBankModal}
-            className="border border-grayText rounded-xl py-4 items-center active:opacity-80"
+            className="items-center rounded-xl border border-grayText py-4 active:opacity-80"
             accessibilityRole="button"
           >
-            <Text className="body-sm-medium text-grayText">Enter account number manually</Text>
+            <Text className="text-grayText body-sm-medium">Enter account number manually</Text>
           </Pressable>
         }
       />
@@ -237,7 +292,7 @@ export default function TransferScreen() {
         title="금융기관 선택"
         data={BANKS}
         onSelect={handlePickBank}
-        snapPoints={["75%"]}
+        snapPoints={['75%']}
       />
 
       {/* 계좌번호 입력 모달 */}
@@ -251,7 +306,7 @@ export default function TransferScreen() {
             setAcctOpen(false);
             setTimeout(() => openBank(), 10);
           }}
-          snapPoints={["75%"]}
+          snapPoints={['75%']}
         />
       )}
     </SafeAreaView>
