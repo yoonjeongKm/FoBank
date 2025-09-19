@@ -1,25 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
-import { getRecommendCardList, getCardDetail } from '@/features/recommend/api/card.api';
-import { GetCardPrdListRequest } from '@/features/recommend/types/card/cardPrd.request.dto';
-import {
-  GetCardPrdListResponse,
-  GetCardPrdDetailResponse,
-} from '@/features/recommend/types/card/cardPrd.response.dto';
-import { cardQueryKeys } from '@/features/recommend/constants/prdQueryKeys';
 
-// 카드 상품 목록 조회
+import { getCardDetail, getRecommendCardList } from '@/features/recommend/api/card.api';
+import { cardQueryKeys } from '@/features/recommend/constants/prdQueryKeys';
+import type {
+  GetCardPrdDetailRequest,
+  GetCardPrdListRequest,
+} from '@/features/recommend/types/card/cardPrd.request.dto';
+import type {
+  GetCardPrdDetailResponse,
+  GetCardPrdListResponse,
+} from '@/features/recommend/types/card/cardPrd.response.dto';
+
+/** 카드 상품 목록 캐싱 */
 export function useCardPrdList(params: GetCardPrdListRequest) {
   return useQuery<GetCardPrdListResponse['data']>({
-    queryKey: [cardQueryKeys.CARD, cardQueryKeys.CARD_LIST, params],
+    queryKey: cardQueryKeys.CARD_LIST(params), // params 기반 캐싱
     queryFn: () => getRecommendCardList(params),
   });
 }
 
-// 카드 상품 상세 조회
-export function useCardPrdDetail(cardUniqueNo: string) {
+/** 카드 상품 상세 캐싱 */
+export function useCardPrdDetail(params: GetCardPrdDetailRequest) {
   return useQuery<GetCardPrdDetailResponse['data']>({
-    queryKey: [cardQueryKeys.CARD, cardQueryKeys.CARD_DETAIL, cardUniqueNo],
-    queryFn: () => getCardDetail(cardUniqueNo),
-    enabled: !!cardUniqueNo,
+    queryKey: cardQueryKeys.CARD_DETAIL(params.cardUniqueNo), // uniqueNo 기반 캐싱
+    queryFn: () => getCardDetail(params),
+    enabled: !!params.cardUniqueNo,
   });
 }
