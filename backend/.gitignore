@@ -38,3 +38,6 @@ out/
 
 # Spring Boot application config
 src/main/resources/application.yml
+
+# RSA 키 파일
+keys/

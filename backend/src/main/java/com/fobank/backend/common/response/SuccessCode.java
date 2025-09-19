@@ -16,8 +16,18 @@ public enum SuccessCode {
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
     ACCOUNT_PRODUCT_CREATED(201, HttpStatus.CREATED , "계좌 상품이 성공적으로 등록되었습니다."),
-    CARD_PRODUCT_CREATED(201,HttpStatus.CREATED,"카드 상품이 성공적으로 등록되었습니다.")
+    CARD_PRODUCT_CREATED(201,HttpStatus.CREATED,"카드 상품이 성공적으로 등록되었습니다."),
+
+    // 회원가입 관련
+    USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다."),
+    // --- 회원가입 외부 API ---
+    EXTERNAL_API_SUCCESS(200, HttpStatus.OK, "외부 API 연동이 성공했습니다."),
+
+    //핀 로그인 관련
+    PIN_AUTH_SUCCESS(200, HttpStatus.OK, "PIN 코드 인증 성공"),
     ;
+
+
 
     private final int code;
     private final HttpStatus httpStatus;
