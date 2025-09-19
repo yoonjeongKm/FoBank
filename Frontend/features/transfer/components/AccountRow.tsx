@@ -1,20 +1,15 @@
-import { Image, ImageSourcePropType, Text, View } from "react-native";
+import type { ImageSourcePropType } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
-export type AccountRowProps ={
-     bankLogoUrl?:string | ImageSourcePropType;
-     acctNick: string;
-     acctNo: string;
-     logoSize?: number;
-}
+export type AccountRowProps = {
+  bankLogoUrl?: string | ImageSourcePropType;
+  acctNick: string;
+  acctNo: string;
+  logoSize?: number;
+};
 
-export default function AccountRow({
-  bankLogoUrl,
-  acctNick,
-  acctNo,
-  logoSize,
-}: AccountRowProps) {
-  const imgSource =
-    typeof bankLogoUrl === "string" ? { uri: bankLogoUrl } : bankLogoUrl;
+export default function AccountRow({ bankLogoUrl, acctNick, acctNo, logoSize }: AccountRowProps) {
+  const imgSource = typeof bankLogoUrl === 'string' ? { uri: bankLogoUrl } : bankLogoUrl;
 
   return (
     <View className="flex-row items-center">
@@ -35,7 +30,7 @@ export default function AccountRow({
         <Text numberOfLines={1} className="body-sm-bold">
           {acctNick}
         </Text>
-        <Text numberOfLines={1} className="body-xxs-medium text-grayText mt-1">
+        <Text numberOfLines={1} className="mt-1 text-grayText body-xxs-medium">
           {acctNo}
         </Text>
       </View>
