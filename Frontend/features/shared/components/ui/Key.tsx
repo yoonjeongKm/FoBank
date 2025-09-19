@@ -1,7 +1,7 @@
 import React from "react";
-import { Insets, Pressable, Text } from "react-native";
+import { Insets, Pressable, Text, View } from "react-native";
 
-export type KeyType = "digit" | "backspace" | "shuffle";
+export type KeyType = "digit" | "backspace" | "shuffle" | "spacer";
 
 type KeyProps = {
   type?: KeyType;
@@ -20,25 +20,43 @@ export const Key: React.FC<KeyProps> = ({
   className = "",
   hitSlop = 8,
 }) => {
-  const symbols: Record<KeyType, React.ReactNode> = {
-    digit: <Text className="display-xxl-medium">{label}</Text>,
-    backspace: <Text className="display-xxl-medium">←</Text>,
-    shuffle: <Text className="display-xxl-medium">↻</Text>,
-  };
+  // 1) spacer는 완전 비활성·비노출(접근성) View로 처리
+  if (type === "spacer") {
+    return (
+      <View
+        pointerEvents="none"
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        className={`items-center justify-center ${className}`}
+      />
+    );
+  }
 
-  const a11y =
-    type === "digit" ? `Digit ${label}` : type === "backspace" ? "Backspace" : "Shuffle";
+  // 2) 표시할 심볼
+  const content =
+    type === "digit" ? (
+      <Text className="display-xxl-medium">{label ?? ""}</Text>
+    ) : type === "backspace" ? (
+      <Text className="display-xxl-medium">←</Text>
+    ) : (
+      <Text className="display-xxl-medium">↻</Text>
+    );
+
+  // 3) 접근성 라벨
+  const a11yLabel =
+    type === "digit" ? `Digit ${label ?? ""}` : type === "backspace" ? "Backspace" : "Shuffle";
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={a11y}
+      accessibilityLabel={a11yLabel}
+      accessibilityState={{ disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
-      className={`items-center justify-center ${className}`} 
+      className={`items-center justify-center ${disabled ? "opacity-40" : ""} ${className}`}
     >
-      {symbols[type]}
+      {content}
     </Pressable>
   );
 };
