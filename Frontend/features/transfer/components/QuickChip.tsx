@@ -1,0 +1,56 @@
+import React from "react";
+import { Image, ImageSourcePropType, Insets, Pressable, Text } from "react-native";
+
+export type QuickChipProps = {
+  logo?:string | ImageSourcePropType;
+  label: string;
+  backNum?:string;
+  bankCode?:string
+  onPress?: () => void;      // 없어도 OK (모양 동일)
+  disabled?: boolean;        // 강제 비활성 (모양 동일)
+  className?: string;
+  textClassName?: string;
+  hitSlop?: number | Insets;
+  logoSize?: number;
+};
+
+export default function QuickChip({
+  logo,
+  label,
+  backNum,
+  bankCode,
+  onPress,
+  disabled,
+  className = "",
+  textClassName = "body-xxs-medium",
+  hitSlop = 6,
+  logoSize = 16,
+}: QuickChipProps) {
+  // 인터랙션 가능 여부만 판단 (모양은 항상 동일)
+  const isInteractive = !!onPress && !disabled;
+  const imgSource = typeof logo === "string" ? { uri: logo } : logo;
+  
+  return (
+    <Pressable
+      onPress={isInteractive ? onPress : undefined}
+      disabled={!isInteractive}
+      hitSlop={isInteractive ? hitSlop : undefined}
+      accessibilityRole={isInteractive ? "button" : undefined}
+      accessibilityLabel={label}
+      accessibilityState={isInteractive ? undefined : { disabled: true }}
+      className={`flex-row items-center gap-2 rounded-md px-3 py-1 border border-grayBackground
+                  ${isInteractive ? "active:opacity-70" : ""} ${className}`}
+      android_ripple={isInteractive ? { color: "#00000014", borderless: false } : undefined}
+    >
+      {/* 로고 (원격 URL만) */}
+      {imgSource && (
+        <Image source={imgSource} style={{ width: logoSize, height: logoSize }} resizeMode="contain" />
+      )}
+      {/* 라벨 + 뒷번호(회색) */}
+      <Text numberOfLines={1} ellipsizeMode="tail" className={`${textClassName} shrink`}>
+        <Text className={backNum ? "text-black" : "text-grayText"}>{label}</Text>
+        {backNum ? <Text className="text-grayText">({backNum})</Text> : null}
+    </Text>
+    </Pressable>
+  );
+}
