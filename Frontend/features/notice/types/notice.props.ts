@@ -1,7 +1,8 @@
-import { TextInputProps } from 'react-native';
-import { NoticeAttachment } from '@/features/notice/types/notice.model';
-import { UseFormReturn } from 'react-hook-form';
-import { SearchNoticeRequest } from '@/features/notice/types/notice.request.dto';
+import type { UseFormReturn } from 'react-hook-form';
+import type { TextInputProps } from 'react-native';
+
+import type { Attachment } from '@/features/notice/types/notice.model';
+import type { SearchNoticeRequest } from '@/features/notice/types/notice.request.dto';
 
 export interface SearchInputProps {
   onSubmitEditing?: () => void;
@@ -28,7 +29,7 @@ export interface UseNoticeInputFocusProps {
 }
 
 export interface AttachmentCardProps {
-  file: NoticeAttachment;
+  file: Attachment;
 }
 
 export interface NoticeDetailPageProps {
