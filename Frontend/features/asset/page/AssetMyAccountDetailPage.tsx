@@ -2,7 +2,6 @@ import 'dayjs/locale/ko';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MaterialIcons } from '@expo/vector-icons';
 
 import { acctTxntList } from '@/features/asset/api/accountBillList.mock';
 import Section from '@/features/shared/components/layout/section/Section';
@@ -10,6 +9,7 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 import { useCardMonthNavigation } from '../hooks/useCardMonthNavigation';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
+import dayjs from 'dayjs';
 
 interface MyAccountDetailPageProps {
   id: string;
@@ -32,14 +32,17 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
   const handlePressItem = (tx: any) => {
     console.log('거래번호:', tx.acctTxntUniqueNo); // ✅ 거래 번호 출력
 
-    // 가상 데이터 세팅
+    // 선택된 거래 상세 mock 데이터와 동일한 구조로 세팅
     setSelectedTxDetail({
-      title: '가상 거래 상세',
+      acctTxntUniqueNo: tx.acctTxntUniqueNo,
+      acctTxntType: tx.acctTxntType,
+      acctTxntBalance: tx.acctTxntBalance,
+      txntCtgNm: tx.txntCtgNm,
+      accountNo: tx.accountNo,
+      balanceAfter: tx.balanceAfter,
+      txntCounterpartyAcct: tx.txntCounterpartyAcct ?? tx.txntCounterpartyAcctNo, // 둘 중 하나
       txntCounterpartyNm: tx.txntCounterpartyNm,
-      balance: tx.acctTxntBalance,
-      afterBalance: tx.balanceAfter,
-      createdAt: tx.acctTxntCreatedAt,
-      type: tx.acctTxntType,
+      acctTxntCreatedAt: tx.acctTxntCreatedAt,
     });
 
     setIsModalVisible(true);
@@ -92,19 +95,37 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       </ScrollView>
 
       {/* 거래 상세 모달 */}
-      <ModalBottom isVisible={isModalVisible} onClose={closeModal} title="거래 상세">
-        {selectedTxDetail ? (
-          <View className="flex flex-col gap-2 p-4">
-            <Text className="title-md-bold">{selectedTxDetail.txntCounterpartyNm}</Text>
-            <Text>{Number(selectedTxDetail.balance).toLocaleString()} KRW</Text>
-            <Text>잔액: {Number(selectedTxDetail.afterBalance).toLocaleString()} KRW</Text>
-            <Text>유형: {selectedTxDetail.type}</Text>
-            <Text>일시: {selectedTxDetail.createdAt}</Text>
+      {selectedTxDetail ? (
+        <ModalBottom
+          isVisible={isModalVisible}
+          onClose={closeModal}
+          title={selectedTxDetail.txntCounterpartyNm}
+        >
+          <View className="mb-5 gap-3 px-2">
+            {[
+              {
+                label: '거래 금액',
+                value: `${Number(selectedTxDetail.acctTxntBalance).toLocaleString('ko-KR')} KRW`,
+              },
+              { label: '거래 구분', value: selectedTxDetail.acctTxntType },
+              { label: '거래 분류', value: selectedTxDetail.txntCtgNm },
+              {
+                label: '거래 일시',
+                value: dayjs(selectedTxDetail.acctTxntCreatedAt).format('YYYY-MM-DD'),
+              },
+              { label: '내 계좌 번호', value: selectedTxDetail.accountNo },
+              { label: '상대 계좌 번호', value: selectedTxDetail.txntCounterpartyAcct },
+            ].map((item, index) => (
+              <View key={index} className="flex flex-row justify-between py-1">
+                <Text className="text-gray-600">{`${item.label}`}</Text>
+                <Text className="font-medium">{item.value}</Text>
+              </View>
+            ))}
           </View>
-        ) : (
-          <Text className="p-4 text-gray-500">데이터 없음</Text>
-        )}
-      </ModalBottom>
+        </ModalBottom>
+      ) : (
+        <Text className="p-4 text-gray-500">데이터 없음</Text>
+      )}
     </SafeAreaView>
   );
 }
