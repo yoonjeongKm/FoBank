@@ -2,7 +2,6 @@ import { Text, View } from "react-native";
 import { CheckCircle } from "../components/CheckCircle";
 import { PaymentDetailRow } from "../components/PaymentDetailRow";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button } from "@/features/shared/components/ui/button/Button";
 import { router } from "expo-router";
 import DetailLayout from "@/features/shared/components/layout/DetailLayout";
 

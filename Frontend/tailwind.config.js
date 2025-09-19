@@ -40,6 +40,8 @@ module.exports = {
         customGray1: '#8C8C8C', // Disabled 버튼의 문구, 상태
         customGray2: '#D9D9D9',
         customGray3: '#F5F5F5', // 로고 배경
+        grayText:'#919191', //텍스트 글씨
+        grayBackground: '#DBDBDB',
       },
     },
   },
