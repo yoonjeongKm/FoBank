@@ -197,7 +197,7 @@ public class JwtUtil {
             // 로그에 userId 기록
             log.debug("토큰 검증 성공 - userId: {}", claims.getSubject());
 
-            // 추가됨: Redis 블랙리스트 체크 (예시)
+            // 추가됨: Redis 블랙리스트 체크
             if (redisService.isBlacklisted(jti)) {
                 throw new CustomException(ErrorCode.INVALID_TOKEN);
             }
@@ -211,8 +211,13 @@ public class JwtUtil {
         }
     }
 
-    /** 토큰 유효성 검증 (단순 체크 로직)*/
+    /**
+     * 토큰 유효성 검증 (단순 체크 로직, null-safe)
+     */
     public boolean isValid(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
         try {
             parseClaims(token);
             return true;
@@ -262,15 +267,19 @@ public class JwtUtil {
     }
 
     /**
-     * Bearer 접두사 제거
+     * Bearer 접두사 제거 (null-safe)
      * - Authorization 헤더는 보통 "Bearer <token>" 형태로 전달
      * - "Bearer " 부분을 잘라내고 실제 토큰만 반환
+     * - null 또는 형식이 잘못되면 null 반환
      */
     public String resolveToken(String bearerToken) {
-        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
-            return bearerToken.substring(7); // "Bearer " 제외
+        if (bearerToken == null) {
+            return null;
         }
-        return null;
+        if (bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7).trim(); // "Bearer " 제거
+        }
+        return null; // 형식이 올바르지 않음
     }
 
     /** 남은 만료 시간(ms) */

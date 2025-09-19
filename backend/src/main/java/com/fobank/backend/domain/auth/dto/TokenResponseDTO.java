@@ -1,10 +1,11 @@
 package com.fobank.backend.domain.auth.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.*;
 
 //jwt 토큰 응답
-@Data
+@Getter
+@Builder
+@NoArgsConstructor
 @AllArgsConstructor
 public class TokenResponseDTO {
     private String accessToken;

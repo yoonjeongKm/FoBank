@@ -20,7 +20,10 @@ public enum SuccessCode {
     // 회원가입 관련
     USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다."),
     // --- 회원가입 외부 API ---
-    EXTERNAL_API_SUCCESS(200, HttpStatus.OK, "외부 API 연동이 성공했습니다.")
+    EXTERNAL_API_SUCCESS(200, HttpStatus.OK, "외부 API 연동이 성공했습니다."),
+
+    //핀 로그인 관련
+    PIN_AUTH_SUCCESS(200, HttpStatus.OK, "PIN 코드 인증 성공"),
     ;
 
 

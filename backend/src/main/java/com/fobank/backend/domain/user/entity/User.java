@@ -126,6 +126,32 @@ public class User {
     @Builder.Default
     private Integer pinFailCount = 0; // PIN 실패 횟수 (최대 5회, 이후 is_locked 처리)
 
+    // ===================== 도메인 메서드 =====================
+
+    /** PIN 실패 횟수 증가 (5회 이상이면 자동 잠금) */
+    public void increasePinFailCount() {
+        this.pinFailCount += 1;
+        if (this.pinFailCount >= 5) {
+            this.isLocked = true;
+        }
+    }
+
+    /** PIN 실패 횟수 초기화 */
+    public void resetPinFailCount() {
+        this.pinFailCount = 0;
+    }
+
+    /** 계정 잠금 처리 */
+    public void lockAccount() {
+        this.isLocked = true;
+    }
+
+    /** 계정 잠금 해제 (본인인증 후 해제 시 사용) */
+    public void unlockAccount() {
+        this.isLocked = false;
+        this.pinFailCount = 0;
+    }
+
     // ---------------- 약관 동의 ----------------
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

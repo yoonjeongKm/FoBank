@@ -9,6 +9,7 @@ public class SecurityWhitelist {
             "/api/user/pin/login",
             "/api/user/refresh",
             "/api/public/admin/signup",
+            "/api/user/login",
             // "/api/user/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
 
             // Swagger & Health Check

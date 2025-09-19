@@ -1,17 +1,14 @@
 package com.fobank.backend.domain.user.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 /**
  * SSAFY OpenAPI 회원가입 응답 DTO
  */
-@Data
+@Getter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class SsafySignupResponseDTO {
 
     /** 사용자 ID (이메일) */
