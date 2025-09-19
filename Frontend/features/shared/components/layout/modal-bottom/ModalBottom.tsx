@@ -1,14 +1,12 @@
-import React, { useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import BottomSheet, {
-  BottomSheetView,
-  BottomSheetBackdrop,
-  BottomSheetBackdropProps,
-} from '@gorhom/bottom-sheet';
-import { ModalBottomProps } from './modalBottom.props';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
+import React, { useCallback, useState } from 'react';
+import { Text, View } from 'react-native';
+
 import { colors } from '@/constants/colors';
-import { Entypo } from '@expo/vector-icons';
 import { useModalBottom } from '@/features/shared/components/layout/modal-bottom/useModalBottom';
+
+import type { ModalBottomProps } from './modalBottom.props';
 
 /**
  * ModalBottom 컴포넌트
@@ -23,10 +21,11 @@ function ModalBottom({
   onClose,
   title,
   children,
-  snapPoints = ['50%'],
   showBackdrop = true,
   icon,
 }: ModalBottomProps) {
+  const [contentHeight, setContentHeight] = useState(300); // 기본 높이값 (fallback)
+
   // 백드롭(모달 열릴때 뒤에 깔리는 배경)
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) =>
@@ -42,36 +41,45 @@ function ModalBottom({
     [onClose, showBackdrop],
   );
 
-  const { bottomSheetRef, memoizedSnapPoints } = useModalBottom({
+  const { bottomSheetRef } = useModalBottom({
     isVisible,
     onClose,
-    snapPoints,
+    snapPoints: [contentHeight], // 동적으로 측정된 높이 반영
   });
 
   return (
     <BottomSheet
       ref={bottomSheetRef}
-      index={-1}
-      snapPoints={memoizedSnapPoints}
+      index={isVisible ? 0 : -1}
+      snapPoints={[contentHeight]}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
       onClose={onClose}
-      handleIndicatorStyle={{ display: 'none' }}
+      handleIndicatorStyle={{
+        backgroundColor: colors.customGray1,
+        width: 50,
+        height: 5,
+        borderRadius: 3,
+        alignSelf: 'center',
+        marginTop: 3,
+      }}
     >
-      <BottomSheetView className="space-y-3 bg-white">
+      <BottomSheetView
+        className="bg-white"
+        onLayout={(e) => {
+          setContentHeight(e.nativeEvent.layout.height);
+        }}
+      >
         {/* 헤더 */}
-        <View className="flex flex-row items-center px-8 pb-5">
+        <View className="flex flex-row items-center px-8">
           <View className="flex-1 flex-row items-center gap-4">
             {icon}
             <Text className="text-center font-bold text-gray-900 title-lg-bold">{title}</Text>
           </View>
-          <TouchableOpacity onPress={onClose}>
-            <Entypo name="cross" size={25} color={colors.black} />
-          </TouchableOpacity>
         </View>
 
         {/* 컨텐츠 */}
-        <View className="m-5 flex-1 space-y-3 px-2">{children}</View>
+        <View className="m-5 mb-10 space-y-3">{children}</View>
       </BottomSheetView>
     </BottomSheet>
   );
