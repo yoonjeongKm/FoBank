@@ -2,10 +2,7 @@ package com.fobank.backend.domain.useraccount.controller;
 
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
-import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
-import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
-import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountResponseDTO;
-import com.fobank.backend.domain.useraccount.dto.UserAccountListResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.*;
 import com.fobank.backend.domain.useraccount.service.UserAccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -90,4 +87,25 @@ public class UserAccountController {
     }
 
 
+    /**
+     * 계좌 상세 조회
+     *
+     * @param acctNo 계좌 번호
+     * @param user   JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @return 계좌 상세 정보 DTO
+     */
+    @GetMapping("/{acctNo}")
+    public ApiResponseDTO<UserAccountDetailResponseDTO> getUserAccountDetail(
+            @PathVariable String acctNo,
+            @AuthenticationPrincipal UserDetails user) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        // 서비스 호출
+        UserAccountDetailResponseDTO response = userAccountService.getUserAccountDetail(userId, acctNo);
+
+        // 성공 응답 반환
+        return ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response);
+    }
 }
