@@ -5,9 +5,12 @@ import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
 import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
 import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.UserAccountListResponseDTO;
 import com.fobank.backend.domain.useraccount.service.UserAccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -59,6 +62,31 @@ public class UserAccountController {
         return ResponseEntity
                 .status(SuccessCode.USER_ACCOUNT_REGISTERED.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_REGISTERED, responseDto));
+    }
+
+    /**
+     * 사용자 계좌 목록 조회
+     * DB(user_account)에 등록된 계좌를 기준으로 조회합니다.
+     * SSAFY OpenAPI에서 최신 잔액을 조회하여 반영합니다.
+     * page, size 파라미터가 없으면 전체 계좌를 반환합니다.
+     *
+     * @param user Spring Security 인증 사용자 (JWT 기반)
+     * @param page 페이지 번호(1-base, optional)
+     * @param size 페이지 크기(optional)
+     * @return 전체 계좌 목록 및 잔액 총합
+     */
+    @GetMapping
+    public ResponseEntity<ApiResponseDTO<UserAccountListResponseDTO>> getUserAccounts(
+            @AuthenticationPrincipal UserDetails user,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+        UserAccountListResponseDTO response = userAccountService.getUserAccounts(userId, page, size);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_ACCOUNT_LIST.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_LIST, response));
     }
 
 

@@ -11,6 +11,7 @@ import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
 import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
+import com.fobank.backend.domain.useraccount.dto.UserAccountListResponseDTO;
 import com.fobank.backend.domain.useraccount.entity.UserAccount;
 import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 사용자 계좌 관련 서비스
@@ -40,7 +42,7 @@ public class UserAccountService {
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
     private final AccountProductRepository accountProductRepository;
 
-    private static final String INQUIRE_ACCOUNT_LIST_PATH = "/demandDeposit/inquireDemandDepositAccountList";
+    private static final String INQUIRE_ACCOUNT_LIST_PATH = "/edu/demandDeposit/inquireDemandDepositAccountList";
 
     /**
      * SSAFY OpenAPI에서 조회한 계좌 중
@@ -207,4 +209,140 @@ public class UserAccountService {
             throw e;
         }
     }
+
+    /**
+     * 등록된 사용자 계좌 목록을 조회합니다.
+     * SSAFY OpenAPI에서 최신 잔액을 조회해 DB(user_account)에 등록된 계좌별로 반영합니다.
+     * 주계좌는 항상 맨 위에, 나머지는 잔액 내림차순으로 정렬합니다.
+     *
+     * @param userId 사용자 ID (JWT 인증으로 추출)
+     * @param page   페이지 번호(1-base, optional)
+     * @param size   페이지 크기(optional)
+     * @return 전체 잔액 합계와 계좌 상세 목록을 포함한 응답 DTO
+     * @throws IllegalArgumentException 사용자를 찾을 수 없는 경우
+     * @throws IllegalStateException    SSAFY OpenAPI 응답이 비정상인 경우
+     */
+    @Transactional(readOnly = true)
+    public UserAccountListResponseDTO getUserAccounts(Long userId, Integer page, Integer size) {
+        // 사용자 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        String userKey = user.getUserKey();
+
+        // SSAFY OpenAPI Header 생성
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "inquireDemandDepositAccountList",
+                ssafyOpenApiConfig,
+                userKey
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+
+        try {
+            // SSAFY OpenAPI 호출
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri(INQUIRE_ACCOUNT_LIST_PATH)
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            if (apiResponse == null || apiResponse.get("REC") == null) {
+                throw new IllegalStateException("싸피 OpenAPI 응답이 올바르지 않습니다.");
+            }
+
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
+
+            // DB에서 사용자 계좌 조회
+            List<UserAccount> userAccounts = userAccountRepository.findByUser_UserId(userId);
+
+            // DTO 변환
+            List<UserAccountListResponseDTO.AccountResponseDTO> accounts = userAccounts.stream()
+                    .map(ua -> {
+                        Map<String, Object> matched = recList.stream()
+                                .filter(rec -> ua.getAcctNo().equals(rec.get("accountNo")))
+                                .findFirst()
+                                .orElse(null);
+
+                        Object balanceObj = matched != null ? matched.get("accountBalance") : null;
+                        String balance = balanceObj != null ? String.valueOf(balanceObj) : "0";
+
+                        Bank bank = ua.getAccountProduct().getBank();
+
+                        return UserAccountListResponseDTO.AccountResponseDTO.builder()
+                                .acctId(ua.getId())
+                                .acctNo(ua.getAcctNo())
+                                .acctNick(ua.getAcctNick())
+                                .acctPrdNmEn(ua.getAccountProduct().getAcctPrdNmEn())
+                                .acctBalance(balance)
+                                .isPrimary(user.getPrimaryAcctId() != null &&
+                                        user.getPrimaryAcctId().equals(ua.getId()))
+                                .bank(UserAccountListResponseDTO.AccountResponseDTO.BankDTO.builder()
+                                        .bankNmEn(bank.getBankNmEn())
+                                        .bankLogoUrl(bank.getBankLogoUrl())
+                                        .build())
+                                .build();
+                    })
+                    .collect(Collectors.toList());
+
+            // 주계좌가 제일 먼저 보이게 함!! 나머지는 잔액 내림차순 정렬~!
+            accounts = accounts.stream()
+                    .sorted((a, b) -> {
+                        // 주계좌 우선
+                        if (Boolean.TRUE.equals(a.getIsPrimary()) && !Boolean.TRUE.equals(b.getIsPrimary())) {
+                            return -1;
+                        }
+                        if (!Boolean.TRUE.equals(a.getIsPrimary()) && Boolean.TRUE.equals(b.getIsPrimary())) {
+                            return 1;
+                        }
+                        // 잔액 내림차순
+                        long balanceA = parseBalance(a.getAcctBalance());
+                        long balanceB = parseBalance(b.getAcctBalance());
+                        return Long.compare(balanceB, balanceA);
+                    })
+                    .toList();
+
+            // 전체 잔액 합산
+            long totalBalance = accounts.stream()
+                    .mapToLong(acc -> parseBalance(acc.getAcctBalance()))
+                    .sum();
+
+            // 페이징 처리
+            if (page != null && size != null) {
+                int fromIndex = Math.min(Math.max((page - 1) * size, 0), accounts.size());
+                int toIndex = Math.min(fromIndex + size, accounts.size());
+                accounts = accounts.subList(fromIndex, toIndex);
+            }
+
+            return UserAccountListResponseDTO.builder()
+                    .totalBalance(String.valueOf(totalBalance))
+                    .accounts(accounts)
+                    .build();
+
+        } catch (WebClientResponseException e) {
+            log.error("싸피 OpenAPI 호출 실패 - status: {}, body: {}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString());
+            throw e;
+        }
+    }
+
+    /**
+     * 문자열 잔액을 long 값으로 변환합니다.
+     * 쉼표, 공백 등 숫자가 아닌 문자는 제거 후 파싱합니다.
+     *
+     * @param balance 계좌 잔액 문자열
+     * @return long 타입 잔액 (변환 실패 시 0)
+     */
+    private long parseBalance(String balance) {
+        try {
+            return Long.parseLong(balance.replaceAll("[^0-9]", ""));
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
 }
