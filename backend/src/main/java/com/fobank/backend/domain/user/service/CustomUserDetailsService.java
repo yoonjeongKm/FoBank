@@ -36,7 +36,8 @@ public class CustomUserDetailsService implements UserDetailsService {
             return org.springframework.security.core.userdetails.User.builder()
                     .username(String.valueOf(user.getUserId())) // username에는 userId를 문자열로 세팅
                     .password(user.getPinHash()) // PIN 해시
-                    .roles(user.getRole().name()) // Role.USER, Role.ADMIN
+//                    .roles(user.getRole().name()) // Role.USER, Role.ADMIN
+                    .authorities(user.getRole().name())
                     .accountLocked(user.getIsLocked()) // 계정 잠금 여부
                     .disabled(!user.getIsActive())     // 비활성 계정 여부
                     .build();
