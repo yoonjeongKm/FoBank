@@ -90,7 +90,7 @@ public class UserAccountController {
     /**
      * 계좌 상세 조회
      *
-     * @param acctNo 계좌 번호 (PathVariable)
+     * @param acctNo 계좌 번호
      * @param user   JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
      * @return 계좌 상세 정보 DTO
      */
@@ -99,7 +99,7 @@ public class UserAccountController {
             @PathVariable String acctNo,
             @AuthenticationPrincipal UserDetails user) {
 
-        // JWT에서 추출된 userId (username에 userId 세팅되어 있음)
+        // JWT에서 추출된 userId
         Long userId = Long.valueOf(user.getUsername());
 
         // 서비스 호출
