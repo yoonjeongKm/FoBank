@@ -3,7 +3,7 @@ package com.fobank.backend.domain.notice.controller;
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.notice.dto.*;
-import com.fobank.backend.domain.notice.service.NoticeDetailService;
+import com.fobank.backend.domain.notice.service.NoticeCommandService;
 import com.fobank.backend.domain.notice.service.NoticeQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class NoticeController {
 
     private final NoticeQueryService noticeQueryService;
-    private final NoticeDetailService noticeDetailService;
+    private final NoticeCommandService noticeCommandService;
 
     @Operation(summary = "공지사항 목록 조회", description = "공지사항 목록을 조회합니다. 페이지네이션 및 필터링이 가능합니다. page, size 중 하나가 null 이면 전체 목록을 반환합니다.")
     @GetMapping
@@ -69,8 +69,24 @@ public class NoticeController {
             )
             @PathVariable Long noticeId
     ){
-        NoticeDetailResponseDTO data = noticeDetailService.getDetail(noticeId);
+        NoticeDetailResponseDTO data = noticeQueryService.getDetail(noticeId);
         ApiResponseDTO<NoticeDetailResponseDTO> body = ApiResponseDTO.success(SuccessCode.NOTICE_DETAIL_RETRIEVED, data);
+        return ResponseEntity.status(body.httpStatus()).body(body);
+    }
+
+    @DeleteMapping("/{noticeId}")
+    @Operation(summary = "공지사항 삭제", description = "공지사항을 영구 삭제합니다. Swagger/Postman에서만 사용(관리자 전용).")
+    public ResponseEntity<ApiResponseDTO<Void>> deleteNotice(
+            @Parameter(
+                    in = ParameterIn.PATH,
+                    description = "삭제할 공지사항 ID",
+                    example = "32",
+                    required = true
+            )
+            @PathVariable Long noticeId
+    ) {
+        noticeCommandService.deleteNotice(noticeId);
+        ApiResponseDTO<Void> body = ApiResponseDTO.success(SuccessCode.NOTICE_DELETED);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }
 
