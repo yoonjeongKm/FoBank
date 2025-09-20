@@ -12,6 +12,9 @@ public enum SuccessCode {
     MEDIA_UPLOAD_SUCCESS(200,HttpStatus.OK,"서버에 성공적으로 저장되었습니다."),
     USER_ACCOUNT_AVAILABLE(200, HttpStatus.OK, "등록 가능한 사용자 계좌 목록을 정상적으로 불러왔습니다."),
     USER_ACCOUNT_REGISTERED(200, HttpStatus.OK, "전체 계좌가 정상적으로 등록되었습니다."),
+    NOTICE_LIST_RETRIEVED(200, HttpStatus.OK, "공지사항 목록을 성공적으로 불러왔습니다."),
+    NOTICE_DETAIL_RETRIEVED(200, HttpStatus.OK, "공지사항 상세 내용을 성공적으로 불러왔습니다."),
+    NOTICE_DELETED(200, HttpStatus.OK, "공지글이 삭제되었습니다."),
     CARD_PRODUCT(200,HttpStatus.OK, "카드 상품 목록을 정상적으로 불러왔습니다."),
 
     //201 CREATED
