@@ -1,13 +1,14 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { mockNotices } from '@/features/notice/api/notice.mock';
+import NoticeItem from '@/features/notice/components/ui/NoticeItem';
 import SearchInput from '@/features/notice/components/ui/SearchInput';
 import { useNoticeForm } from '@/features/notice/hooks/useNoticeForm';
 import { useNoticeInputFocus } from '@/features/notice/hooks/useNoticeInputFocus';
-import React, { useState } from 'react';
-import { mockNotices } from '@/features/notice/api/notice.mock';
-import NoticeItem from '@/features/notice/components/ui/NoticeItem';
-import { router } from 'expo-router';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 
 // 검색 로직 어떻게 할지 고민
