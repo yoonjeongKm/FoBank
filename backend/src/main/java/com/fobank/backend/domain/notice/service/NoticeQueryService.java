@@ -19,69 +19,69 @@ public class NoticeQueryService {
 
     private final NoticeRepository noticeRepository;
 
-    public NoticeListResponseDTO list(Integer page, Integer size, String filter){
+    // 전체 목록 조회
+    public NoticeListResponseDTO getListOrSearch(Integer page, Integer size, Short ctgId, String keyword){
+        boolean hasCtgId   = ctgId != null;
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+
         // 정렬 기준: 생성일시 내림차순, 최신순
         Sort sort = Sort.by(Sort.Direction.DESC, "noticeCreatedAt");
 
         // page, size 둘 중 하나라도 null 이라면 전체 목록 반환
-        if(page == null || size == null){
-            List<Notice> list = (filter == null || filter.isBlank()) ?
-                    noticeRepository.findAllByOrderByNoticeCreatedAtDesc(sort) :
-                    noticeRepository.findByCategory_CtgNmContainingIgnoreCaseOrderByNoticeCreatedAtDesc(filter, sort);
-
-            List<NoticeListItemDTO> items = list.stream()
-                    .map(n -> NoticeListItemDTO.builder()
-                            .noticeId(n.getNoticeId())
-                            .title(n.getTitle())
-                            .noticeCreatedAt(n.getNoticeCreatedAt())
-                            .ctgId(n.getCategory().getCtgId())
-                            .ctgNm(n.getCategory().getCtgNm())
-                            .build()
-            ).toList();
-
-            NoticeListResponseDTO response = NoticeListResponseDTO.builder()
+        // 1) 페이지 파라미터가 비어 있으면 전체 반환
+        if (page == null || size == null) {
+            List<Notice> list;
+            if (hasKeyword) {
+                list = hasCtgId
+                        ? noticeRepository.searchByCategoryIdAndKeyword(ctgId, keyword, sort)
+                        : noticeRepository.searchByKeyword(keyword, sort);
+            } else {
+                list = hasCtgId
+                        ? noticeRepository.findByCategory_CtgIdOrderByNoticeCreatedAtDesc(ctgId, sort)
+                        : noticeRepository.findAllByOrderByNoticeCreatedAtDesc(sort);
+            }
+            List<NoticeListItemDTO> items = list.stream().map(this::toItem).toList();
+            return NoticeListResponseDTO.builder()
                     .page(1)
                     .size(items.size())
                     .total(items.size())
                     .items(items)
                     .build();
-
-            return response;
         }
 
+        // 페이지네이션 처리
         int zeroBasedPage = Math.max(page - 1, 0);
         int pageSize = Math.max(size, 1);
         Pageable pageable = PageRequest.of(zeroBasedPage, pageSize, sort);
 
-        Page<Notice> pageResult = (filter == null || filter.isBlank()) ?
-                noticeRepository.findAllByOrderByNoticeCreatedAtDesc(pageable) :
-                noticeRepository.findByCategory_CtgNmContainingIgnoreCaseOrderByNoticeCreatedAtDesc(filter, pageable);
+        Page<Notice> p;
+        if (hasKeyword) {
+            p = hasCtgId
+                    ? noticeRepository.searchByCategoryIdAndKeyword(ctgId, keyword, pageable)
+                    : noticeRepository.searchByKeyword(keyword, pageable);
+        } else {
+            p = hasCtgId
+                    ? noticeRepository.findByCategory_CtgIdOrderByNoticeCreatedAtDesc(ctgId, pageable)
+                    : noticeRepository.findAllByOrderByNoticeCreatedAtDesc(pageable);
+        }
 
-        List<NoticeListItemDTO> items = pageResult.getContent().stream()
-                .map(n -> NoticeListItemDTO.builder()
-                        .noticeId(n.getNoticeId())
-                        .title(n.getTitle())
-                        .noticeCreatedAt(n.getNoticeCreatedAt())
-                        .ctgId(n.getCategory().getCtgId())
-                        .ctgNm(n.getCategory().getCtgNm())
-                        .build()
-                ).toList();
+        List<NoticeListItemDTO> items = p.getContent().stream().map(this::toItem).toList();
 
-        NoticeListResponseDTO response = NoticeListResponseDTO.builder()
+        NoticeListResponseDTO dto = NoticeListResponseDTO.builder()
                 .page(page)
                 .size(items.size())
-                .total((int) Math.min(pageResult.getTotalElements(), Integer.MAX_VALUE))
+                .total((int) Math.min(p.getTotalElements(), Integer.MAX_VALUE))
                 .items(items)
                 .build();
-        return response;
+        return dto;
     }
 
-    private NoticeListItemDTO toItem(Notice n){
+    private NoticeListItemDTO toItem(Notice n) {
         return NoticeListItemDTO.builder()
                 .noticeId(n.getNoticeId())
                 .title(n.getTitle())
                 .noticeCreatedAt(n.getNoticeCreatedAt())
-                .ctgId(n.getCategory().getCtgId())
+                .ctgId(n.getCategory().getCtgId() == null ? 0 : n.getCategory().getCtgId().intValue())
                 .ctgNm(n.getCategory().getCtgNm())
                 .build();
     }

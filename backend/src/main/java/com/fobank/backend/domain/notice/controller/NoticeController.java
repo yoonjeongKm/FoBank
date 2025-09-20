@@ -20,14 +20,18 @@ public class NoticeController {
 
     @Operation(summary = "공지사항 목록 조회", description = "공지사항 목록을 조회합니다. 페이지네이션 및 필터링이 가능합니다. page, size 중 하나가 null 이면 전체 목록을 반환합니다.")
     @GetMapping
-    public ResponseEntity<ApiResponseDTO<NoticeListResponseDTO>> listNotices(
+    public ResponseEntity<ApiResponseDTO<NoticeListResponseDTO>> noticeListOrSearch(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
-            @RequestParam(required = false) String filter
+            @RequestParam(required = false) Short ctgId, // 카테고리명(부분일치)
+            @RequestParam(required = false) String keyword // 검색어(제목 or 본문)
     ){
-        NoticeListResponseDTO data = noticeQueryService.list(page, size, filter);
+
+        NoticeListResponseDTO data = noticeQueryService.getListOrSearch(page, size, ctgId, keyword);
         ApiResponseDTO<NoticeListResponseDTO> body = ApiResponseDTO.success(SuccessCode.NOTICE_LIST_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }
+
+
 
 }
