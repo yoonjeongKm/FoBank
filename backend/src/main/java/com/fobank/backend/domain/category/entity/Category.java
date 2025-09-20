@@ -21,6 +21,10 @@ public class Category {
     @Column(name = "ctg_nm", nullable = false, length = 50)
     private String ctgNm;
 
+    @Size(max = 50)
+    @Column(name = "ctg_nm_en", length = 50)
+    private String ctgNmEn;
+
     @Lob
     @Column(name = "ctg_dscrt")
     private String ctgDscrt;
