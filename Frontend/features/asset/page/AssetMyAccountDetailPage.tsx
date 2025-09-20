@@ -1,15 +1,18 @@
 import 'dayjs/locale/ko';
+
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { acctTxntList } from '@/features/asset/api/accountBillList.mock';
+import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
+import EditAccountAliasModal from '@/features/asset/components/layout/EditAccountAliasModal';
 import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
+
 import { useCardMonthNavigation } from '../hooks/useCardMonthNavigation';
-import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
-import dayjs from 'dayjs';
 
 interface MyAccountDetailPageProps {
   id: string;
@@ -21,18 +24,21 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
 
   const searchType = ['ALL', 'DEPOSIT', 'WITHDRAWAL'];
   const [selectedType, setSelectedType] = useState<string>(searchType[0]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
 
-  // 선택된 거래 데이터 (가상 상세값)
+  // 거래 상세 모달 상태
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
 
+  // 계좌 별칭 수정 모달 상태
+  const [isAliasModalVisible, setIsAliasModalVisible] = useState(false);
+
+  // 거래 상세 모달 닫기
   const closeModal = () => setIsModalVisible(false);
 
-  // 거래 클릭 시
+  // 거래 클릭 시 상세 데이터 세팅 + 모달 오픈
   const handlePressItem = (tx: any) => {
-    console.log('거래번호:', tx.acctTxntUniqueNo); // ✅ 거래 번호 출력
+    console.log('거래번호:', tx.acctTxntUniqueNo);
 
-    // 선택된 거래 상세 mock 데이터와 동일한 구조로 세팅
     setSelectedTxDetail({
       acctTxntUniqueNo: tx.acctTxntUniqueNo,
       acctTxntType: tx.acctTxntType,
@@ -40,7 +46,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       txntCtgNm: tx.txntCtgNm,
       accountNo: tx.accountNo,
       balanceAfter: tx.balanceAfter,
-      txntCounterpartyAcct: tx.txntCounterpartyAcct ?? tx.txntCounterpartyAcctNo, // 둘 중 하나
+      txntCounterpartyAcct: tx.txntCounterpartyAcct ?? tx.txntCounterpartyAcctNo,
       txntCounterpartyNm: tx.txntCounterpartyNm,
       acctTxntCreatedAt: tx.acctTxntCreatedAt,
     });
@@ -48,13 +54,23 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
     setIsModalVisible(true);
   };
 
+  // 계좌 별칭 수정 모달 열기/닫기
+  const handlePressAliasEdit = () => setIsAliasModalVisible(true);
+  const closeAliasModal = () => setIsAliasModalVisible(false);
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
-      {/* 계좌 정보 */}
+      {/* 계좌 기본 정보 */}
       <Section childrenClassName={'px-2 pb-2'}>
         <View className={'flex flex-row items-center justify-between'}>
           <View>
-            <Text className="body-md-regular">직장인우대통장-저축예금</Text>
+            <View className={'flex flex-row items-center gap-1'}>
+              <Text className="body-md-regular">직장인우대통장-저축예금</Text>
+              {/* 별칭 수정 버튼 */}
+              <Pressable onPress={handlePressAliasEdit}>
+                <Ionicons name={'create-outline'} size={22} />
+              </Pressable>
+            </View>
             <Text className="title-xl-bold">3,668,126 KRW</Text>
             <Text className="body-sm-regular">국민은행 {id}</Text>
           </View>
@@ -95,37 +111,20 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       </ScrollView>
 
       {/* 거래 상세 모달 */}
-      {selectedTxDetail ? (
-        <ModalBottom
-          isVisible={isModalVisible}
-          onClose={closeModal}
-          title={selectedTxDetail.txntCounterpartyNm}
-        >
-          <View className="mb-5 gap-3 px-2">
-            {[
-              {
-                label: '거래 금액',
-                value: `${Number(selectedTxDetail.acctTxntBalance).toLocaleString('ko-KR')} KRW`,
-              },
-              { label: '거래 구분', value: selectedTxDetail.acctTxntType },
-              { label: '거래 분류', value: selectedTxDetail.txntCtgNm },
-              {
-                label: '거래 일시',
-                value: dayjs(selectedTxDetail.acctTxntCreatedAt).format('YYYY-MM-DD'),
-              },
-              { label: '내 계좌 번호', value: selectedTxDetail.accountNo },
-              { label: '상대 계좌 번호', value: selectedTxDetail.txntCounterpartyAcct },
-            ].map((item, index) => (
-              <View key={index} className="flex flex-row justify-between py-1">
-                <Text className="text-gray-600">{`${item.label}`}</Text>
-                <Text className="font-medium">{item.value}</Text>
-              </View>
-            ))}
-          </View>
-        </ModalBottom>
-      ) : (
-        <Text className="p-4 text-gray-500">데이터 없음</Text>
-      )}
+      <TransactionDetailModal
+        isVisible={isModalVisible}
+        onClose={closeModal}
+        type="account"
+        selectedTxDetail={selectedTxDetail}
+      />
+
+      {/* 계좌 별칭 수정 모달 */}
+      <EditAccountAliasModal
+        isVisible={isAliasModalVisible}
+        onClose={closeAliasModal}
+        acctNo={id}
+        acctNick={'직장인우대통장-저축예금'}
+      />
     </SafeAreaView>
   );
 }

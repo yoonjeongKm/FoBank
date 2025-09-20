@@ -11,7 +11,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '12000000',
       bank: [
         {
-          bankNm: '우리은행',
           bankNmEn: 'Woori Bank',
           bankLogoUrl: LogoImage,
         },
@@ -24,7 +23,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '2500000',
       bank: [
         {
-          bankNm: '카카오뱅크',
           bankNmEn: 'KakaoBank',
           bankLogoUrl: LogoImage,
         },
@@ -37,7 +35,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '500000',
       bank: [
         {
-          bankNm: '신한은행',
           bankNmEn: 'Shinhan Bank',
           bankLogoUrl: LogoImage,
         },
@@ -50,7 +47,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '5000000',
       bank: [
         {
-          bankNm: '국민은행',
           bankNmEn: 'KB Kookmin Bank',
           bankLogoUrl: LogoImage,
         },
@@ -63,7 +59,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '7000000',
       bank: [
         {
-          bankNm: '하나은행',
           bankNmEn: 'Hana Bank',
           bankLogoUrl: LogoImage,
         },
@@ -76,7 +71,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '3000000',
       bank: [
         {
-          bankNm: '농협',
           bankNmEn: 'Nonghyup Bank',
           bankLogoUrl: LogoImage,
         },
@@ -89,7 +83,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '2000000',
       bank: [
         {
-          bankNm: 'SC제일은행',
           bankNmEn: 'SC First Bank',
           bankLogoUrl: LogoImage,
         },
@@ -102,7 +95,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '8000000',
       bank: [
         {
-          bankNm: '미래에셋증권',
           bankNmEn: 'Mirae Asset',
           bankLogoUrl: LogoImage,
         },
@@ -115,7 +107,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '1500000',
       bank: [
         {
-          bankNm: 'IBK기업은행',
           bankNmEn: 'IBK Bank',
           bankLogoUrl: LogoImage,
         },
@@ -128,7 +119,6 @@ export const dummyAccountList: GetMyAccountListResponse['data'] = {
       acctBalance: '10000000',
       bank: [
         {
-          bankNm: '부산은행',
           bankNmEn: 'Busan Bank',
           bankLogoUrl: LogoImage,
         },
