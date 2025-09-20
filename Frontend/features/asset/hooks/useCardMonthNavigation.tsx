@@ -4,7 +4,11 @@ import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-export function useCardMonthNavigation() {
+interface UseCardHeaderNavigationProps {
+  onPressMenu?: () => void;
+}
+
+export function useCardHeaderNavigation({ onPressMenu }: UseCardHeaderNavigationProps) {
   const navigation = useNavigation();
   const [selectedMonth, setSelectedMonth] = useState(dayjs());
   const today = dayjs();
@@ -22,18 +26,16 @@ export function useCardMonthNavigation() {
     }
   };
 
-  // 헤더 옵션 제어
   useEffect(() => {
     navigation.setOptions({
-      headerTitleAlign: 'center', // ✅ 중앙 고정
+      headerTitleAlign: 'center',
+      // 헤더 타이틀 부분 세팅
       headerTitle: () => (
         <View className="flex-row items-center justify-center gap-2">
           <Pressable onPress={goToPreviousMonth} hitSlop={10}>
             <FontAwesome5 name="caret-left" size={18} />
           </Pressable>
-
           <Text className="title-lg-bold">{selectedMonth.month() + 1}월</Text>
-
           <Pressable
             onPress={goToNextMonth}
             hitSlop={10}
@@ -53,8 +55,14 @@ export function useCardMonthNavigation() {
           </Pressable>
         </View>
       ),
+
+      headerRight: () => (
+        <Pressable onPress={onPressMenu}>
+          <FontAwesome5 name="ellipsis-h" size={24} />
+        </Pressable>
+      ),
     });
-  }, [selectedMonth]);
+  }, [selectedMonth, onPressMenu, navigation, goToNextMonth, today]);
 
   return { selectedMonth, setSelectedMonth };
 }
