@@ -1,10 +1,21 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import React, { forwardRef } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { TextInput } from 'react-native';
-import InputField from './InputField';
-import { SearchInputProps } from '@/features/notice/types/notice.props';
+import { Pressable, TextInput, View } from 'react-native';
 
-const SearchInput = forwardRef<TextInput, SearchInputProps>((props, ref) => {
+import { colors } from '@/constants/colors';
+import type { SearchInputProps } from '@/features/notice/types/notice.props';
+
+/**
+ * SearchInput
+ *
+ * 공지사항 검색 전용 Input 컴포넌트
+ * - react-hook-form Controller 연동
+ * - 입력값이 있을 경우 clear(삭제) 버튼 제공
+ *
+ * @prop {() => void} onSubmitEditing - 검색 제출 핸들러
+ */
+const SearchInput = forwardRef<TextInput, SearchInputProps>(({ onSubmitEditing }, ref) => {
   const { control } = useFormContext();
 
   return (
@@ -12,13 +23,26 @@ const SearchInput = forwardRef<TextInput, SearchInputProps>((props, ref) => {
       name="keyword"
       control={control}
       render={({ field: { onChange, value } }) => (
-        <InputField
-          ref={ref}
-          value={value}
-          onChangeText={onChange}
-          placeholder="Search announcements..."
-          onSubmitEditing={props.onSubmitEditing}
-        />
+        <View className="h-11 flex-row items-center justify-center rounded-xl border-2 border-backGroundColor2 px-4">
+          <TextInput
+            ref={ref}
+            value={value}
+            onChangeText={onChange}
+            placeholder="Search announcements..."
+            placeholderTextColor={colors.customGray1}
+            className="flex-1 p-0 text-black body-md-regular"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoCorrect={false}
+            returnKeyType="search"
+            onSubmitEditing={onSubmitEditing}
+          />
+          {value && value.length > 0 && (
+            <Pressable onPress={() => onChange('')}>
+              <MaterialIcons name="cancel" size={23} color={colors.customGray1} />
+            </Pressable>
+          )}
+        </View>
       )}
     />
   );
