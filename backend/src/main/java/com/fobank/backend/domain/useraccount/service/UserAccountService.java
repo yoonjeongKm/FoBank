@@ -11,6 +11,7 @@ import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
 import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
+import com.fobank.backend.domain.useraccount.dto.UserAccountDetailResponseDTO;
 import com.fobank.backend.domain.useraccount.dto.UserAccountListResponseDTO;
 import com.fobank.backend.domain.useraccount.entity.UserAccount;
 import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import java.time.LocalDate;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -345,4 +347,83 @@ public class UserAccountService {
         }
     }
 
+
+    /**
+     * 특정 계좌의 상세 정보를 조회합니다.
+     *
+     * 처리 흐름:
+     * 1. DB에서 사용자(User) 조회
+     * 2. 해당 사용자 소유의 계좌(UserAccount) 검증
+     * 3. SSAFY OpenAPI(inquireDemandDepositAccountBalance) 호출 → 최신 잔액, 개설일 등 조회
+     * 4. DB의 계좌 상품 정보와 SSAFY 응답을 합쳐서 DTO(UserAccountDetailResponseDTO) 변환
+     *
+     * @param userId JWT 인증에서 추출한 사용자 ID
+     * @param acctNo 조회할 계좌번호
+     * @return 계좌 상세 응답 DTO (계좌번호, 은행명, 별칭, 상품명, 잔액, 금리, 개설일 등)
+     * @throws IllegalArgumentException 사용자가 존재하지 않거나 계좌가 해당 사용자 소유가 아닐 경우
+     * @throws IllegalStateException    SSAFY OpenAPI 응답이 비정상인 경우
+     */
+    @Transactional(readOnly = true)
+    public UserAccountDetailResponseDTO getUserAccountDetail(Long userId, String acctNo) {
+        // 사용자 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        String userKey = user.getUserKey();
+
+        // 해당 유저가 소유한 계좌인지 확인
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 계좌를 찾을 수 없습니다."));
+
+        // SSAFY OpenAPI Header 생성
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "inquireDemandDepositAccountBalance",
+                ssafyOpenApiConfig,
+                userKey
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+        apiRequest.put("accountNo", acctNo);
+
+        try {
+            // SSAFY OpenAPI 호출
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri("/edu/demandDeposit/inquireDemandDepositAccountBalance")
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            if (apiResponse == null || apiResponse.get("REC") == null) {
+                throw new IllegalStateException("싸피 OpenAPI 응답이 올바르지 않습니다.");
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+            String balance = String.valueOf(rec.get("accountBalance"));
+            String createdAtStr = (String) rec.get("accountCreatedDate"); // "YYYYMMDD"
+            LocalDate createdAt = LocalDate.parse(createdAtStr, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+
+            // 5. DTO 변환 후 반환
+            return UserAccountDetailResponseDTO.builder()
+                    .acctNo(userAccount.getAcctNo())
+                    .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
+                    .acctNick(userAccount.getAcctNick())
+                    .acctPrdNmEn(userAccount.getAccountProduct().getAcctPrdNmEn())
+                    .acctBalance(balance)
+                    .appliedInterRate(userAccount.getAppliedInterRate() != null
+                            ? userAccount.getAppliedInterRate().toPlainString() + "%"
+                            : null)
+                    .createdAt(createdAt)
+                    .build();
+
+        } catch (WebClientResponseException e) {
+            log.error("싸피 OpenAPI 호출 실패 - status: {}, body: {}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString());
+            throw e;
+        }
+    }
 }
