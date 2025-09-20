@@ -7,6 +7,7 @@ import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalB
 import { Button } from '@/features/shared/components/ui/button/Button';
 import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TestPage() {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -29,7 +30,7 @@ export default function TestPage() {
   };
 
   return (
-    <View className="flex-1 bg-transparent">
+    <SafeAreaView className="flex-1 bg-transparent">
       <ScrollView className="flex-1 p-4" contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <Text className="mb-2 title-lg-bold">컴포넌트 테스트 페이지</Text>
 
@@ -123,6 +124,9 @@ export default function TestPage() {
         <Pressable onPress={() => router.push('/common/CompletePage')}>
           <Text className="text-blue-500">완료페이지로 이동</Text>
         </Pressable>
+        <Pressable onPress={() => router.push('/common/OnboardingPage')}>
+          <Text className="text-blue-500">온보딩페이지로 이동</Text>
+        </Pressable>
       </ScrollView>
 
       {/* 아이콘이 있는 모달 예시 */}
@@ -143,6 +147,6 @@ export default function TestPage() {
           </Pressable>
         </View>
       </ModalBottom>
-    </View>
+    </SafeAreaView>
   );
 }

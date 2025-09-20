@@ -17,6 +17,13 @@ export default function CommonLayout() {
           title: '완료 화면',
         }}
       />
+      <Stack.Screen
+        name="OnboardingPage"
+        options={{
+          headerShown: false,
+          title: '온보딩 화면',
+        }}
+      />
     </Stack>
   );
 }
