@@ -39,6 +39,7 @@ function RootNavigator() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="common" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="user" options={{ headerShown: false, title: '' }} />
       <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="notice" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="recommend" options={{ headerShown: true, title: '' }} />
