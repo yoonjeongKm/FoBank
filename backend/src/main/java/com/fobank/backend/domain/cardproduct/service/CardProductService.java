@@ -230,20 +230,5 @@ public class CardProductService {
                 .build();
     }
 
-    // 유틸: 안전 파서
-//    private static Long parseLongSafe(String s, Long fallback) {
-//        try {
-//            return (s == null || s.isBlank()) ? fallback : Long.parseLong(s);
-//        } catch (NumberFormatException e) {
-//            return fallback;
-//        }
-//    }
-//
-//    private static BigDecimal parseBigDecimalSafe(String s, BigDecimal fallback) {
-//        try {
-//            return (s == null || s.isBlank()) ? fallback : new BigDecimal(s);
-//        } catch (NumberFormatException e) {
-//            return fallback;
-//        }
-//    }
+
 }
