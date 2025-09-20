@@ -76,7 +76,7 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
 
     /* 상세 */
     @EntityGraph(attributePaths = {"category","noticeSource"})
-    Optional<Notice> findWithAllByNoticeId(Long id);
+    Optional<Notice> findWithAllByNoticeId(Long noticeId);
 }
 
 
