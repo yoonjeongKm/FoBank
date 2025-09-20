@@ -6,14 +6,14 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { acctTxntList } from '@/features/asset/api/accountBillList.mock';
-import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
 import EditAccountAliasModal from '@/features/asset/components/layout/EditAccountAliasModal';
+import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
 import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
+import SettingModal from '@/features/shared/components/layout/SettingModal';
 
 interface MyAccountDetailPageProps {
   id: string;
@@ -30,11 +30,10 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
   const [isAliasModalVisible, setIsAliasModalVisible] = useState(false);
 
   // 메뉴 모달 상태
-  const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
-
-  // 헤더 네비게이션 훅 사용 (… 버튼 누르면 메뉴 모달 열기)
+  const [isMenuModal, setIsMenuModal] = useState(false);
+  const closeMenuModal = () => setIsMenuModal(false);
   const { selectedMonth } = useCardHeaderNavigation({
-    onPressMenu: () => setIsMenuModalVisible(true),
+    onPressMenu: () => setIsMenuModal(true),
   });
 
   const groupedBills = groupByDate(acctTxntList, 'acctTxntCreatedAt');
@@ -127,33 +126,13 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       />
 
       {/* 메뉴 모달 */}
-      <AlertModal
-        isVisible={isMenuModalVisible}
-        onClose={() => setIsMenuModalVisible(false)}
-        title="계좌 메뉴"
-        variant="double-confirm-btn"
-        onConfirm={() => console.log('확인')}
-      >
-        <Pressable
-          className="py-3"
-          onPress={() => {
-            console.log('옵션 1 클릭');
-            setIsMenuModalVisible(false);
-          }}
-        >
-          <Text>옵션 1</Text>
+      <SettingModal isVisible={isMenuModal} onClose={closeMenuModal} setTitle={'설정'}>
+        <Pressable onPress={() => console.log(1)}>
+          <View className={'pb-3'}>
+            <Text>계좌 연결하기</Text>
+          </View>
         </Pressable>
-
-        <Pressable
-          className="py-3"
-          onPress={() => {
-            console.log('옵션 2 클릭');
-            setIsMenuModalVisible(false);
-          }}
-        >
-          <Text>옵션 2</Text>
-        </Pressable>
-      </AlertModal>
+      </SettingModal>
     </SafeAreaView>
   );
 }

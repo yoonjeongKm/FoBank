@@ -88,7 +88,7 @@ export default function TransactionDetailModal({
 
   return (
     <ModalBottom isVisible={isVisible} onClose={onClose} title={modalTitle}>
-      <View className="mb-5 gap-3 px-2">
+      <View className="mb-5 gap-3 px-2 ">
         {detailItems.map((item, index) => (
           <View key={index} className="flex flex-row justify-between py-1">
             <Text className="text-gray-600">{item.label}</Text>

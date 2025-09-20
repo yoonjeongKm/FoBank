@@ -1,18 +1,18 @@
 import 'dayjs/locale/ko';
 
 import React, { useState } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CardImage from '@/assets/png/mockCardImage.png';
 import { cardTxntList } from '@/features/asset/api/cardBillList.mock';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
+import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
 import type { GetCardTransactionDetailResponse } from '@/features/asset/types/card/myCard.response.dto';
 import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
-import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
+import SettingModal from '@/features/shared/components/layout/SettingModal';
 
 interface MyCardDetailPageProps {
   id: string;
@@ -31,6 +31,7 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
   const billList = cardTxntList;
   const groupedBills = groupByDate(billList);
 
+  const closeMenuModal = () => setIsMenuModalVisible(false);
   const closeTxDetailModal = () => setIsTxDetailModalVisible(false);
 
   const handlePressItem = (tx: GetCardTransactionDetailResponse['data']) => {
@@ -77,13 +78,18 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         selectedTxDetail={selectedTxDetail}
       />
 
-      <AlertModal
-        isVisible={isMenuModalVisible}
-        onClose={() => setIsMenuModalVisible(false)}
-        variant="double-cancel-btn"
-        onConfirm={() => console.log('확인')}
-        title="삭제하시겠습니까?"
-      />
+      <SettingModal isVisible={isMenuModalVisible} onClose={closeMenuModal} setTitle={'설정'}>
+        <Pressable onPress={() => console.log(1)}>
+          <View className={'pb-3'}>
+            <Text>주 거래 카드 설정 하기</Text>
+          </View>
+        </Pressable>
+        <Pressable onPress={() => console.log(3)}>
+          <View className={'py-3'}>
+            <Text>연결 해지하기</Text>
+          </View>
+        </Pressable>
+      </SettingModal>
     </SafeAreaView>
   );
 }

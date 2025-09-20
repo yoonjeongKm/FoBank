@@ -37,7 +37,7 @@ function ModalBottom({
               <View className="mb-2 h-1 w-12 self-center rounded-full bg-customGray1" />
 
               {/* 헤더 */}
-              <View className="mb-4 flex-row items-center">
+              <View className="mb-6 ml-2 flex-row items-center">
                 {icon && <View className="mr-2">{icon}</View>}
                 <Text className="text-gray-900 title-lg-bold">{title}</Text>
               </View>
