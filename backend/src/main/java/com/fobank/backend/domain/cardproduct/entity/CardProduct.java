@@ -27,6 +27,11 @@ public class CardProduct {
     @JoinColumn(name = "card_issuer_id", nullable = false)
     private CardIssuer cardIssuer;
 
+    @OneToMany(mappedBy = "cardPrd", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude // Lombok 순환참조 방지
+    private java.util.List<Benefit> benefits = new java.util.ArrayList<>();
+
+
     @Size(max = 20)
     @NotNull
     @Column(name = "card_unique_no", nullable = false, length = 20)
