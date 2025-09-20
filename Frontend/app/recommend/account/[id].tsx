@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { prdAccountDetailMock } from '@/features/recommend/api/prdAccountDetail.mock';
 import AccountDetailPage from '@/features/recommend/page/AccountDetailPage';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AccoutDetailScreen() {
   const { id } = useLocalSearchParams();
@@ -22,6 +23,7 @@ export default function AccoutDetailScreen() {
         acctPrdInterRateDscprt={accountDetail.acctPrdInterRateDscprt}
         eligibilityCriteria={accountDetail.eligibilityCriteria}
         acctCreateUrl={accountDetail.acctCreateUrl}
+        acctPrdDscrpt={accountDetail.acctPrdDscrpt}
       />
     </SafeAreaView>
   );
