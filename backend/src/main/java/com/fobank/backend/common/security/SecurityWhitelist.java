@@ -17,6 +17,10 @@ public class SecurityWhitelist {
             "/api-docs/**",
             "/v3/api-docs/**",
             "/swagger-ui.html",
-            "/actuator/health"
+            "/actuator/health",
+
+            //test
+            "/api/cards/products",
+            "/api/cards/products/**"
     };
 }
