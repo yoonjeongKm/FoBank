@@ -406,7 +406,7 @@ public class UserAccountService {
             String createdAtStr = (String) rec.get("accountCreatedDate"); // "YYYYMMDD"
             LocalDate createdAt = LocalDate.parse(createdAtStr, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
 
-            // 5. DTO 변환 후 반환
+            // DTO 변환 후 반환
             return UserAccountDetailResponseDTO.builder()
                     .acctNo(userAccount.getAcctNo())
                     .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
