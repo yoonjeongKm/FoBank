@@ -33,7 +33,7 @@ public class CardProductSpecifications {
                 Join<Object, Object> benefitsJoin = root.join("benefits", JoinType.LEFT);
 
                 if (criteria.hasCtg()) {
-                    Path<String> ctgNm = benefitsJoin.join("ctg", JoinType.LEFT).get("ctgNm");
+                    Path<String> ctgNm = benefitsJoin.join("ctg", JoinType.LEFT).get("ctgNmEn");
                     predicate = cb.and(predicate,
                             cb.like(cb.lower(ctgNm), "%" + criteria.getCtg().toLowerCase() + "%"));
                 }
