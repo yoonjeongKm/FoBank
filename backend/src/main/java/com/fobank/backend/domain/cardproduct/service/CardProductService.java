@@ -3,19 +3,22 @@ package com.fobank.backend.domain.cardproduct.service;
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
-import com.fobank.backend.domain.cardproduct.dto.CardProductCreateRequestDTO;
-import com.fobank.backend.domain.cardproduct.dto.CardProductCreateResponseDTO;
+import com.fobank.backend.domain.cardproduct.dto.*;
 import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
 import com.fobank.backend.domain.cardproduct.entity.Benefit;
 import com.fobank.backend.domain.cardproduct.entity.CardProduct;
 import com.fobank.backend.domain.cardissuer.repository.CardIssuerRepository;
 import com.fobank.backend.domain.cardproduct.repository.BenefitRepository;
 import com.fobank.backend.domain.cardproduct.repository.CardProductRepository;
+import com.fobank.backend.domain.cardproduct.repository.CardProductSpecifications;
 import com.fobank.backend.domain.category.entity.Category;
 import com.fobank.backend.domain.category.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -27,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -173,4 +177,73 @@ public class CardProductService {
         }
 
     }
+
+    // 카드 상품 조회 (전체: page/size 둘 다 null일 때)
+    @Transactional(readOnly = true)
+    public CardProductListResponseDTO searchAll(CardProductSearchCriteria criteria) {
+        List<CardProduct> list = cardProductRepository.findAll(
+                CardProductSpecifications.withFilters(criteria)
+        );
+
+        List<CardProductListItemDTO> dtoList = list.stream()
+                .map(this::toListItem)
+                .collect(Collectors.toList()); // Java 11 호환
+
+        return CardProductListResponseDTO.builder()
+                .page(0)
+                .size(dtoList.size())
+                .total(dtoList.size()) // int
+                .cardPrdList(dtoList)
+                .build();
+    }
+
+    // 카드 상품 조회 (페이징)
+    @Transactional(readOnly = true)
+    public CardProductListResponseDTO searchPaged(CardProductSearchCriteria criteria, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<CardProduct> result = cardProductRepository.findAll(
+                CardProductSpecifications.withFilters(criteria),
+                pageable
+        );
+
+        return CardProductListResponseDTO.builder()
+                .page(page)
+                .size(size)
+                .total((int) result.getTotalElements())
+                .cardPrdList(result.map(this::toListItem).getContent())
+                .build();
+    }
+
+    // 공통 매핑 메서드
+    private CardProductListItemDTO toListItem(CardProduct p) {
+        String issuerNmEn = (p.getCardIssuer() != null) ? p.getCardIssuer().getCardIssuerNmEn() : null;
+
+        return CardProductListItemDTO.builder()
+                .cardUniqueNo(p.getCardUniqueNo())
+                .cardPrdNm(p.getCardPrdNm())
+                .cardPrdDscrpt(p.getCardPrdDscrpt())
+                .baselinePerformance(p.getBaselinePerformance() == null ? null : String.valueOf(p.getBaselinePerformance()))
+                .cardPrdLogoUrl(p.getCardPrdImgUrl())
+                .createAvailability(p.getCreateAvail())
+                .cardCreateUrl(p.getCardCreateUrl())
+                .cardIssuerNmEn(issuerNmEn)
+                .build();
+    }
+
+    // 유틸: 안전 파서
+//    private static Long parseLongSafe(String s, Long fallback) {
+//        try {
+//            return (s == null || s.isBlank()) ? fallback : Long.parseLong(s);
+//        } catch (NumberFormatException e) {
+//            return fallback;
+//        }
+//    }
+//
+//    private static BigDecimal parseBigDecimalSafe(String s, BigDecimal fallback) {
+//        try {
+//            return (s == null || s.isBlank()) ? fallback : new BigDecimal(s);
+//        } catch (NumberFormatException e) {
+//            return fallback;
+//        }
+//    }
 }
