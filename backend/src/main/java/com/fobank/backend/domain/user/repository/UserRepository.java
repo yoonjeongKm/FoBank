@@ -4,6 +4,8 @@ import com.fobank.backend.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 /**
  * 사용자 데이터 접근 인터페이스
  */
@@ -24,4 +26,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     boolean existsByPhoneNo(String phoneNo);
 
+    /**
+     * 전화번호로 사용자 정보를 조회합니다.
+     * @param phoneNo 조회할 사용자 전화번호
+     * @return Optional<User> - 조회된 유저 객체 (없으면 Optional.empty 반환)
+     */
+    Optional<User> findByPhoneNo(String phoneNo);
 }

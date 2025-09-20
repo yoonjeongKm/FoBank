@@ -42,4 +42,14 @@ public record ApiResponseDTO<T>(
                 .data(null)
                 .build();
     }
+
+    /*
+    * @Valid 오류 메시지 전달 메서드*/
+    public static ApiResponseDTO<?> fail(ErrorCode errorCode, String customMessage) {
+        return ApiResponseDTO.builder()
+                .status(errorCode.getHttpStatus().value())
+                .message(customMessage) // 커스텀 메시지 적용
+                .data(null)
+                .build();
+    }
 }

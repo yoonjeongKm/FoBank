@@ -19,11 +19,11 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(value = {MethodArgumentNotValidException.class})
-    public ResponseEntity<ApiResponseDTO<?>> handlerMethodArgumentNotValidException(Exception e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponseDTO.fail(ErrorCode.BAD_REQUEST));
-    }
+//    @ExceptionHandler(value = {MethodArgumentNotValidException.class})
+//    public ResponseEntity<ApiResponseDTO<?>> handlerMethodArgumentNotValidException(Exception e) {
+//        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//                .body(ApiResponseDTO.fail(ErrorCode.BAD_REQUEST));
+//    }
 
     @ExceptionHandler(value = {MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ApiResponseDTO<?>> handlerMethodArgumentTypeMismatchException(Exception e) {
@@ -70,6 +70,17 @@ public class GlobalExceptionHandler {
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponseDTO.fail(ErrorCode.INTERNAL_SERVER_ERROR));
+    }
+
+    /**
+     * Valid 오류 메시지 전달 */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponseDTO<?>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
+        // 첫 번째 오류 메시지 가져오기
+        String errorMessage = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponseDTO.fail(ErrorCode.BAD_REQUEST, errorMessage));
     }
 }
 

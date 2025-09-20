@@ -44,6 +44,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
+    @Builder.Default
     private Role role = Role.USER; // 기본 USER(USER, ADMIN)
 
     @Column(name = "email", nullable = false, length = 100, unique = true)
@@ -99,9 +100,11 @@ public class User {
     private String preferredLang; // 사용자가 선택한 서비스 언어 (ISO 코드: ko-KR, en-US 등)
 
     @Column(name = "is_active", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    @Builder.Default
     private Boolean isActive = true; // 계정 활성 여부 (TRUE=정상, FALSE=탈퇴/차단)
 
     @Column(name = "anonymized", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
     private Boolean anonymized = false; // 익명화 여부(탈퇴 후 데이터 익명 처리)
 
     @CreatedDate
@@ -116,10 +119,38 @@ public class User {
     private LocalDateTime deletedAt; // 탈퇴 일시 (soft delete 시 사용)
 
     @Column(name = "is_locked", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
     private Boolean isLocked = false; // 계정 잠금 여부 (비밀번호 5회 이상 오류 시 차단)
 
     @Column(name = "pin_fail_count", nullable = false, columnDefinition = "INT DEFAULT 0")
+    @Builder.Default
     private Integer pinFailCount = 0; // PIN 실패 횟수 (최대 5회, 이후 is_locked 처리)
+
+    // ===================== 도메인 메서드 =====================
+
+    /** PIN 실패 횟수 증가 (5회 이상이면 자동 잠금) */
+    public void increasePinFailCount() {
+        this.pinFailCount += 1;
+        if (this.pinFailCount >= 5) {
+            this.isLocked = true;
+        }
+    }
+
+    /** PIN 실패 횟수 초기화 */
+    public void resetPinFailCount() {
+        this.pinFailCount = 0;
+    }
+
+    /** 계정 잠금 처리 */
+    public void lockAccount() {
+        this.isLocked = true;
+    }
+
+    /** 계정 잠금 해제 (본인인증 후 해제 시 사용) */
+    public void unlockAccount() {
+        this.isLocked = false;
+        this.pinFailCount = 0;
+    }
 
     // ---------------- 약관 동의 ----------------
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -144,6 +175,7 @@ public class User {
             String arcIssuingAuth,
             String pinHash,
             String preferredLang,
+            String userKey,
             List<UserAgreement> agreements
     ) {
         User user = User.builder()
@@ -166,7 +198,7 @@ public class User {
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
-                .userKey(UUID.randomUUID().toString()) //  userKey 자동 생성
+                .userKey(userKey)
                 .build();
 
         if (agreements != null) {
@@ -185,7 +217,8 @@ public class User {
             String phoneNo,
             String firstNm,
             String lastNm,
-            String pinHash
+            String pinHash,
+            String userKey
     ) {
         return User.builder()
                 .email(email)
@@ -193,12 +226,15 @@ public class User {
                 .firstNm(firstNm)
                 .lastNm(lastNm)
                 .pinHash(pinHash)
-                .role(Role.ADMIN)  // ADMIN 고정
+                .arcNo("ADMIN-ARC".getBytes())         // 더미 ARC 번호
+                .arcIssueDate(LocalDate.now())        // 생성 시점 날짜로 기본값
+                .preferredLang("ko-KR")               // 기본 언어를 한국어로
+                .role(Role.ADMIN)                     // ADMIN 고정
                 .isActive(true)
                 .anonymized(false)
                 .isLocked(false)
                 .pinFailCount(0)
-                .userKey(java.util.UUID.randomUUID().toString()) // userKey 자동 생성
+                .userKey(userKey) // userKey
                 .build();
     }
 }
