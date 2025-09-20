@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import { TextInput } from 'react-native';
-import { UseNoticeInputFocusProps } from '@/features/notice/types/notice.props';
+import { useEffect, useRef } from 'react';
+import type { TextInput } from 'react-native';
+
+import type { UseNoticeInputFocusProps } from '@/features/notice/types/notice.props';
 
 export function useNoticeInputFocus({ methods }: UseNoticeInputFocusProps) {
   const isFocused = useIsFocused();

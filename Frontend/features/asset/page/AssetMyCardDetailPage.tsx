@@ -1,14 +1,13 @@
 import 'dayjs/locale/ko';
 
-import dayjs from 'dayjs';
 import React, { useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CardImage from '@/assets/png/mockCardImage.png';
 import { cardTxntList } from '@/features/asset/api/cardBillList.mock';
+import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
 import type { GetCardTransactionDetailResponse } from '@/features/asset/types/card/myCard.response.dto';
-import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
@@ -64,45 +63,17 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
           <TransactionHistory
             groupedBills={groupedBills}
             type="card"
-            onPressItem={handlePressItem} // 아이템 클릭 시 처리
+            onPressItem={handlePressItem}
           />
         </Section>
       </ScrollView>
 
-      {/* 거래 상세 모달 */}
-      {selectedTxDetail ? (
-        <ModalBottom
-          isVisible={isModalVisible}
-          onClose={closeModal}
-          title={selectedTxDetail.merchant[0].mchtNm} // ✅ merchant는 배열
-        >
-          <View className="mb-5 gap-3 px-2">
-            {[
-              {
-                label: '거래 금액',
-                value: `${Number(selectedTxDetail.cardTxntBalance).toLocaleString('ko-KR')} KRW`,
-              },
-              { label: '거래 상태', value: selectedTxDetail.cardTxntStatus ? '성공' : '실패' },
-              {
-                label: '명세서 반영',
-                value: selectedTxDetail.cardBillStatementsStatus ? '완료' : '미반영',
-              },
-              { label: '거래 분류', value: selectedTxDetail.txntCtgNm },
-              {
-                label: '거래 일시',
-                value: dayjs(selectedTxDetail.cardTxntCreatedAt).format('YYYY-MM-DD HH:mm:ss'),
-              },
-            ].map((item, index) => (
-              <View key={index} className="flex flex-row justify-between py-1">
-                <Text className="text-gray-600">{item.label}</Text>
-                <Text className="font-medium">{item.value}</Text>
-              </View>
-            ))}
-          </View>
-        </ModalBottom>
-      ) : (
-        <Text className="p-4 text-gray-500">데이터 없음</Text>
-      )}
+      <TransactionDetailModal
+        isVisible={isModalVisible}
+        onClose={closeModal}
+        type="card"
+        selectedTxDetail={selectedTxDetail}
+      />
     </SafeAreaView>
   );
 }
