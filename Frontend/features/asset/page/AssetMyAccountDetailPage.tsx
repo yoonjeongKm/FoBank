@@ -12,18 +12,15 @@ import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
-import { useCardMonthNavigation } from '../hooks/useCardMonthNavigation';
+import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
+import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 interface MyAccountDetailPageProps {
   id: string;
 }
 
 export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
-  const { selectedMonth } = useCardMonthNavigation();
-  const groupedBills = groupByDate(acctTxntList, 'acctTxntCreatedAt');
-
-  const searchType = ['ALL', 'DEPOSIT', 'WITHDRAWAL'];
-  const [selectedType, setSelectedType] = useState<string>(searchType[0]);
+  const [selectedType, setSelectedType] = useState<string>('ALL');
 
   // 거래 상세 모달 상태
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -32,13 +29,21 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
   // 계좌 별칭 수정 모달 상태
   const [isAliasModalVisible, setIsAliasModalVisible] = useState(false);
 
+  // 메뉴 모달 상태
+  const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
+
+  // 헤더 네비게이션 훅 사용 (… 버튼 누르면 메뉴 모달 열기)
+  const { selectedMonth } = useCardHeaderNavigation({
+    onPressMenu: () => setIsMenuModalVisible(true),
+  });
+
+  const groupedBills = groupByDate(acctTxntList, 'acctTxntCreatedAt');
+
   // 거래 상세 모달 닫기
   const closeModal = () => setIsModalVisible(false);
 
   // 거래 클릭 시 상세 데이터 세팅 + 모달 오픈
   const handlePressItem = (tx: any) => {
-    console.log('거래번호:', tx.acctTxntUniqueNo);
-
     setSelectedTxDetail({
       acctTxntUniqueNo: tx.acctTxntUniqueNo,
       acctTxntType: tx.acctTxntType,
@@ -50,13 +55,8 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       txntCounterpartyNm: tx.txntCounterpartyNm,
       acctTxntCreatedAt: tx.acctTxntCreatedAt,
     });
-
     setIsModalVisible(true);
   };
-
-  // 계좌 별칭 수정 모달 열기/닫기
-  const handlePressAliasEdit = () => setIsAliasModalVisible(true);
-  const closeAliasModal = () => setIsAliasModalVisible(false);
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
@@ -67,7 +67,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
             <View className={'flex flex-row items-center gap-1'}>
               <Text className="body-md-regular">직장인우대통장-저축예금</Text>
               {/* 별칭 수정 버튼 */}
-              <Pressable onPress={handlePressAliasEdit}>
+              <Pressable onPress={() => setIsAliasModalVisible(true)}>
                 <Ionicons name={'create-outline'} size={22} />
               </Pressable>
             </View>
@@ -89,7 +89,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       {/* 거래 내역 */}
       <ScrollView className="flex-1">
         <View className={'ml-4 mt-4 flex-row gap-2'}>
-          {searchType.map((type) => (
+          {['ALL', 'DEPOSIT', 'WITHDRAWAL'].map((type) => (
             <Pressable key={type} onPress={() => setSelectedType(type)}>
               <View
                 className={`rounded-full px-4 py-2 ${
@@ -121,10 +121,39 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       {/* 계좌 별칭 수정 모달 */}
       <EditAccountAliasModal
         isVisible={isAliasModalVisible}
-        onClose={closeAliasModal}
+        onClose={() => setIsAliasModalVisible(false)}
         acctNo={id}
         acctNick={'직장인우대통장-저축예금'}
       />
+
+      {/* 메뉴 모달 */}
+      <AlertModal
+        isVisible={isMenuModalVisible}
+        onClose={() => setIsMenuModalVisible(false)}
+        title="계좌 메뉴"
+        variant="double-confirm-btn"
+        onConfirm={() => console.log('확인')}
+      >
+        <Pressable
+          className="py-3"
+          onPress={() => {
+            console.log('옵션 1 클릭');
+            setIsMenuModalVisible(false);
+          }}
+        >
+          <Text>옵션 1</Text>
+        </Pressable>
+
+        <Pressable
+          className="py-3"
+          onPress={() => {
+            console.log('옵션 2 클릭');
+            setIsMenuModalVisible(false);
+          }}
+        >
+          <Text>옵션 2</Text>
+        </Pressable>
+      </AlertModal>
     </SafeAreaView>
   );
 }

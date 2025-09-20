@@ -11,27 +11,29 @@ import type { GetCardTransactionDetailResponse } from '@/features/asset/types/ca
 import Section from '@/features/shared/components/layout/section/Section';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
-
-import { useCardMonthNavigation } from '../hooks/useCardMonthNavigation';
+import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
+import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 interface MyCardDetailPageProps {
   id: string;
 }
 
 export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
-  const { selectedMonth } = useCardMonthNavigation();
+  const [isTxDetailModalVisible, setIsTxDetailModalVisible] = useState(false);
+  const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
+
+  const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
+
+  const {} = useCardHeaderNavigation({
+    onPressMenu: () => setIsMenuModalVisible(true),
+  });
+
   const billList = cardTxntList;
   const groupedBills = groupByDate(billList);
 
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
-
-  const closeModal = () => setIsModalVisible(false);
+  const closeTxDetailModal = () => setIsTxDetailModalVisible(false);
 
   const handlePressItem = (tx: GetCardTransactionDetailResponse['data']) => {
-    console.log('카드 거래번호:', tx.cardTxntUniqueNo); // 콘솔 출력
-
-    // 가상 상세 데이터
     setSelectedTxDetail({
       cardTxntUniqueNo: tx.cardTxntUniqueNo,
       cardTxntBalance: tx.cardTxntBalance,
@@ -41,14 +43,13 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
       txntCtgNm: tx.txntCtgNm,
       merchant: tx.merchant,
     });
-
-    setIsModalVisible(true);
+    setIsTxDetailModalVisible(true);
   };
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
       {/* 카드 정보 */}
-      <Section childrenClassName={'flex flex-row justify-between px-4 pb-2'}>
+      <Section childrenClassName="flex flex-row justify-between px-4 pb-2">
         <View>
           <Text className="body-md-regular">KB국민 nori 체크카드</Text>
           <Text className="title-xl-bold">528,060원</Text>
@@ -68,11 +69,20 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         </Section>
       </ScrollView>
 
+      {/* 거래 상세 모달 */}
       <TransactionDetailModal
-        isVisible={isModalVisible}
-        onClose={closeModal}
+        isVisible={isTxDetailModalVisible}
+        onClose={closeTxDetailModal}
         type="card"
         selectedTxDetail={selectedTxDetail}
+      />
+
+      <AlertModal
+        isVisible={isMenuModalVisible}
+        onClose={() => setIsMenuModalVisible(false)}
+        variant="double-cancel-btn"
+        onConfirm={() => console.log('확인')}
+        title="삭제하시겠습니까?"
       />
     </SafeAreaView>
   );
