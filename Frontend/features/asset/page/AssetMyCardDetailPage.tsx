@@ -1,37 +1,39 @@
 import 'dayjs/locale/ko';
 
+import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CardImage from '@/assets/png/mockCardImage.png';
 import { cardTxntList } from '@/features/asset/api/cardBillList.mock';
+import { mockCardDetail } from '@/features/asset/api/cardDetail.mock';
+import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirmModal';
+import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
+import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
 import type { GetCardTransactionDetailResponse } from '@/features/asset/types/card/myCard.response.dto';
 import Section from '@/features/shared/components/layout/section/Section';
+import SettingModal from '@/features/shared/components/layout/SettingModal';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
-import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 interface MyCardDetailPageProps {
   id: string;
 }
 
+// 열 수 있는 모달 종류
+type ModalType = 'NONE' | 'SETTING' | 'DETAIL' | 'DELETE' | 'PRIMARY';
+
 export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
-  const [isTxDetailModalVisible, setIsTxDetailModalVisible] = useState(false);
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
+  const [activeModal, setActiveModal] = useState<ModalType>('NONE');
 
-  const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
-
-  const {} = useCardHeaderNavigation({
-    onPressMenu: () => setIsMenuModalVisible(true),
+  useCardHeaderNavigation({
+    onPressMenu: () => setActiveModal('SETTING'),
   });
 
   const billList = cardTxntList;
   const groupedBills = groupByDate(billList);
-
-  const closeTxDetailModal = () => setIsTxDetailModalVisible(false);
 
   const handlePressItem = (tx: GetCardTransactionDetailResponse['data']) => {
     setSelectedTxDetail({
@@ -43,24 +45,30 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
       txntCtgNm: tx.txntCtgNm,
       merchant: tx.merchant,
     });
-    setIsTxDetailModalVisible(true);
+    setActiveModal('DETAIL');
   };
+
+  const { data } = mockCardDetail;
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
-      {/* 카드 정보 */}
-      <Section childrenClassName="flex flex-row justify-between px-4 pb-2">
-        <View>
-          <Text className="body-md-regular">KB국민 nori 체크카드</Text>
-          <Text className="title-xl-bold">528,060원</Text>
-          <Text className="body-sm-regular">{id}</Text>
+      {/* 카드 기본 정보 */}
+      <Section childrenClassName="flex flex-row justify-between px-4 pb-2 items-center">
+        <View className="flex gap-1">
+          <View className="flex flex-row items-center gap-1">
+            <Text className="body-md-regular">{data.cardNick}</Text>
+          </View>
+          <Text className="title-xl-bold">(이번 달 결제 금액 출력)</Text>
+          <Text className="body-sm-regular">{data.cardNo}</Text>
         </View>
-        <Image source={CardImage} style={{ width: 50, height: 80 }} />
+        {data.cardPrdImgUrl && (
+          <Image source={data.cardPrdImgUrl} style={{ width: 50, height: 80 }} />
+        )}
       </Section>
 
       {/* 거래 내역 */}
       <ScrollView className="flex-1">
-        <Section title="이번 달 내역" className="px-4">
+        <Section title="This Month's Card Spending" className="px-4 pt-4">
           <TransactionHistory
             groupedBills={groupedBills}
             type="card"
@@ -71,18 +79,72 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
 
       {/* 거래 상세 모달 */}
       <TransactionDetailModal
-        isVisible={isTxDetailModalVisible}
-        onClose={closeTxDetailModal}
+        isVisible={activeModal === 'DETAIL'}
+        onClose={() => setActiveModal('NONE')}
         type="card"
         selectedTxDetail={selectedTxDetail}
       />
 
-      <AlertModal
-        isVisible={isMenuModalVisible}
-        onClose={() => setIsMenuModalVisible(false)}
-        variant="double-cancel-btn"
-        onConfirm={() => console.log('확인')}
-        title="삭제하시겠습니까?"
+      {/* 설정 모달 */}
+      <SettingModal
+        isVisible={activeModal === 'SETTING'}
+        onClose={() => setActiveModal('NONE')}
+        setTitle="설정"
+      >
+        <Pressable onPress={() => setActiveModal('PRIMARY')}>
+          <View className="pb-3">
+            <Text>주 거래 카드 설정하기</Text>
+          </View>
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            setActiveModal('NONE');
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-card-link/MyCardLinkPage',
+                from: 'assets',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
+            <Text>카드 연결하기</Text>
+          </View>
+        </Pressable>
+        <Pressable onPress={() => setActiveModal('DELETE')}>
+          <View className="py-3">
+            <Text>카드 연결 해지하기</Text>
+          </View>
+        </Pressable>
+      </SettingModal>
+
+      {/* 해지 모달 */}
+      <DeleteConfirmModal
+        isVisible={activeModal === 'DELETE'}
+        type="CARD"
+        id={data.cardNo}
+        name={data.cardNick}
+        onClose={() => setActiveModal('NONE')}
+      />
+
+      {/* 주카드 설정 모달 */}
+      <SetPrimaryItemModal
+        isVisible={activeModal === 'PRIMARY'}
+        type="CARD"
+        currentPrimary={{
+          id: '9876-5432-1111-2222',
+          nick: 'Travel Card',
+        }}
+        targetItem={{
+          id: data.cardNo,
+          nick: data.cardNick,
+        }}
+        onClose={() => setActiveModal('NONE')}
+        onConfirm={(cardNo) => {
+          console.log('주카드 변경 완료:', cardNo);
+          setActiveModal('NONE');
+        }}
       />
     </SafeAreaView>
   );

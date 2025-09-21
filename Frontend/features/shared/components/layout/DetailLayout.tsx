@@ -1,5 +1,6 @@
-import { ReactNode } from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+
 import BlurButton from '@/features/shared/components/ui/button/BlurButton';
 
 type DetailLayoutProps = {
