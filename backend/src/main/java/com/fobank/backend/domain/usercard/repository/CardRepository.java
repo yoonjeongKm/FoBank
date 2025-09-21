@@ -15,4 +15,7 @@ public interface CardRepository extends JpaRepository<UserCard, Long> {
     @Query("select uc.cardNo from UserCard uc where uc.user.userId = :userId")
     List<String> findCardNosByUserId(@Param("userId") Long userId);
 
+    Optional<UserCard> findByUser_UserIdAndCardNo(Long userId, String cardNo);
+
+
 }

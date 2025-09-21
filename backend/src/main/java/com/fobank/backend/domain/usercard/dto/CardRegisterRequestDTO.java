@@ -21,12 +21,6 @@ public class CardRegisterRequestDTO {
         private String cardNo;
 
         @NotBlank
-        private String accNo;
-
-        @NotNull
-        private String wthdDate;
-
-        @NotBlank
         @Size(max = 100)
         private String cardNick;
 
