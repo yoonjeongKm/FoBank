@@ -95,14 +95,23 @@ deploy_be_dev:
         -e SPRING_PROFILES_ACTIVE="$PROFILE" \
         fobank-back:dev
 
-      # 헬스체크 (200/401 허용)
+      # 헬스체크 (200/401 허용) - /actuator/health 와 /api/actuator/health 모두 시도
       for i in $(seq 1 40); do
-        code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
-        [ "$code" = "200" ] || [ "$code" = "401" ] && echo "health OK ($code)" && exit 0
+        for path in /actuator/health /api/actuator/health; do
+          code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:18081${path}" || true)
+          if [ "$code" = "200" ] || [ "$code" = "401" ]; then
+            echo "health OK ${path} ($code)"
+            exit 0
+          fi
+        done
         echo "waiting health... ($i/40)"
         sleep 3
       done
-      echo "healthcheck failed"; exit 1
+
+      echo "healthcheck failed — container logs (last 200 lines):"
+      sudo docker logs --tail=200 fobank-app-dev || true
+      exit 1
+
       EOSH
   environment:
     name: dev
