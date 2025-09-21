@@ -95,7 +95,7 @@ public class UserAccountController {
      * @return 계좌 상세 정보 DTO
      */
     @GetMapping("/{acctNo}")
-    public ApiResponseDTO<UserAccountDetailResponseDTO> getUserAccountDetail(
+    public ResponseEntity<ApiResponseDTO<UserAccountDetailResponseDTO>> getUserAccountDetail(
             @PathVariable String acctNo,
             @AuthenticationPrincipal UserDetails user) {
 
@@ -106,6 +106,8 @@ public class UserAccountController {
         UserAccountDetailResponseDTO response = userAccountService.getUserAccountDetail(userId, acctNo);
 
         // 성공 응답 반환
-        return ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response);
+        return ResponseEntity
+                .status(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response));
     }
 }
