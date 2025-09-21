@@ -116,8 +116,20 @@ export default function AssetMyAccountPage() {
 
       {/* 설정 모달 */}
       <SettingModal isVisible={isMenuModal} onClose={closeMenuModal} setTitle={'계좌 관리'}>
-        <Pressable onPress={() => console.log(1)}>
-          <View className={'pb-3'}>
+        <Pressable
+          onPress={() => {
+            setIsModalVisible(false);
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-account-link/MyAccountLinkPage',
+                from: 'assets',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
             <Text>계좌 연결하기</Text>
           </View>
         </Pressable>

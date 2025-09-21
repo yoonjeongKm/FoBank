@@ -116,13 +116,44 @@ export default function AssetMainPage() {
         onClose={closeMenuModal}
         setTitle={'자산 연결하기'}
       >
-        <Pressable onPress={() => console.log(1)}>
-          <View className={'pb-3'}>
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+
+            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
+            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-account-link/MyAccountLinkPage',
+                from: 'tabs',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
             <Text>계좌 연결하기</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => console.log(3)}>
-          <View className={'py-3'}>
+
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+
+            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
+            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-card-link/MyCardLinkPage',
+                from: 'tabs',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
             <Text>카드 연결하기</Text>
           </View>
         </Pressable>
