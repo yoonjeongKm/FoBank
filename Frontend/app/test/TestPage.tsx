@@ -124,8 +124,8 @@ export default function TestPage() {
         <Pressable onPress={() => router.push('/common/CompletePage')}>
           <Text className="text-blue-500">완료페이지로 이동</Text>
         </Pressable>
-        <Pressable onPress={() => router.push('/common/OnboardingPage')}>
-          <Text className="text-blue-500">온보딩페이지로 이동</Text>
+        <Pressable onPress={() => router.push('/common/SplashPage')}>
+          <Text className="text-blue-500">스플래시페이지로 이동</Text>
         </Pressable>
       </ScrollView>
 
