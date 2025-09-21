@@ -37,7 +37,7 @@ export default function NameInputPage() {
     });
 
     // 다음 단계 이동 (예: 이메일 입력 페이지)
-    //router.push('/user/EmailPage');
+    router.push('/user/EmailInputPage');
   };
 
   return (

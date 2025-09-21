@@ -24,6 +24,13 @@ export default function UserLayout() {
           title: '이름 입력 화면',
         }}
       />
+      <Stack.Screen
+        name="EmailInputPage"
+        options={{
+          headerShown: false,
+          title: '이메일 입력 화면',
+        }}
+      />
     </Stack>
   );
 }
