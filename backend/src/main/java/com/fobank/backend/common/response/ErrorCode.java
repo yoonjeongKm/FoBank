@@ -32,6 +32,7 @@ public enum ErrorCode {
     USER_NOT_FOUND(404, HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
     CARD_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드를 찾을 수 없습니다."),
     CARD_PRODUCT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드 상품을 찾을 수 없습니다."),
+    CARD_ISSUER_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드사를 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
