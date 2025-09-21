@@ -2,10 +2,11 @@ import type { UseFormReturn } from 'react-hook-form';
 import type { TextInputProps } from 'react-native';
 
 import type { Attachment } from '@/features/notice/types/notice.model';
-import type { SearchNoticeRequest } from '@/features/notice/types/notice.request.dto';
+import type { NoticeListRequest } from '@/features/notice/types/notice.request.dto';
 
 export interface SearchInputProps {
   onSubmitEditing?: () => void;
+  onClear?: () => void;
 }
 
 // 인풋 필드 컴포넌트 Props
@@ -25,7 +26,7 @@ export interface NoticeCardProps {
 }
 
 export interface UseNoticeInputFocusProps {
-  methods: UseFormReturn<SearchNoticeRequest>;
+  methods: UseFormReturn<NoticeListRequest>;
 }
 
 export interface AttachmentCardProps {

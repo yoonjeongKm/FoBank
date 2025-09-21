@@ -1,57 +1,86 @@
+import clsx from 'clsx';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React from 'react';
 import { FormProvider } from 'react-hook-form';
-import { ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { mockNotices } from '@/features/notice/api/notice.mock';
+import FoFoImage from '@/assets/png/FoFoQue.png';
 import NoticeItem from '@/features/notice/components/ui/NoticeItem';
 import SearchInput from '@/features/notice/components/ui/SearchInput';
+import { category } from '@/features/notice/constants/category';
 import { useNoticeForm } from '@/features/notice/hooks/useNoticeForm';
 import { useNoticeInputFocus } from '@/features/notice/hooks/useNoticeInputFocus';
+import { useGetNoticeList } from '@/features/notice/hooks/useNoticeQuery';
+import { useNoticeSearch } from '@/features/notice/hooks/useNoticeSearch';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 
-// 검색 로직 어떻게 할지 고민
-/*
-  1. 초반 공지글 목록 조회 api 를 이용해 결과값을 다 가져온뒤 캐싱한다음
-  그값을 이용해서 검색 조회 결과 반환 (서버에서 한번에 모든 목록 값을 넘겨줘야한다)
-  이미 무한스크롤로 진행하기로 해서 힘들수도 있음.
-
-  2. 매 키패드에 입력될때마다 요청
-
-  3. 키패드에 입력후 확인 버튼 터치시 요청
-*/
 export default function NoticeMainPage() {
   const methods = useNoticeForm();
   const { inputRef } = useNoticeInputFocus({ methods });
 
-  const [searchKeyword, setSearchKeyword] = useState('');
-  const mockupData = mockNotices;
+  const { params, selectedCategory, handleSearch, handleClearSearch, handleCategorySelect } =
+    useNoticeSearch(methods);
 
-  const handleSearch = () => {
-    const keyword = methods.getValues('keyword');
-    console.log('검색값:', keyword);
-    setSearchKeyword(keyword);
-  };
-
-  // 이건 추후에 api 연결되면 사용할거임
-  // const { data, isLoading } = useGetSearch({ keyword: searchKeyword });
+  const { data, isLoading } = useGetNoticeList(params);
 
   return (
     <FormProvider {...methods}>
       <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+        {/* 헤더 */}
         <MainHeader
-          mainTitle={<Text className={'title-xl-bold'}>Notice</Text>}
+          mainTitle={<Text className="title-xl-bold">Notice</Text>}
           onPress={() => router.push('/test/TestPage')}
         />
+
+        {/* 검색창 */}
         <View className="mt-2 px-4">
-          <SearchInput ref={inputRef} onSubmitEditing={handleSearch} />
+          <SearchInput ref={inputRef} onSubmitEditing={handleSearch} onClear={handleClearSearch} />
         </View>
-        <ScrollView className="mt-4">
-          {mockupData.map((notice) => (
-            <NoticeItem key={notice.id} {...notice} />
+
+        {/* 카테고리 선택 */}
+        <View className="mt-4 flex-row flex-wrap gap-2 px-4">
+          {category.map((c) => (
+            <Pressable
+              key={c.ctgId}
+              onPress={() => handleCategorySelect(c.ctgId)}
+              className={clsx(
+                'rounded-full border px-4 py-2',
+                selectedCategory === c.ctgId
+                  ? 'border-primaryBlue1 bg-primaryBlue1'
+                  : 'border-gray-300 bg-white',
+              )}
+            >
+              <Text
+                className={clsx(
+                  'title-md-medium',
+                  selectedCategory === c.ctgId ? 'text-white' : 'text-gray-600',
+                )}
+              >
+                {c.ctgNm}
+              </Text>
+            </Pressable>
           ))}
-        </ScrollView>
+        </View>
+
+        {/* 로딩 / 결과 없음 / 공지 리스트 */}
+        {isLoading ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" color="#007AFF" />
+            <Text className="mt-3 text-customGray1">Loading notices...</Text>
+          </View>
+        ) : data?.items.length === 0 ? (
+          <View className="flex-1 items-center justify-center">
+            <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
+            <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
+          </View>
+        ) : (
+          <ScrollView className="mt-4">
+            {data?.items.map((notice) => (
+              <NoticeItem key={notice.noticeId} {...notice} />
+            ))}
+          </ScrollView>
+        )}
       </SafeAreaView>
     </FormProvider>
   );
