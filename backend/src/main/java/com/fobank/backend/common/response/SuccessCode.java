@@ -25,6 +25,8 @@ public enum SuccessCode {
 
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
+    SMS_SENT(200, HttpStatus.OK, "인증 문자가 성공적으로 발송되었습니다."),
+    SMS_VERIFIED(200, HttpStatus.OK, "휴대폰 번호 인증이 완료되었습니다."),
 
     // 계좌 예금주 조회 관련 추가
     ACCOUNT_HOLDER_INQUIRY_SUCCESS(200, HttpStatus.OK, "계좌 예금주 조회 성공"),

@@ -42,7 +42,9 @@ public enum ErrorCode {
 
     //회원가입 관련 에러코드
     //400 BAD REQUEST
-    PHONE_AUTH_FAILED(400, HttpStatus.BAD_REQUEST, "휴대폰 인증에 실패했습니다."),
+    PHONE_AUTH_FAILED(400, HttpStatus.BAD_REQUEST, "사용자 sms 인증번호가 일치하지 않습니다."),
+    PHONE_AUTH_EXPIRED(410, HttpStatus.GONE, "인증번호가 만료되었거나 존재하지 않습니다."),
+
     //409 CONFLICT
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "필수 약관이 누락되었습니다."),
