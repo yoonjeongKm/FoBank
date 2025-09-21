@@ -9,6 +9,7 @@ import com.fobank.backend.domain.usercard.dto.CardRegisterResponseDTO;
 import com.fobank.backend.domain.usercard.service.CardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,17 @@ import org.springframework.web.bind.annotation.*;
 public class CardController {
  final CardService cardService;
 
-
+    @Operation(
+            summary = "내 카드 생성",
+            description = """
+                    SSAFY OpenAPI를 호출해 사용자의 새 카드를 발급하고, 발급 결과를 반환합니다.
+                    - `cardUniqueNo`: 카드 상품 고유번호 (예: 1007-a22b4dd1059741c)
+                    - `wthdAcctNo`: 출금 계좌번호
+                    - `wthdDate`: 출금일자(4자리 중 하루, 예: "4")
+                    - `cardNick`: 카드 별칭
+                    """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
     @PostMapping("/products")
     public ResponseEntity<ApiResponseDTO<CardCreateResponseDTO>> createMyCards(
             @AuthenticationPrincipal UserDetails user,
