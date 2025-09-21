@@ -28,6 +28,7 @@ public enum ErrorCode {
 
     //404 NOT FOUND
     NOT_FOUND(404, HttpStatus.NOT_FOUND, "해당 API를 찾을 수 없습니다."),
+    NOTICE_NOT_FOUND(404, HttpStatus.NOT_FOUND, "존재하지 않는 공지사항입니다."),
     USER_NOT_FOUND(404, HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
@@ -46,7 +47,17 @@ public enum ErrorCode {
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "필수 약관이 누락되었습니다."),
     // --- 회원가입 외부 API ---
-    EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다.")
+    EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다."),
+
+
+    // 송금 관련 에러 추가
+    ACCOUNT_NOT_FOUND(404, HttpStatus.NOT_FOUND, "계좌를 찾을 수 없습니다."),
+    INSUFFICIENT_BALANCE(400, HttpStatus.BAD_REQUEST, "잔액이 부족합니다."),
+    INVALID_ACCOUNT_NUMBER(400, HttpStatus.BAD_REQUEST, "유효하지 않은 계좌번호입니다."),
+    TRANSFER_LIMIT_EXCEEDED(400, HttpStatus.BAD_REQUEST, "이체 한도를 초과했습니다."),
+    SAME_ACCOUNT_TRANSFER(400, HttpStatus.BAD_REQUEST, "동일한 계좌로는 이체할 수 없습니다."),
+    ACCOUNT_HOLDER_MISMATCH(400, HttpStatus.BAD_REQUEST, "예금주명이 일치하지 않습니다."),
+    TRANSFER_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "송금 처리 중 오류가 발생했습니다."),
     ;
     private final int code;
     private final HttpStatus httpStatus;
