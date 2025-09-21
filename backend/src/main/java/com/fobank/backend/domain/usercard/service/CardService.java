@@ -5,6 +5,8 @@ import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
+import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
+import com.fobank.backend.domain.cardissuer.repository.CardIssuerRepository;
 import com.fobank.backend.domain.usercard.dto.CardCreateRequestDTO;
 import com.fobank.backend.domain.usercard.dto.CardCreateResponseDTO;
 import com.fobank.backend.domain.usercard.dto.CardRegisterRequestDTO;
@@ -39,6 +41,8 @@ public class CardService {
     private final UserAccountRepository userAccountRepository;
     private final UserRepository userRepository;
     private final CardRepository cardRepository;
+    private final CardIssuerRepository cardIssuerRepository;
+
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
 
@@ -225,13 +229,16 @@ public class CardService {
 
         cardRepository.save(userCard);
 
+        CardIssuer cardIssuer = cardIssuerRepository.findByCardIssuerCode((String) rec.get("cardIssuerCode"))
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_ISSUER_NOT_FOUND));
 
         return CardCreateResponseDTO.builder()
                 .cardNo((String) rec.get("cardNo"))
                 .cvc((String) rec.get("cvc"))
                 .cardUniqueNo((String) rec.get("cardUniqueNo"))
                 .cardIssuerCode((String) rec.get("cardIssuerCode"))
-                .cardIssuerName((String) rec.get("cardIssuerName"))
+//                .cardIssuerName((String) rec.get("cardIssuerName"))
+                .cardIssuerName(cardIssuer.getCardIssuerNmEn())
                 .cardName((String) rec.get("cardName"))
                 .baselinePerformance((String) rec.get("baselinePerformance"))
                 .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
