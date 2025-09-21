@@ -254,26 +254,26 @@ public class CardService {
             throw new IllegalStateException("SSAFY API 에서 카드 생성이 실패하였습니다.");
         }
 
-        // 1. CardProduct 조회
-        CardProduct cardProduct = cardProductRepository.findByCardUniqueNo(request.getCardUniqueNo())
-                .orElseThrow(() -> new CustomException(ErrorCode.CARD_PRODUCT_NOT_FOUND));
-
-        // 2. UserAccount 조회
-        UserAccount acct = userAccountRepository.findByAcctNo(request.getWthdAcctNo())
-                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
-
-        // 3. UserCard 엔티티 생성 및 저장
-        UserCard userCard = UserCard.builder()
-                .user(user)
-                .acct(acct)
-                .cardPrd(cardProduct)
-                .cardNo((String) rec.get("cardNo"))
-                .wthdDate((String) rec.get("withdrawalDate"))
-                .cardNick(request.getCardNick())
-                .cvc((String) rec.get("cvc"))
-                .build();
-
-        cardRepository.save(userCard);
+//        // 1. CardProduct 조회
+//        CardProduct cardProduct = cardProductRepository.findByCardUniqueNo(request.getCardUniqueNo())
+//                .orElseThrow(() -> new CustomException(ErrorCode.CARD_PRODUCT_NOT_FOUND));
+//
+//        // 2. UserAccount 조회
+//        UserAccount acct = userAccountRepository.findByAcctNo(request.getWthdAcctNo())
+//                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+//
+//        // 3. UserCard 엔티티 생성 및 저장
+//        UserCard userCard = UserCard.builder()
+//                .user(user)
+//                .acct(acct)
+//                .cardPrd(cardProduct)
+//                .cardNo((String) rec.get("cardNo"))
+//                .wthdDate((String) rec.get("withdrawalDate"))
+//                .cardNick(request.getCardNick())
+//                .cvc((String) rec.get("cvc"))
+//                .build();
+//
+//        cardRepository.save(userCard);
 
         CardIssuer cardIssuer = cardIssuerRepository.findByCardIssuerCode((String) rec.get("cardIssuerCode"))
                 .orElseThrow(() -> new CustomException(ErrorCode.CARD_ISSUER_NOT_FOUND));
