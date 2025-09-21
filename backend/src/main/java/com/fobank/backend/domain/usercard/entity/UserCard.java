@@ -7,6 +7,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -54,5 +57,9 @@ public class UserCard {
     @NotNull
     @Column(name = "cvc", nullable = false, length = 3)
     private String cvc;
+
+    @CreationTimestamp
+    @Column(name = "card_created_at", nullable = false, updatable = false)
+    private LocalDateTime cardCreatedAt;
 
 }

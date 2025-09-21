@@ -20,7 +20,5 @@ public class CardRegisterResponseDTO {
         private Long cardPrdId;
         private String wthdDate;     // "4"
         private String cardNick;
-        private Boolean primary;
-        private Instant cardCreatedAt;
     }
 }

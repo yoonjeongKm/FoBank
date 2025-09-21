@@ -182,6 +182,7 @@ public class CardService {
                         .cardNick(uc.getCardNick())
                         .cardPrdId(uc.getCardPrd().getId())
                         .accountId(uc.getAcct().getId())
+                        .wthdDate(uc.getWthdDate())
                         .build())
                 .toList();
 
@@ -191,58 +192,6 @@ public class CardService {
                 .build();
     }
 
-
-//    private List<Map<String, Object>> callSsafyCreateCardApi(String userKey, CardRegisterRequestDTO request) {
-//        List<Map<String, Object>> result = new ArrayList<>();
-//
-//        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
-//                "createCreditCard",
-//                ssafyOpenApiConfig,
-//                userKey
-//        );
-//
-//        List<CardRegisterRequestDTO.Item> cardlist = request.getCardList();
-//
-//        for(CardRegisterRequestDTO.Item item : cardlist){
-//
-//            UserCard userCard = cardRepository.findByCardNo(item.getCardNo())
-//                    .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
-//
-//
-//            CardProduct cardProduct = userCard.getCardPrd();
-//            String CardUniqueNo = cardProduct.getCardUniqueNo();
-//
-//
-//            Map<String, Object> apiRequest = new HashMap<>();
-//            apiRequest.put("Header", header);
-//            apiRequest.put("cardUniqueNo", CardUniqueNo);
-//            apiRequest.put("withdrawalAccountNo", item.getAccNo());
-//            apiRequest.put("withdrawalDate", item.getWthdDate());
-//
-//            Map<String, Object> apiResponse = ssafyWebClient.post()
-//                    .uri(CREATE_CARD_PATH)
-//                    .bodyValue(apiRequest)
-//                    .retrieve()
-//                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-//                    .block();
-//
-//            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
-//
-//
-//            if(!rec.isEmpty()){
-//                rec.put("_reqWthdDate", item.getWthdDate());
-//                rec.put("_reqCardNick", item.getCardNick());
-//                rec.put("_reqAccNo",    item.getAccNo());
-//                result.add(rec);
-//            }
-//        }
-//
-//        if(result.isEmpty()){
-//            throw new IllegalStateException("SSAFY API 에서 카드 생성 결과를 찾을 수 없습니다.");
-//        }
-//        return result;
-//
-//    }
 
     @Transactional
     public CardCreateResponseDTO createMyCards(Long userId, CardCreateRequestDTO request){
