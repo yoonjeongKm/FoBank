@@ -46,6 +46,36 @@ public class CardProductService {
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
 
+    //공통 메서드
+    private CardProductListItemDTO toListItem(CardProduct p) {
+        String issuerNmEn = (p.getCardIssuer() != null) ? p.getCardIssuer().getCardIssuerNmEn() : null;
+
+        return CardProductListItemDTO.builder()
+                .cardUniqueNo(p.getCardUniqueNo())
+                .cardPrdNm(p.getCardPrdNm())
+                .cardPrdDscrpt(p.getCardPrdDscrpt())
+                .baselinePerformance(p.getBaselinePerformance() == null ? null : String.valueOf(p.getBaselinePerformance()))
+                .cardPrdLogoUrl(p.getCardPrdImgUrl())
+                .createAvailability(p.getCreateAvail())
+                .cardCreateUrl(p.getCardCreateUrl())
+                .cardIssuerNmEn(issuerNmEn)
+                .build();
+    }
+
+    private CardProductDetailResponseDTO.BenefitDTO toBenefitDTO(Benefit b) {
+        return CardProductDetailResponseDTO.BenefitDTO.builder()
+                .benefitCtgId(b.getCtg() != null ? String.valueOf(b.getCtg().getId()) : null)
+                .benefitCtgNmEn(b.getCtg() != null ? b.getCtg().getCtgNm() : null)
+                .dscntRate(toStringNumber(b.getDscntRate()))
+                .build();
+    }
+
+    private String toStringNumber(Number n) {
+        if (n == null) return null;
+        if (n instanceof BigDecimal bd) return bd.stripTrailingZeros().toPlainString();
+        return String.valueOf(n);
+    }
+
     @Transactional
     public CardProductCreateResponseDTO createCardProduct(CardProductCreateRequestDTO request) {
 
@@ -131,7 +161,7 @@ public class CardProductService {
                     Benefit benefit = new Benefit();
                     benefit.setCardPrd(cardProduct);
                     benefit.setCtg(ctg);
-                    benefit.setDscontRate(rate);
+                    benefit.setDscntRate(rate);
                     toSave.add(benefit);
                 }
 
@@ -187,7 +217,7 @@ public class CardProductService {
 
         List<CardProductListItemDTO> dtoList = list.stream()
                 .map(this::toListItem)
-                .collect(Collectors.toList()); // Java 11 호환
+                .collect(Collectors.toList());
 
         return CardProductListResponseDTO.builder()
                 .page(0)
@@ -214,21 +244,42 @@ public class CardProductService {
                 .build();
     }
 
-    // 공통 매핑 메서드
-    private CardProductListItemDTO toListItem(CardProduct p) {
-        String issuerNmEn = (p.getCardIssuer() != null) ? p.getCardIssuer().getCardIssuerNmEn() : null;
 
-        return CardProductListItemDTO.builder()
-                .cardUniqueNo(p.getCardUniqueNo())
-                .cardPrdNm(p.getCardPrdNm())
-                .cardPrdDscrpt(p.getCardPrdDscrpt())
-                .baselinePerformance(p.getBaselinePerformance() == null ? null : String.valueOf(p.getBaselinePerformance()))
-                .cardPrdLogoUrl(p.getCardPrdImgUrl())
-                .createAvailability(p.getCreateAvail())
-                .cardCreateUrl(p.getCardCreateUrl())
-                .cardIssuerNmEn(issuerNmEn)
+
+    @Transactional(readOnly = true)
+    public CardProductDetailResponseDTO getCardProductDetail(String cardUniqueNo) {
+        CardProduct cp = cardProductRepository.findByCardUniqueNoWithJoins(cardUniqueNo)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 카드 상품: " + cardUniqueNo));
+
+        List<CardProductDetailResponseDTO.BenefitDTO> benefitDTOs = (cp.getBenefits() == null ? List.<Benefit>of() : cp.getBenefits())
+                .stream()
+                .sorted((b1, b2) -> {
+                    String n1 = (b1.getCtg() != null ? b1.getCtg().getCtgNm() : "");
+                    String n2 = (b2.getCtg() != null ? b2.getCtg().getCtgNm() : "");
+                    return n1.compareToIgnoreCase(n2);
+                })
+                .map(this::toBenefitDTO)
+                .toList();
+
+        CardIssuer issuer = cp.getCardIssuer();
+
+        return CardProductDetailResponseDTO.builder()
+                .cardUniqueNo(cp.getCardUniqueNo())
+                .cardPrdNmEn(cp.getCardPrdNm())
+                .cardPrdDscrpt(cp.getCardPrdDscrpt())
+                .baselinePerformance(toStringNumber(cp.getBaselinePerformance()))
+                .cardPrdImgUrl(cp.getCardPrdImgUrl())
+                .createAvail(cp.getCreateAvail())
+                .cardCreateUrl(cp.getCardCreateUrl())
+                .benefit(benefitDTOs)
+                .cardIssuer(CardProductDetailResponseDTO.CardIssuerDTO.builder()
+                        .cardIssuerNmEn(issuer != null ? issuer.getCardIssuerNmEn() : null)
+                        .cardIssuerLogoUrl(issuer != null ? issuer.getCardIssuerLogoUrl() : null)
+                        .build())
                 .build();
     }
+
+
 
 
 }

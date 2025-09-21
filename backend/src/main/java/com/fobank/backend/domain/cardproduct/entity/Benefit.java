@@ -33,7 +33,7 @@ public class Benefit {
     private CardProduct cardPrd;
 
     @NotNull
-    @Column(name = "dscont_rate", nullable = false, precision = 5, scale = 2)
-    private BigDecimal dscontRate;
+    @Column(name = "dscnt_rate", nullable = false, precision = 5, scale = 2)
+    private BigDecimal dscntRate;
 
 }
