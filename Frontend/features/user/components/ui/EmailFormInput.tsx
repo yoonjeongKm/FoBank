@@ -1,6 +1,6 @@
 import { TextInput, View, Text, TextInputProps } from 'react-native';
+import { colors } from '@/constants/colors'; // placeholder 색상 통일 (customGray2)
 
-// 이메일 input Props 타입 정의
 interface EmailFormInputProps extends TextInputProps {
   label?: string; // 인풋 위에 표시할 라벨 (선택)
   required?: boolean; // 필수 여부 (* 표시, 기본값 false)
@@ -9,12 +9,12 @@ interface EmailFormInputProps extends TextInputProps {
 }
 
 export default function EmailFormInput({
-  label,
+  label = 'Email', // 기본 라벨 값
   required = false,
   value,
   onChangeText,
-  placeholder = '이메일 입력', // 기본 placeholder
-  keyboardType = 'email-address', // 이메일 전용 키보드
+  placeholder = 'example@email.com', // 기본 placeholder 예시
+  keyboardType = 'email-address',
   errorMessage,
   className,
   ...rest
@@ -22,12 +22,10 @@ export default function EmailFormInput({
   return (
     <View className="w-full">
       {/* 라벨 영역 */}
-      {label && (
-        <Text className="mb-1 text-customGray1 body-xs-medium">
-          {label}
-          {required && <Text className="text-errorColor">*</Text>}
-        </Text>
-      )}
+      <Text className="mb-1 text-customGray1 body-xs-medium">
+        {label}
+        {required && <Text className="text-errorColor">*</Text>}
+      </Text>
 
       {/* 인풋 박스 */}
       <TextInput
@@ -39,8 +37,9 @@ export default function EmailFormInput({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
+        placeholderTextColor={colors.customGray1} // placeholder 색상 지정
         keyboardType={keyboardType}
-        autoCapitalize="none" // 이메일 입력은 자동 대문자 방지
+        autoCapitalize="none" // 이메일 자동 대문자 방지
         autoCorrect={false} // 자동 수정 방지
         {...rest}
       />
