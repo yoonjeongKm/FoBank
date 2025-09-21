@@ -111,6 +111,9 @@ public class SecurityConfig {
                         // 공지사항 조회 API는 누구나 접근 가능
                         .requestMatchers(HttpMethod.GET, "/api/notice/**").permitAll()
 
+                        // 헬스체크 및 기본 엔드포인트는 누구나 접근 가능
+                        .requestMatchers("/actuator/health", "/actuator/info", "/error").permitAll()
+
                         // 그 외 파일은 인증 필요
                         .requestMatchers("/api/files/**").authenticated()
 
