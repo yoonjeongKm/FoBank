@@ -35,6 +35,9 @@ public enum SuccessCode {
     // 계좌 별칭 수정 관련
     ACCT_NICK_UPDATE_SUCCESS(200, HttpStatus.OK, "계좌 별칭이 성공적으로 수정되었습니다."),
 
+    // 계좌 입금/출금 관련
+    DEPOSIT_SUCCESS(200, HttpStatus.OK, "입금이 완료되었습니다."),
+    WITHDRAWAL_SUCCESS(200, HttpStatus.OK, "출금이 완료되었습니다."),
 
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
