@@ -72,7 +72,7 @@ export default function ConnectAllAssetsPage() {
     setAgreements(TRANSFER_AGREEMENTS);
   }, [setAgreements]);
 
-  // ✅ 성공 시 2초 뒤 홈("/") 이동
+  // 성공 시 2초 뒤 홈("/") 이동
   useEffect(() => {
     if (success) {
       const timer = setTimeout(() => {
