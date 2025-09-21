@@ -25,6 +25,11 @@ public enum SuccessCode {
 
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
+
+    // 계좌 예금주 조회 관련 추가
+    ACCOUNT_HOLDER_INQUIRY_SUCCESS(200, HttpStatus.OK, "계좌 예금주 조회 성공"),
+
+
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
     ACCOUNT_PRODUCT_CREATED(201, HttpStatus.CREATED , "계좌 상품이 성공적으로 등록되었습니다."),

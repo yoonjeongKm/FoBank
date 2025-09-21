@@ -60,6 +60,14 @@ public enum ErrorCode {
     SAME_ACCOUNT_TRANSFER(400, HttpStatus.BAD_REQUEST, "동일한 계좌로는 이체할 수 없습니다."),
     ACCOUNT_HOLDER_MISMATCH(400, HttpStatus.BAD_REQUEST, "예금주명이 일치하지 않습니다."),
     TRANSFER_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "송금 처리 중 오류가 발생했습니다."),
+
+
+    API_KEY_INVALID(401, HttpStatus.UNAUTHORIZED, "API 키가 유효하지 않습니다."),
+    USER_KEY_INVALID(401, HttpStatus.UNAUTHORIZED, "사용자 키가 유효하지 않습니다."),
+    ACCOUNT_NOT_EXISTS(404, HttpStatus.NOT_FOUND, "계좌번호가 유효하지 않습니다."),
+    HEADER_INVALID(400, HttpStatus.BAD_REQUEST, "요청 헤더가 유효하지 않습니다."),
+    BANK_NOT_FOUND(404, HttpStatus.NOT_FOUND, "등록되지 않은 은행입니다."),
+    BANK_ACCOUNT_MISMATCH(400, HttpStatus.BAD_REQUEST, "선택한 은행과 계좌번호가 일치하지 않습니다."),
     ;
     private final int code;
     private final HttpStatus httpStatus;
