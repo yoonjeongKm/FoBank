@@ -4,6 +4,7 @@ import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.useraccount.dto.*;
 import com.fobank.backend.domain.useraccount.service.UserAccountService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -111,5 +112,31 @@ public class UserAccountController {
         return ResponseEntity
                 .status(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response));
+    }
+
+    // UserAccountController.java에 추가할 메서드
+
+    /**
+     * 계좌 별칭 수정
+     *
+     * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param request 계좌 별칭 수정 요청 DTO
+     * @return 계좌 별칭 수정 응답 DTO
+     */
+    @PatchMapping("/nickname")
+    public ResponseEntity<ApiResponseDTO<UpdateAcctNickResponseDTO>> updateAcctNick(
+            @AuthenticationPrincipal UserDetails user,
+            @Valid @RequestBody UpdateAcctNickRequestDTO request) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        // 서비스 호출
+        UpdateAcctNickResponseDTO response = userAccountService.updateAcctNick(userId, request);
+
+        // 성공 응답 반환
+        return ResponseEntity
+                .status(SuccessCode.ACCT_NICK_UPDATE_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.ACCT_NICK_UPDATE_SUCCESS, response));
     }
 }
