@@ -98,7 +98,7 @@ public class TransferService {
                     .acctTxntType(AccountTransaction.TransactionType.WITHDRAWAL_TRANSFER)
                     .acctTxntBalance(request.getAcctTxntBalance())
                     .acctTxntUniqueNo(transactionUniqueNo)
-                    .acctTxntMemo("이체출금")
+                    .acctTxntMemo("WITHDRAWAL_TRANSFER")
                     .build();
 
             accountTransactionRepository.save(withdrawalTransaction);
@@ -116,8 +116,8 @@ public class TransferService {
                         .user(depositAccount.getUser())
                         .acctTxntType(AccountTransaction.TransactionType.DEPOSIT_TRANSFER)
                         .acctTxntBalance(request.getAcctTxntBalance())
-                        .acctTxntUniqueNo(transactionUniqueNo + 1) // 다른 고유번호 사용 (130035)
-                        .acctTxntMemo("이체입금")
+                        .acctTxntUniqueNo(transactionUniqueNo + 1)
+                        .acctTxntMemo("DEPOSIT_TRANSFER")
                         .build();
 
                 accountTransactionRepository.save(depositTransaction);
