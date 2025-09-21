@@ -19,7 +19,7 @@ build_be_dev:
   image: gradle:8.8-jdk21
   rules:
     - if: '$CI_COMMIT_BRANCH == "back/develop"'
-      changes: ["$BACKEND_DIR/**/*"]
+      changes: ["backend/**/*"]
   script:
     - cd "$BACKEND_DIR"
     - chmod +x gradlew
@@ -58,9 +58,9 @@ deploy_be_dev:
         --network fobank-net \
         -p 18081:8080 \
         -v /srv/fobank/backend/application.yml:/app/config/application.yml:ro \
-        -v /home/ubuntu/keys:/app/keys:ro \
-        --env-file /home/ubuntu/dev.env \
+        -v /srv/fobank/backend/keys:/app/keys:ro \
         -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev} \
+        -e SPRING_CONFIG_LOCATION=file:/app/config/application.yml \
         fobank-back:dev
 
       # 헬스체크(200 또는 401 허용)
