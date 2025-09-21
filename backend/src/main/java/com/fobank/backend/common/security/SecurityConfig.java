@@ -6,6 +6,7 @@ import com.fobank.backend.domain.user.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -105,6 +106,10 @@ public class SecurityConfig {
 
                         // 공개 파일은 누구나 접근 가능
                         .requestMatchers("/api/files/public/**").permitAll()
+
+                        // 공지사항 조회 API는 누구나 접근 가능
+                        .requestMatchers(HttpMethod.GET, "/api/notice/**").permitAll()
+
                         // 그 외 파일은 인증 필요
                         .requestMatchers("/api/files/**").authenticated()
 

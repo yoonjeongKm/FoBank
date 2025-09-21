@@ -10,7 +10,7 @@ public class SecurityWhitelist {
             "/api/user/refresh",
             "/api/public/admin/signup",
             "/api/user/login",
-            "/api/notice{/**}",
+            "/api/notice/**",
             "/api/accounts/deposit",
             "/api/accounts/withdrawal",
             // "/api/user/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
