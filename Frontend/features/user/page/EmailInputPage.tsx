@@ -32,7 +32,7 @@ export default function EmailInputPage() {
     console.log('입력된 이메일:', user.email);
 
     // 다음 단계 이동 (예: 비밀번호 입력 페이지)
-    // router.push('/user/PasswordInputPage');
+    router.push('/user/ForeignerIdAuthPage');
   };
 
   return (
