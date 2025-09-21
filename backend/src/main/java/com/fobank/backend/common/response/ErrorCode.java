@@ -30,6 +30,8 @@ public enum ErrorCode {
     NOT_FOUND(404, HttpStatus.NOT_FOUND, "해당 API를 찾을 수 없습니다."),
     NOTICE_NOT_FOUND(404, HttpStatus.NOT_FOUND, "존재하지 않는 공지사항입니다."),
     USER_NOT_FOUND(404, HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
+    CARD_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드를 찾을 수 없습니다."),
+    CARD_PRODUCT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드 상품을 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),

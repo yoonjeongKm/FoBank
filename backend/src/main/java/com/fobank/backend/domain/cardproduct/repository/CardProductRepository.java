@@ -24,4 +24,5 @@ public interface CardProductRepository
     """)
     Optional<CardProduct> findByCardUniqueNoWithJoins(@Param("cardUniqueNo") String cardUniqueNo);
 
+    Optional<CardProduct> findByCardUniqueNo(String cardUniqueNo);
 }
