@@ -48,7 +48,7 @@ export default function AlertModal({
             <Pressable className="flex-1 rounded bg-gray-200 py-3" onPress={onClose}>
               <Text className="text-center text-black">{cancelText}</Text>
             </Pressable>
-            <Pressable className="flex-1 rounded bg-red-500 py-3" onPress={onConfirm}>
+            <Pressable className="flex-1 rounded bg-errorColor py-3" onPress={onConfirm}>
               <Text className="text-center text-white">{confirmText}</Text>
             </Pressable>
           </View>
@@ -56,7 +56,7 @@ export default function AlertModal({
       case 'single-confirm-btn': // 빨강 1개
         return (
           <View className="mt-6">
-            <Pressable className="w-full rounded bg-red-500 py-3" onPress={onConfirm}>
+            <Pressable className="w-full rounded bg-errorColor py-3" onPress={onConfirm}>
               <Text className="text-center text-white">{confirmText}</Text>
             </Pressable>
           </View>
