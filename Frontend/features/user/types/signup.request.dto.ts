@@ -19,6 +19,7 @@ export interface UserInfo {
   arcIssueDate: string;
   arcExpiryDate?: string;
   arcIssuingAuth?: string;
+  arcSerialNo?: string;
   pinCode: string; // 서버에서 hash 처리됨
   preferredLang: string; // ISO 코드 (ko-KR, en-US, zh-CN)
   primaryAcctId?: number;

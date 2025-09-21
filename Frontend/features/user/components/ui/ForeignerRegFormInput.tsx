@@ -1,50 +1,126 @@
-import { TextInput, View, Text, TextInputProps } from 'react-native';
+import { TextInput, View, Text } from 'react-native';
+import { colors } from '@/constants/colors';
 
-// 외국인 등록증 input Props 타입 정의
-interface ForeignerRegFormInputProps extends TextInputProps {
-  label?: string; // 라벨 (옵션)
-  required?: boolean; // 필수 여부
-  errorMessage?: string; // 에러 메시지
-  className?: string; // 외부 스타일 확장
+interface ForeignerRegFormInputProps {
+  arcNo: string; // 외국인등록번호 전체 (앞6 + 뒤7)
+  issueDate: string; // 발급일자
+  serialNo: string; // 일련번호
+  onChangeArcNo: (val: string) => void;
+  onChangeIssueDate: (val: string) => void;
+  onChangeSerialNo: (val: string) => void;
+  errorMessage?: string;
 }
 
 export default function ForeignerRegFormInput({
-  label,
-  required = false,
-  value,
-  onChangeText,
-  placeholder = '외국인 등록번호 입력 (예: 123456-1234567)',
-  keyboardType = 'number-pad', // 숫자 전용 키보드
+  arcNo,
+  issueDate,
+  serialNo,
+  onChangeArcNo,
+  onChangeIssueDate,
+  onChangeSerialNo,
   errorMessage,
-  className,
-  ...rest
 }: ForeignerRegFormInputProps) {
+  // 외국인등록번호 앞/뒤 분리
+  const frontNo = arcNo.slice(0, 6);
+  const backNo = arcNo.slice(6, 13);
+
+  // 뒷자리 마스킹 (첫 글자만 노출, 나머지는 *)
+  const maskBackNo = (value: string) => {
+    if (value.length === 0) return '';
+    return value[0] + '*'.repeat(value.length - 1);
+  };
+
+  // 발급일자 자동 포맷 (YYYY-MM-DD)
+  const formatIssueDate = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    if (digits.length <= 4) return digits;
+    if (digits.length <= 6) return digits.slice(0, 4) + '-' + digits.slice(4);
+    return digits.slice(0, 4) + '-' + digits.slice(4, 6) + '-' + digits.slice(6);
+  };
+
   return (
     <View className="w-full">
-      {/* 라벨 */}
-      {label && (
-        <Text className="mb-1 text-customGray1 body-xs-medium">
-          {label}
-          {required && <Text className="text-errorColor">*</Text>}
+      {/* 1. 외국인등록번호 */}
+      <View className="mb-8 space-y-3">
+        <Text className="text-customGray1 body-xs-medium">
+          외국인등록번호 <Text className="text-errorColor">*</Text>
         </Text>
-      )}
+        <View className="flex-row items-center gap-3">
+          {/* 앞 6자리 */}
+          <TextInput
+            className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+            placeholder="앞 6자리 (예: 900101)"
+            placeholderTextColor={colors.customGray1}
+            keyboardType="number-pad"
+            maxLength={6}
+            value={frontNo}
+            onChangeText={(t) => {
+              const onlyDigits = t.replace(/\D/g, '');
+              onChangeArcNo(onlyDigits + backNo);
+            }}
+          />
 
-      {/* 입력창 */}
-      <TextInput
-        className={`
-          rounded-lg border p-3 text-black body-sm-medium
-          ${errorMessage ? 'border-errorColor' : 'border-customGray1'}
-          ${className ?? ''}
-        `}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        keyboardType={keyboardType}
-        maxLength={14} // "######-#######" = 13자리 + 하이픈
-        {...rest}
-      />
+          {/* 구분자 (-) */}
+          <Text className="text-black body-md-medium">-</Text>
 
-      {/* 에러 메시지 */}
+          {/* 뒤 7자리 */}
+          <TextInput
+            className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+            placeholder="뒤 7자리"
+            placeholderTextColor={colors.customGray1}
+            keyboardType="number-pad"
+            maxLength={7}
+            value={maskBackNo(backNo)} // 마스킹된 값 표시
+            onChangeText={(t) => {
+              const masked = maskBackNo(backNo);
+
+              if (t.length > masked.length) {
+                const newChar = t.slice(-1).replace(/\D/g, '');
+                if (newChar) {
+                  onChangeArcNo(frontNo + backNo + newChar);
+                }
+              } else {
+                onChangeArcNo(frontNo + backNo.slice(0, -1));
+              }
+            }}
+          />
+        </View>
+      </View>
+
+      {/* 2. 발급일자 */}
+      <View className="mb-8 space-y-3">
+        <Text className="text-customGray1 body-xs-medium">
+          발급일자 <Text className="text-errorColor">*</Text>
+        </Text>
+        <TextInput
+          className="rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+          placeholder="YYYY-MM-DD"
+          placeholderTextColor={colors.customGray1}
+          keyboardType="number-pad"
+          maxLength={10}
+          value={issueDate}
+          onChangeText={(t) => onChangeIssueDate(formatIssueDate(t))}
+        />
+      </View>
+
+      {/* 3. 일련번호 */}
+      <View className="mb-8 space-y-3">
+        <Text className="text-customGray1 body-xs-medium">일련번호</Text>
+        <TextInput
+          className="rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+          placeholder="일련번호 입력"
+          placeholderTextColor={colors.customGray1}
+          keyboardType="number-pad"
+          value={serialNo}
+          onChangeText={(t) => onChangeSerialNo(t.replace(/\D/g, ''))}
+        />
+        <Text className="leading-snug text-customGray2 body-xxs-regular">
+          일련번호는 카드 뒷면에 표기되어 있습니다.{'\n'}
+          2011년 1월 1일 이전 발급된 등록증은 입력하지 않아도 인증이 가능합니다.
+        </Text>
+      </View>
+
+      {/* 공통 에러 메시지 */}
       {errorMessage && <Text className="mt-1 text-errorColor body-xxs-medium">{errorMessage}</Text>}
     </View>
   );

@@ -6,7 +6,7 @@ import { useSignupStore } from '@/features/user/store/useSignupStore';
 import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import AgreementModal from '@/features/user/components/layout/AgreementModal';
-import { AGREEMENTS } from '@/features/user/constants/agreements';
+import { COMMON_AGREEMENTS } from '@/features/user/constants/common.agreements'; // 📌 통합 동의 모달 전용으로 변경
 
 // 언어 타입 정의
 type LanguageCode = 'ko-KR' | 'en-US' | 'zh-CN';
@@ -30,10 +30,10 @@ export default function LanguageSelectPage() {
   // 약관 모달 상태
   const [isAgreementVisible, setAgreementVisible] = useState(false);
 
-  // 초기 약관 데이터 세팅 (목업 AGREEMENTS)
+  // 초기 약관 데이터 세팅 (통합 동의 모달 약관)
   useEffect(() => {
     if (agreements.length === 0) {
-      setAgreements(AGREEMENTS);
+      setAgreements(COMMON_AGREEMENTS);
     }
   }, [agreements.length, setAgreements]);
 

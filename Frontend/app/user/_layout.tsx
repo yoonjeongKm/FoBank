@@ -31,6 +31,13 @@ export default function UserLayout() {
           title: '이메일 입력 화면',
         }}
       />
+      <Stack.Screen
+        name="ForeignerIdAuthPage"
+        options={{
+          headerShown: false,
+          title: '외국인 등록증 인증 화면',
+        }}
+      />
     </Stack>
   );
 }
