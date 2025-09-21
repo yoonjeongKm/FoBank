@@ -21,7 +21,7 @@ variables:
 
 build_be_dev:
   stage: build
-  image: gradle:8.8-jdk21
+  image: gradle:8.8-jdk17
   tags: ["fobank"]
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
