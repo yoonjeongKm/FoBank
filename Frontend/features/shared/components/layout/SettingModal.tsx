@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 

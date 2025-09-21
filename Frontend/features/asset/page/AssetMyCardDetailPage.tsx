@@ -14,6 +14,7 @@ import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
+import { router } from 'expo-router';
 
 interface MyCardDetailPageProps {
   id: string;
@@ -92,7 +93,19 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
             <Text>주 거래 카드 설정하기</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => console.log('카드 연결')}>
+        <Pressable
+          onPress={() => {
+            setActiveModal('NONE');
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-card-link/MyCardLinkPage',
+                from: 'assets',
+              },
+            });
+          }}
+        >
           <View className="py-3">
             <Text>카드 연결하기</Text>
           </View>
