@@ -1,6 +1,7 @@
 package com.fobank.backend.common.security;
 
 import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.redis.RedisService;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.JwtUtil;
 import com.fobank.backend.domain.user.service.CustomUserDetailsService;
@@ -31,6 +32,7 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final RedisService redisService; // 블랙리스트 조회용
     private final CustomUserDetailsService userDetailsService;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
@@ -46,7 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String requestPath = request.getRequestURI();
 
         // (1) 화이트리스트 api 경로는 건너뛰기
-        if(isExcludedPath(requestPath)){
+        if (isExcludedPath(requestPath)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -59,7 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(String.valueOf(userId));
 
-                //인증 객체 생성
+                // 인증 객체 생성
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
@@ -67,10 +69,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 userDetails.getAuthorities()
                         );
 
-                //어느 세션에서, 어느 IP로 들어온 요청인지 추가 정보(필수는 아님)
+                // 어느 세션에서, 어느 IP로 들어온 요청인지 추가 정보(필수는 아님)
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                //인증 객체 SecurityContext에 세팅
+                // 인증 객체 SecurityContext에 세팅
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
 
@@ -95,8 +97,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-
-    //요청 경로와 제외한 경로 동일한지 확인(화이트 리스트)
+    // 요청 경로와 제외한 경로 동일한지 확인(화이트 리스트)
     private boolean isExcludedPath(String requestPath) {
         for (String path : EXCLUDED_PATHS) {
             if (pathMatcher.match(path, requestPath)) {
@@ -109,12 +110,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     // 헤더에서 토큰 파싱 & userId 추출
     private Long getUserIdFromRequest(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
-        if(authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return null; // 토큰이 요청 헤더에 없을때
         }
 
         String token = jwtUtil.resolveToken(authHeader);
-        jwtUtil.validateToken(token); //토큰 유효한지 검증
+
+        // (A) 토큰 유효성 검증 (서명/만료 등)
+        jwtUtil.validateToken(token);
+
+        // (B) 로그아웃된 토큰(블랙리스트) 여부 확인
+        String jti = jwtUtil.getJti(token);
+        if (redisService.isBlacklisted(jti)) {
+            log.warn("로그아웃된 토큰 사용 시도: jti={}", jti);
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        // (C) 최종적으로 userId 반환
         return jwtUtil.getUserIdFromToken(token);
     }
 }

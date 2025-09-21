@@ -51,6 +51,13 @@ public enum SuccessCode {
 
     //핀 로그인 관련
     PIN_AUTH_SUCCESS(200, HttpStatus.OK, "PIN 코드 인증 성공"),
+
+    // 리프레시 토큰 재발급 관련
+    TOKEN_REFRESH_SUCCESS(200, HttpStatus.OK, "ACCESS 토큰이 재발급되었습니다."),
+
+    //로그아웃
+    USER_LOGOUT_SUCCESS(200, HttpStatus.OK, "로그아웃이 완료되었습니다."),
+    USER_ALREADY_LOGGED_OUT(200, HttpStatus.OK, "이미 로그아웃된 사용자입니다."),
     ;
 
 

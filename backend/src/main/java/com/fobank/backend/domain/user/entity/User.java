@@ -77,6 +77,9 @@ public class User {
     @Column(name = "arc_no", nullable = false, columnDefinition = "VARBINARY(512)")
     private byte[] arcNo; // 외국인 등록번호 (암호화된 값, byte[]로 저장)
 
+    @Column(name = "arc_serial_no")
+    private String arcSerialNo; // ARC 일련번호
+
     @Column(name = "arc_gender", length = 1)
     private String arcGender; // 성별 (M/F)
 
@@ -168,6 +171,7 @@ public class User {
             String lastNm,
             String nationality,
             byte[] arcNo,
+            String arcSerialNo,
             String arcGender,
             String arcVisaType,
             LocalDate arcIssueDate,
@@ -186,6 +190,7 @@ public class User {
                 .lastNm(lastNm)
                 .nationality(nationality)
                 .arcNo(arcNo)
+                .arcSerialNo(arcSerialNo)
                 .arcGender(arcGender)
                 .arcVisaType(arcVisaType)
                 .arcIssueDate(arcIssueDate)
