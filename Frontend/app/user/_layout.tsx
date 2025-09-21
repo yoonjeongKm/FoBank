@@ -17,6 +17,13 @@ export default function UserLayout() {
           title: '서비스 언어 선택 화면',
         }}
       />
+      <Stack.Screen
+        name="NameInputPage"
+        options={{
+          headerShown: false,
+          title: '이름 입력 화면',
+        }}
+      />
     </Stack>
   );
 }
