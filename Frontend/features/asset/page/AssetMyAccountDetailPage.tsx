@@ -1,6 +1,7 @@
 import 'dayjs/locale/ko';
 
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +10,7 @@ import { acctTxntList } from '@/features/asset/api/accountBillList.mock';
 import { mockAccountDetail } from '@/features/asset/api/accountDetail.mock'; // ✅ 목데이터 import
 import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirmModal';
 import EditAccountAliasModal from '@/features/asset/components/layout/EditAccountAliasModal';
+import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
 import { useDeleteMyAccountNickname } from '@/features/asset/hooks/useAccountQuery';
 import Section from '@/features/shared/components/layout/section/Section';
@@ -17,14 +19,13 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
-import { router } from 'expo-router';
 
 interface MyAccountDetailPageProps {
   id: string;
 }
 
 // 열 수 있는 모달 종류
-type ModalType = 'NONE' | 'SETTING' | 'ALIAS' | 'DETAIL' | 'ALERT';
+type ModalType = 'NONE' | 'SETTING' | 'ALIAS' | 'DETAIL' | 'DELETE' | 'PRIMARY';
 
 export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
   const [selectedType, setSelectedType] = useState<string>('ALL');
@@ -55,7 +56,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
     setActiveModal('DETAIL');
   };
 
-  // ✅ 목데이터에서 값 꺼내기
+  // 목데이터 값
   const { acctNo, bankNmEn, acctNick, acctPrdNm, acctBalance, appliedInterRate } =
     mockAccountDetail.data;
 
@@ -124,7 +125,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
       <EditAccountAliasModal
         isVisible={activeModal === 'ALIAS'}
         onClose={() => setActiveModal('NONE')}
-        acctNo={acctNo} // ✅ 목데이터 값 사용
+        acctNo={acctNo}
         acctNick={acctNick ?? acctPrdNm}
       />
       {/* 메뉴 모달 */}
@@ -133,7 +134,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
         onClose={() => setActiveModal('NONE')}
         setTitle="설정"
       >
-        <Pressable onPress={() => console.log('주 거래 계좌')}>
+        <Pressable onPress={() => setActiveModal('PRIMARY')}>
           <View className="pb-3">
             <Text>주 거래 계좌 설정하기</Text>
           </View>
@@ -155,7 +156,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
             <Text>계좌 연결하기</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => setActiveModal('ALERT')}>
+        <Pressable onPress={() => setActiveModal('DELETE')}>
           <View className="py-3">
             <Text>계좌 연결 해지하기</Text>
           </View>
@@ -164,11 +165,32 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
 
       {/* 해지 모달 */}
       <DeleteConfirmModal
-        isVisible={activeModal === 'ALERT'}
+        isVisible={activeModal === 'DELETE'}
         type="ACCOUNT"
         id={acctNo}
         name={acctNick ?? acctPrdNm}
         onClose={() => setActiveModal('NONE')}
+      />
+
+      {/* 주계좌 설정 모달 */}
+      <SetPrimaryItemModal
+        isVisible={activeModal === 'PRIMARY'}
+        type="ACCOUNT"
+        currentPrimary={{
+          id: '111-222-333',
+          nick: 'Salary Account',
+          name: 'Shinhan Checking',
+        }}
+        targetItem={{
+          id: acctNo,
+          nick: acctNick,
+          name: acctPrdNm,
+        }}
+        onClose={() => setActiveModal('NONE')}
+        onConfirm={(acctNo) => {
+          console.log('주계좌 변경 완료:', acctNo);
+          setActiveModal('NONE');
+        }}
       />
     </SafeAreaView>
   );
