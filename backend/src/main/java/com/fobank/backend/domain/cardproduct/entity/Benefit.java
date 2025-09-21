@@ -34,6 +34,6 @@ public class Benefit {
 
     @NotNull
     @Column(name = "dscont_rate", nullable = false, precision = 5, scale = 2)
-    private BigDecimal dscontRate;
+    private BigDecimal dscntRate;
 
 }

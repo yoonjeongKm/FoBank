@@ -66,7 +66,7 @@ public class CardProductService {
         return CardProductDetailResponseDTO.BenefitDTO.builder()
                 .benefitCtgId(b.getCtg() != null ? String.valueOf(b.getCtg().getId()) : null)
                 .benefitCtgNmEn(b.getCtg() != null ? b.getCtg().getCtgNm() : null)
-                .dscntRate(toStringNumber(b.getDscontRate()))
+                .dscntRate(toStringNumber(b.getDscntRate()))
                 .build();
     }
 
@@ -161,7 +161,7 @@ public class CardProductService {
                     Benefit benefit = new Benefit();
                     benefit.setCardPrd(cardProduct);
                     benefit.setCtg(ctg);
-                    benefit.setDscontRate(rate);
+                    benefit.setDscntRate(rate);
                     toSave.add(benefit);
                 }
 
