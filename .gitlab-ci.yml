@@ -54,32 +54,37 @@ deploy_be_dev:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
-  script: |
-    # SSH 대신 HTTPS+Deploy Token 사용
-    CLONE_URL="https://${DEPLOY_USER}:${DEPLOY_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    BRANCH="back/develop"
-    BE_DIR="${BACKEND_DIR}"
-    PROFILE="${SPRING_PROFILES_ACTIVE:-dev}"
+  script:
+    - |
+      # 값 준비
+      CLONE_URL="https://${DEPLOY_USER}:${DEPLOY_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      BRANCH="back/develop"
+      BE_DIR="${BACKEND_DIR}"
+      PROFILE="${SPRING_PROFILES_ACTIVE:-dev}"
 
-    ssh "${EC2_USER}@${EC2_HOST}" bash -s <<EOF
+      # 원격에 변수 전달 + here-doc은 'EOSH'로 로컬확장 차단
+      ssh "${EC2_USER}@${EC2_HOST}" "CLONE_URL='$CLONE_URL' BRANCH='$BRANCH' BE_DIR='$BE_DIR' PROFILE='$PROFILE' bash -s" <<'EOSH'
       set -e
 
-      # 최초 클론 or 업데이트
-      if [ ! -d "/home/${EC2_USER}/FoBank/.git" ]; then
-        git clone "$CLONE_URL" "/home/${EC2_USER}/FoBank"
+      # 홈 디렉토리는 원격 사용자의 $USER 기준으로
+      if [ ! -d "/home/$USER/FoBank/.git" ]; then
+        git clone "$CLONE_URL" "/home/$USER/FoBank"
       fi
-      cd "/home/${EC2_USER}/FoBank"
-      git remote set-url origin "$CLONE_URL"    # URL 토큰 방식
+
+      cd "/home/$USER/FoBank"
+      git remote set-url origin "$CLONE_URL"
       git fetch origin "$BRANCH" --depth=1
       git checkout -B "$BRANCH" "origin/$BRANCH"
 
-      # 도커 네트워크
+      # 도커 네트워크(이미 있으면 OK)
       sudo docker network create fobank-net || true
 
-      # 이미지 빌드
-      sudo docker build -t fobank-back:dev -f "\$BE_DIR/Dockerfile" "\$BE_DIR"
+      # 여기서 BE_DIR은 원격 환경변수로 존재 (빈값 방지)
+      test -n "$BE_DIR" || { echo "BE_DIR is empty"; exit 2; }
+      test -f "$BE_DIR/Dockerfile" || { echo "No Dockerfile at $BE_DIR/Dockerfile"; exit 3; }
 
-      # 재가동
+      sudo docker build -t fobank-back:dev -f "$BE_DIR/Dockerfile" "$BE_DIR"
+
       sudo docker rm -f fobank-app-dev || true
       sudo docker run -d --name fobank-app-dev \
         --network fobank-net \
@@ -87,18 +92,18 @@ deploy_be_dev:
         -v /srv/fobank/backend/application.yml:/app/config/application.yml:ro \
         -v /srv/fobank/backend/keys:/app/keys:ro \
         -e SPRING_CONFIG_LOCATION=file:/app/config/application.yml \
-        -e SPRING_PROFILES_ACTIVE="\$PROFILE" \
+        -e SPRING_PROFILES_ACTIVE="$PROFILE" \
         fobank-back:dev
 
-      # 헬스체크
-      for i in \$(seq 1 40); do
-        code=\$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
-        [ "\$code" = "200" ] || [ "\$code" = "401" ] && echo "health OK (\$code)" && exit 0
-        echo "waiting health... (\$i/40)"
+      # 헬스체크 (200/401 허용)
+      for i in $(seq 1 40); do
+        code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
+        [ "$code" = "200" ] || [ "$code" = "401" ] && echo "health OK ($code)" && exit 0
+        echo "waiting health... ($i/40)"
         sleep 3
       done
       echo "healthcheck failed"; exit 1
-      EOF
+      EOSH
   environment:
     name: dev
     url: http://$EC2_HOST:18081
