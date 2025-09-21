@@ -1,6 +1,6 @@
-import { AntDesign } from '@expo/vector-icons';
+import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { dummyCardList } from '@/features/asset/api/cardData.mock';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import Section from '@/features/shared/components/layout/section/Section';
+import SettingModal from '@/features/shared/components/layout/SettingModal';
 
 // 전체 계좌 잔고
 const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
@@ -20,11 +21,19 @@ const accountMockData = dummyAccountList.accounts.sort(
 const cardMockData = dummyCardList.cardList;
 
 export default function AssetMainPage() {
+  const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
+  const closeMenuModal = () => setIsMenuModalVisible(false);
+
   return (
     <SafeAreaView className={'flex-1 bg-white'} edges={['top']}>
       <ScrollView>
         <MainHeader
           mainTitle={<Text className={'title-xl-bold'}>Assets</Text>}
+          icon={
+            <Pressable onPress={() => setIsMenuModalVisible(true)}>
+              <FontAwesome5 name="ellipsis-h" size={24} />
+            </Pressable>
+          }
           onPress={() => router.push('/test/TestPage')}
         />
         <Section title={'My Overview'}>
@@ -101,6 +110,23 @@ export default function AssetMainPage() {
           ))}
         </Section>
       </ScrollView>
+
+      <SettingModal
+        isVisible={isMenuModalVisible}
+        onClose={closeMenuModal}
+        setTitle={'자산 연결하기'}
+      >
+        <Pressable onPress={() => console.log(1)}>
+          <View className={'pb-3'}>
+            <Text>계좌 연결하기</Text>
+          </View>
+        </Pressable>
+        <Pressable onPress={() => console.log(3)}>
+          <View className={'py-3'}>
+            <Text>카드 연결하기</Text>
+          </View>
+        </Pressable>
+      </SettingModal>
     </SafeAreaView>
   );
 }

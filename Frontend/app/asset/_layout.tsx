@@ -1,6 +1,6 @@
+import { AntDesign, Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Pressable } from 'react-native';
-import { AntDesign } from '@expo/vector-icons';
 
 export default function AssetLayout() {
   return (
@@ -25,10 +25,19 @@ export default function AssetLayout() {
     >
       <Stack.Screen
         name="my-account/MyAccountPage"
-        options={{ headerShown: true, title: 'My Account' }}
+        options={{
+          headerShown: true,
+          title: 'My Account',
+        }}
       />
       <Stack.Screen name="my-account-detail/[id]" options={{ headerShown: true, title: '' }} />
-      <Stack.Screen name="my-card/MyCardPage" options={{ headerShown: true, title: 'My Card' }} />
+      <Stack.Screen
+        name="my-card/MyCardPage"
+        options={{
+          headerShown: true,
+          title: 'My Card',
+        }}
+      />
       <Stack.Screen name="my-card-detail/[id]" options={{ headerShown: true, title: '' }} />
     </Stack>
   );

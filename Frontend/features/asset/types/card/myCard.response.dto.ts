@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from 'react-native';
+
 import type { benefit, Card, cardIssuer, merchant } from '@/features/asset/types/card/myCard.model';
 
 /**
@@ -29,7 +31,7 @@ export interface GetMyCardDetailResponse {
     wthdDate: string;
     cardNick: string;
     cvc: string;
-    cardPrdImgUrl: string;
+    cardPrdImgUrl: ImageSourcePropType | null;
     benefit: benefit[];
     cardIssuer: cardIssuer[];
   };
