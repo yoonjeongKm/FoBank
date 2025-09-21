@@ -18,10 +18,10 @@ export default function CommonLayout() {
         }}
       />
       <Stack.Screen
-        name="OnboardingPage"
+        name="SplashPage"
         options={{
           headerShown: false,
-          title: '온보딩 화면',
+          title: '스플래시 화면',
         }}
       />
     </Stack>

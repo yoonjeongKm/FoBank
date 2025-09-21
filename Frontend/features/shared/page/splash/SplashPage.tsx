@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import FoFoPng from '@/features/shared/components/ui/FoFo/FoFo';
 
-export default function OnboardingPage() {
+export default function SplashPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       router.push('/user/PhoneAuthPage');
