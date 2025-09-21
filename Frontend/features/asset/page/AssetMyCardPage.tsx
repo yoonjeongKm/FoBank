@@ -98,7 +98,7 @@ export default function AssetMyCardPage() {
             <View className="mb-10">
               <Text className="title-md-bold mb-2">Get the Most Out of Your Cards</Text>
               <Text className="text-customGray1 body-sm-regular">
-                Discover cards with benefits that match your lifestyle. Whether it's cashback,
+                Discover cards with benefits that match your lifestyle. Whether it&#39;s cashback,
                 travel rewards, or fee-free cards, find the right card for smarter financial
                 choices.
               </Text>
