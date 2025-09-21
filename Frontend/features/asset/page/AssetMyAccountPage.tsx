@@ -93,25 +93,6 @@ export default function AssetMyAccountPage() {
             )}
           </View>
         </Section>
-        <Section>
-          <View className="flex-row items-center">
-            {/* 심벌 영역 */}
-            <View className="mr-3 h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-              <Ionicons name="card-outline" size={24} color="#2563eb" />
-            </View>
-
-            {/* 텍스트 영역 */}
-            <View className="flex-1">
-              <Text className="title-md-bold">카드 추천받으시겠어요?</Text>
-              <Text className="text-gray-500 body-sm-regular">
-                소비 패턴에 맞춰 맞춤형 카드 제안
-              </Text>
-            </View>
-
-            {/* 액션 아이콘 */}
-            <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
-          </View>
-        </Section>
       </ScrollView>
 
       {/* 설정 모달 */}

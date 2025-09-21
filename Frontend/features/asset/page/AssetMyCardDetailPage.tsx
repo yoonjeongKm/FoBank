@@ -65,7 +65,7 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
 
       {/* 거래 내역 */}
       <ScrollView className="flex-1">
-        <Section title="이번 달 내역" className="px-4">
+        <Section title="이번 달 내역" className="px-4 pt-4">
           <TransactionHistory
             groupedBills={groupedBills}
             type="card"

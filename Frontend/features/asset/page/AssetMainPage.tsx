@@ -49,6 +49,7 @@ export default function AssetMainPage() {
               <AntDesign name={'right'}></AntDesign>
             </Pressable>
           }
+          className={'pt-2'}
         >
           <View className={'flex gap-2 py-3'}>
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
@@ -84,6 +85,7 @@ export default function AssetMainPage() {
               <AntDesign name={'right'} />
             </Pressable>
           }
+          className={'pt-2'}
         >
           {cardMockData.slice(0, 5).map((cardMockDatum) => (
             <Pressable
