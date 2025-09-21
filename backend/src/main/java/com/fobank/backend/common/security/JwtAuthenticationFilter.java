@@ -97,7 +97,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    // 요청 경로와 제외한 경로 동일한지 확인(화이트 리스트)
+    // 요청 경로와 제외한 경로 동일한 지 확인(화이트 리스트)
     private boolean isExcludedPath(String requestPath) {
         for (String path : EXCLUDED_PATHS) {
             if (pathMatcher.match(path, requestPath)) {
