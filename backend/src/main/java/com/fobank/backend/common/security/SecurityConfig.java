@@ -3,6 +3,7 @@ package com.fobank.backend.common.security;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.domain.user.service.CustomUserDetailsService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -130,10 +131,18 @@ public class SecurityConfig {
                 // (7) 인증/인가 실패 시 처리
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((req, res, ex2) -> {
-                            throw new CustomException(ErrorCode.USER_NOT_AUTHENTICATED);
+                            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401
+                            res.setContentType("application/json;charset=UTF-8");
+                            res.getWriter().write(
+                                    "{\"code\":\"USER_NOT_AUTHENTICATED\",\"message\":\"인증되지 않은 사용자입니다.\"}"
+                            );
                         })
                         .accessDeniedHandler((req, res, ex2) -> {
-                            throw new CustomException(ErrorCode.ACCESS_DENIED);
+                            res.setStatus(HttpServletResponse.SC_FORBIDDEN); // 403
+                            res.setContentType("application/json;charset=UTF-8");
+                            res.getWriter().write(
+                                    "{\"code\":\"ACCESS_DENIED\",\"message\":\"접근 권한이 없습니다.\"}"
+                            );
                         })
                 );
 
