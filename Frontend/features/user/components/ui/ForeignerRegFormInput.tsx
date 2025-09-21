@@ -41,7 +41,7 @@ export default function ForeignerRegFormInput({
   return (
     <View className="w-full">
       {/* 1. 외국인등록번호 */}
-      <View className="mb-8 space-y-3">
+      <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
           외국인등록번호 <Text className="text-errorColor">*</Text>
         </Text>
@@ -88,7 +88,7 @@ export default function ForeignerRegFormInput({
       </View>
 
       {/* 2. 발급일자 */}
-      <View className="mb-8 space-y-3">
+      <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
           발급일자 <Text className="text-errorColor">*</Text>
         </Text>
@@ -104,7 +104,7 @@ export default function ForeignerRegFormInput({
       </View>
 
       {/* 3. 일련번호 */}
-      <View className="mb-8 space-y-3">
+      <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">일련번호</Text>
         <TextInput
           className="rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
