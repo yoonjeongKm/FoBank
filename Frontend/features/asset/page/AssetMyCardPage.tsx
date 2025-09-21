@@ -16,7 +16,6 @@ export default function AssetMyCardPage() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const closeMenuModal = () => setIsModalVisible(false);
 
-  // 더보기 상태
   const [showAll, setShowAll] = useState(false);
 
   useLayoutEffect(() => {
@@ -29,19 +28,19 @@ export default function AssetMyCardPage() {
     });
   }, [navigation]);
 
-  // 보여줄 카드 리스트 (기본 5개, 더보기 누르면 전체)
   const displayedCards = showAll ? cardMockData : cardMockData.slice(0, 5);
 
   return (
-    <SafeAreaView className={'flex-1 bg-white'} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
       <ScrollView>
+        {/* Card Spending Section */}
         <Section
-          title={'September my-card spending'}
-          titleTextClassName={'body-sm-regular'}
-          childrenClassName={'mt-0'}
+          title="This Month’s Card Spending"
+          titleTextClassName="body-sm-regular"
+          childrenClassName="mt-0"
         >
-          <View className={'flex gap-2'}>
-            <Text className={'title-xl-bold'}>197,760 KRW</Text>
+          <View className="flex gap-2">
+            <Text className="title-xl-bold">197,760 KRW</Text>
 
             {displayedCards.map((cardMockDatum) => (
               <Pressable
@@ -62,40 +61,84 @@ export default function AssetMyCardPage() {
                   }
                   title={cardMockDatum.cardNick}
                   amount={cardMockDatum.wthdDate}
-                  className={'ml-2'}
+                  className="ml-2"
                 />
               </Pressable>
             ))}
 
-            {/* 더보기 버튼 */}
+            {/* Show More Button */}
             {cardMockData.length > 5 && (
-              <View className={'flex-1 items-center'}>
+              <View className="flex-1 items-center">
                 <Pressable
                   onPress={() => setShowAll((prev) => !prev)}
                   className="flex w-3/5 items-center justify-center rounded-md border border-primaryBlue1 px-4 py-2"
                 >
-                  {showAll ? (
-                    <Text className="body-xss-medium text-primaryBlue1">
-                      접기 <Ionicons name={'chevron-up'} />
-                    </Text>
-                  ) : (
-                    <Text className="body-xss-medium text-primaryBlue1">
-                      더보기 <Ionicons name={'chevron-down'} />
-                    </Text>
-                  )}
+                  <Text className="body-xss-medium text-primaryBlue1">
+                    {showAll ? 'Show Less ▲' : 'Show More ▼'}
+                  </Text>
                 </Pressable>
               </View>
             )}
           </View>
         </Section>
+
+        {/* Info / Recommendation Section */}
+        <Section>
+          <View className="mt-6 px-4">
+            {/* Overview */}
+            <View className="mb-10">
+              <Text className="title-md-bold mb-2">Track All Your Card Spending</Text>
+              <Text className="text-customGray1 body-sm-regular">
+                Connect your credit and debit cards to monitor your spending in one place. Stay on
+                top of your monthly bills, transactions, and payment schedules.
+              </Text>
+            </View>
+
+            {/* Recommendation */}
+            <View className="mb-10">
+              <Text className="title-md-bold mb-2">Get the Most Out of Your Cards</Text>
+              <Text className="text-customGray1 body-sm-regular">
+                Discover cards with benefits that match your lifestyle. Whether it&#39;s cashback,
+                travel rewards, or fee-free cards, find the right card for smarter financial
+                choices.
+              </Text>
+            </View>
+
+            {/* Financial Tips */}
+            <View className="mb-6">
+              <Text className="title-md-bold mb-3">Card Usage Tips</Text>
+              <View className="rounded-xl bg-customGray3 p-4">
+                <Text className="mb-1 text-customGray1 body-xs-regular">
+                  • Pay your full balance on time to avoid interest charges.
+                </Text>
+                <Text className="mb-1 text-customGray1 body-xs-regular">
+                  • Use cashback or reward cards for your everyday purchases.
+                </Text>
+                <Text className="text-customGray1 body-xs-regular">
+                  • Limit the number of active cards to keep track of expenses easily.
+                </Text>
+              </View>
+            </View>
+
+            {/* CTA Button */}
+            <View className="items-center">
+              <Pressable
+                onPress={() => router.push('/(tabs)/recommend/RecommendPage')}
+                className="w-full flex-row items-center justify-center rounded-full bg-primaryBlue1 px-8 py-4 shadow-md"
+              >
+                <Ionicons name="card-outline" size={20} color="white" style={{ marginRight: 8 }} />
+                <Text className="text-white body-md-bold">Get Card Recommendations</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Section>
       </ScrollView>
 
-      {/* 설정 모달 */}
-      <SettingModal isVisible={isModalVisible} onClose={closeMenuModal} setTitle={'카드 관리'}>
+      {/* Settings Modal */}
+      <SettingModal isVisible={isModalVisible} onClose={closeMenuModal} setTitle="Card Settings">
         <Pressable
           onPress={() => {
             setIsModalVisible(false);
-
             router.push({
               pathname: '/payment/VerificationPage',
               params: {
@@ -106,7 +149,7 @@ export default function AssetMyCardPage() {
           }}
         >
           <View className="py-3">
-            <Text>카드 연결하기</Text>
+            <Text>Link New Card</Text>
           </View>
         </Pressable>
       </SettingModal>
