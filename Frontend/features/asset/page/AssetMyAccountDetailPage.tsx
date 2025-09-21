@@ -17,6 +17,7 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
+import { router } from 'expo-router';
 
 interface MyAccountDetailPageProps {
   id: string;
@@ -104,7 +105,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
             </Pressable>
           ))}
         </View>
-        <Section title="" className="px-4">
+        <Section title="" className="px-4 pt-2">
           <TransactionHistory
             groupedBills={groupedBills}
             type="account"
@@ -137,7 +138,19 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
             <Text>주 거래 계좌 설정하기</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => console.log('계좌 연결')}>
+        <Pressable
+          onPress={() => {
+            setActiveModal('NONE');
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-account-link/MyAccountLinkPage',
+                from: 'assets',
+              },
+            });
+          }}
+        >
           <View className="py-3">
             <Text>계좌 연결하기</Text>
           </View>
