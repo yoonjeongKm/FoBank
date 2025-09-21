@@ -2,10 +2,7 @@ package com.fobank.backend.domain.cardproduct.controller;
 
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
-import com.fobank.backend.domain.cardproduct.dto.CardProductCreateRequestDTO;
-import com.fobank.backend.domain.cardproduct.dto.CardProductCreateResponseDTO;
-import com.fobank.backend.domain.cardproduct.dto.CardProductListResponseDTO;
-import com.fobank.backend.domain.cardproduct.dto.CardProductSearchCriteria;
+import com.fobank.backend.domain.cardproduct.dto.*;
 import com.fobank.backend.domain.cardproduct.service.CardProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -72,5 +69,14 @@ public class CardProductController {
         return ResponseEntity
                 .status(SuccessCode.CARD_PRODUCT.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.CARD_PRODUCT, response));
+    }
+
+    @GetMapping("/{cardUniqueNo}")
+    public ResponseEntity<ApiResponseDTO<CardProductDetailResponseDTO>> getCardProductsDetail(@PathVariable String cardUniqueNo){
+        CardProductDetailResponseDTO response = cardProductService.getCardProductDetail(cardUniqueNo);
+
+        return ResponseEntity
+                .status(SuccessCode.CARD_PRODUCT_DETAIL.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.CARD_PRODUCT_DETAIL,response));
     }
 }

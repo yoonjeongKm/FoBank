@@ -13,6 +13,7 @@ public enum SuccessCode {
     USER_ACCOUNT_AVAILABLE(200, HttpStatus.OK, "등록 가능한 사용자 계좌 목록을 정상적으로 불러왔습니다."),
     USER_ACCOUNT_REGISTERED(200, HttpStatus.OK, "전체 계좌가 정상적으로 등록되었습니다."),
     CARD_PRODUCT(200,HttpStatus.OK, "카드 상품 목록을 정상적으로 불러왔습니다."),
+    CARD_PRODUCT_DETAIL(200,HttpStatus.OK, "카드 상품 상세 정보를 정상적으로 불러왔습니다."),
 
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
