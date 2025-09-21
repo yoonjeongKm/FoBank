@@ -26,13 +26,14 @@ public class UserAccountController {
      * 사용자 연결 가능한 계좌 목록 조회
      * SSAFY OpenAPI에서 계좌 목록을 불러와 은행/상품 정보와 함께 반환합니다.
      *
-     * @param userId 사용자 ID (JWT 적용 전까지 임시 사용)
+     * @param user Spring Security 인증 사용자 (JWT 기반)
      * @return 사용자 계좌 목록 응답 DTO 리스트
      */
     @GetMapping("/available")
     public ResponseEntity<ApiResponseDTO<List<AvailableUserAccountResponseDTO>>> getAvailableAccounts(
-            @RequestParam Long userId) {
+            @AuthenticationPrincipal UserDetails user) {
 
+        Long userId = Long.valueOf(user.getUsername());
         List<AvailableUserAccountResponseDTO> response = userAccountService.getAvailableAccounts(userId);
 
         return ResponseEntity
@@ -44,14 +45,15 @@ public class UserAccountController {
      * SSAFY OpenAPI에서 계좌 목록을 조회하여
      * DB에 없는 계좌를 user_account 테이블에 등록합니다.
      *
-     * @param request 사용자 계좌 등록 요청 DTO
+     * @param user Spring Security 인증 사용자 (JWT 기반)
      * @return 등록된 계좌 개수
      */
     @PostMapping
     public ResponseEntity<ApiResponseDTO<RegisteredUserAccountResponseDTO>> registerUserAccounts(
-            @RequestBody RegisteredUserAccountRequestDTO request) {
+            @AuthenticationPrincipal UserDetails user) {
 
-        int registeredCount = userAccountService.registerUserAccounts(request);
+        Long userId = Long.valueOf(user.getUsername());
+        int registeredCount = userAccountService.registerUserAccounts(userId);
 
         RegisteredUserAccountResponseDTO responseDto =
                 new RegisteredUserAccountResponseDTO(registeredCount);
@@ -95,7 +97,7 @@ public class UserAccountController {
      * @return 계좌 상세 정보 DTO
      */
     @GetMapping("/{acctNo}")
-    public ApiResponseDTO<UserAccountDetailResponseDTO> getUserAccountDetail(
+    public ResponseEntity<ApiResponseDTO<UserAccountDetailResponseDTO>> getUserAccountDetail(
             @PathVariable String acctNo,
             @AuthenticationPrincipal UserDetails user) {
 
@@ -106,6 +108,8 @@ public class UserAccountController {
         UserAccountDetailResponseDTO response = userAccountService.getUserAccountDetail(userId, acctNo);
 
         // 성공 응답 반환
-        return ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response);
+        return ResponseEntity
+                .status(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.GET_USER_ACCOUNT_DETAIL_SUCCESS, response));
     }
 }
