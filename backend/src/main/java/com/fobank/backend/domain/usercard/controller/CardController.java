@@ -33,8 +33,8 @@ public class CardController {
         List<AvailableUserCardResponseDTO> response = cardService.getAvailableCards(userId);
 
         return ResponseEntity
-                .status(SuccessCode.USER_ACCOUNT_AVAILABLE.getHttpStatus())
-                .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_AVAILABLE, response));
+                .status(SuccessCode.USER_CARD_AVAILABLE.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_AVAILABLE, response));
     }
 
     @Operation(
