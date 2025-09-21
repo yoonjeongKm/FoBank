@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-export default function CommonLayout() {
+export default function UserLayout() {
   return (
     <Stack>
       <Stack.Screen
@@ -8,6 +8,13 @@ export default function CommonLayout() {
         options={{
           headerShown: false,
           title: '핸드폰 인증 화면',
+        }}
+      />
+      <Stack.Screen
+        name="LanguageSelectPage"
+        options={{
+          headerShown: false,
+          title: '서비스 언어 선택 화면',
         }}
       />
     </Stack>

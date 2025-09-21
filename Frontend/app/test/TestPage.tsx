@@ -127,6 +127,9 @@ export default function TestPage() {
         <Pressable onPress={() => router.push('/common/SplashPage')}>
           <Text className="text-blue-500">스플래시페이지로 이동</Text>
         </Pressable>
+        <Pressable onPress={() => router.push('/common/OnboardingPage')}>
+          <Text className="text-blue-500">회원가입 페이지로 이동</Text>
+        </Pressable>
       </ScrollView>
 
       {/* 아이콘이 있는 모달 예시 */}
