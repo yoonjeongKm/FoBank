@@ -53,18 +53,18 @@ export default function SetPrimaryItemModal({
     >
       {/* 현재 주 계좌/카드 */}
       <View className="mb-4 rounded-md bg-customGray3 px-3 py-2">
-        <Text className="font-bold text-black">Current Primary</Text>
+        <Text className="body-sm-bold">Current Primary</Text>
         <Text className="text-customGray1">
           {currentPrimary.nick ?? currentPrimary.name} ({currentPrimary.id})
         </Text>
       </View>
 
       {/* 선택된 계좌/카드 */}
-      <View className="mb-4 rounded-md bg-customGray3 px-3 py-2">
-        <Text className="font-bold text-black">
+      <View className="mb-4 rounded-lg border border-primaryBlue1 bg-primaryBlue1/10 px-4 py-3">
+        <Text className="text-primaryBlue1 body-sm-bold">
           Selected {type === 'ACCOUNT' ? 'Account' : 'Card'}
         </Text>
-        <Text className="text-customGray1">
+        <Text className="mt-1 text-customGray1">
           {targetItem.nick ?? targetItem.name} ({targetItem.id})
         </Text>
       </View>

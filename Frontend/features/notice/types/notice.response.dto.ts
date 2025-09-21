@@ -47,13 +47,13 @@ export interface NoticeDetailResponse {
   message: string;
   data: {
     noticeId: number;
-    title: string;
-    smrText: string | null;
-    contentText: string | null;
-    noticeCreatedAt: string;
-    updatedAt: string | null;
     ctgId: number;
     ctgNm: string;
+    title: string;
+    smryText: string | null;
+    contentMd: string | null;
+    noticeCreatedAt: string;
+    noticeUpdatedAt: string | null;
     srcUrl: string;
     attchCnt: number;
     attchList: Attachment[] | null;
