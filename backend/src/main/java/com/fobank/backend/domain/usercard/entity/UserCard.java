@@ -1,4 +1,4 @@
-package com.fobank.backend.domain.card.entity;
+package com.fobank.backend.domain.usercard.entity;
 
 import com.fobank.backend.domain.cardproduct.entity.CardProduct;
 import com.fobank.backend.domain.user.entity.User;
@@ -7,8 +7,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-
-import java.time.Instant;
 
 @Getter
 @Setter
