@@ -16,6 +16,7 @@ public enum SuccessCode {
     NOTICE_DETAIL_RETRIEVED(200, HttpStatus.OK, "공지사항 상세 내용을 성공적으로 불러왔습니다."),
     NOTICE_DELETED(200, HttpStatus.OK, "공지글이 삭제되었습니다."),
     CARD_PRODUCT(200,HttpStatus.OK, "카드 상품 목록을 정상적으로 불러왔습니다."),
+    CARD_PRODUCT_DETAIL(200,HttpStatus.OK, "카드 상품 상세 정보를 정상적으로 불러왔습니다."),
 
 
     USER_ACCOUNT_LIST(200,HttpStatus.OK, "사용자 계좌 목록 조회 성공"),

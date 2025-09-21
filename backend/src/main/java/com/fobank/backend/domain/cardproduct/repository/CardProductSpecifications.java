@@ -39,7 +39,7 @@ public class CardProductSpecifications {
                 }
 
                 if (criteria.hasRate()) {
-                    Path<BigDecimal> ratePath = benefitsJoin.get("dscontRate");
+                    Path<BigDecimal> ratePath = benefitsJoin.get("dscntRate");
                     predicate = cb.and(predicate,
                             cb.greaterThanOrEqualTo(ratePath, criteria.getDscntRateMin()));
                 }
