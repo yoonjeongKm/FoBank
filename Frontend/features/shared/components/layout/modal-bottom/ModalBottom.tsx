@@ -25,7 +25,6 @@ function ModalBottom({
       <View className="flex-1 justify-end">
         {/* 백드롭 */}
         {showBackdrop && <Pressable onPress={onClose} className="absolute inset-0 bg-black/50" />}
-
         {/* 모달 본문 (KeyboardAvoidingView로 감싸기) */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'position' : undefined}
