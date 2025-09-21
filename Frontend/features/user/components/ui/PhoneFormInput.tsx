@@ -38,7 +38,7 @@ export default function PhoneFormInput({
         `}
         value={value} // 입력값
         onChangeText={onChangeText} // 값 변경 핸들러
-        placeholder={placeholder} // placeholder (기본은 '휴대폰 번호 입력')
+        placeholder={placeholder} // placeholder ('휴대폰 번호 입력')
         keyboardType={keyboardType} // 키보드 타입 (기본은 phone-pad)
         {...rest} // 나머지 props 전달
       />
