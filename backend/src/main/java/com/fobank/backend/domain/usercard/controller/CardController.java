@@ -2,10 +2,8 @@ package com.fobank.backend.domain.usercard.controller;
 
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
-import com.fobank.backend.domain.usercard.dto.CardCreateRequestDTO;
-import com.fobank.backend.domain.usercard.dto.CardCreateResponseDTO;
-import com.fobank.backend.domain.usercard.dto.CardRegisterRequestDTO;
-import com.fobank.backend.domain.usercard.dto.CardRegisterResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
+import com.fobank.backend.domain.usercard.dto.*;
 import com.fobank.backend.domain.usercard.service.CardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,12 +16,26 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Tag(name = "Card", description = "카드 관련 API")
 @RestController
 @RequestMapping("/api/users/me/cards")
 @RequiredArgsConstructor
 public class CardController {
  final CardService cardService;
+
+    @GetMapping("/available")
+    public ResponseEntity<ApiResponseDTO<List<AvailableUserCardResponseDTO>>> getAvailableCards(
+            @AuthenticationPrincipal UserDetails user) {
+
+        Long userId = Long.valueOf(user.getUsername());
+        List<AvailableUserCardResponseDTO> response = cardService.getAvailableCards(userId);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_ACCOUNT_AVAILABLE.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_ACCOUNT_AVAILABLE, response));
+    }
 
     @Operation(
             summary = "내 카드 생성",

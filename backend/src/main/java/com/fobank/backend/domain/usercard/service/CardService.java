@@ -7,10 +7,8 @@ import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
 import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
 import com.fobank.backend.domain.cardissuer.repository.CardIssuerRepository;
-import com.fobank.backend.domain.usercard.dto.CardCreateRequestDTO;
-import com.fobank.backend.domain.usercard.dto.CardCreateResponseDTO;
-import com.fobank.backend.domain.usercard.dto.CardRegisterRequestDTO;
-import com.fobank.backend.domain.usercard.dto.CardRegisterResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
+import com.fobank.backend.domain.usercard.dto.*;
 import com.fobank.backend.domain.usercard.entity.UserCard;
 import com.fobank.backend.domain.usercard.repository.CardRepository;
 import com.fobank.backend.domain.cardproduct.entity.CardProduct;
@@ -46,8 +44,56 @@ public class CardService {
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
 
-
+    private static final String  INQUIRE_CARD_LIST = "/edu/creditCard/inquireSignUpCreditCardList";
     private static final String CREATE_CARD_PATH = "/edu/creditCard/createCreditCard";
+
+    public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        String userKey = user.getUserKey();
+
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "inquireSignUpCreditCardList",
+                ssafyOpenApiConfig,
+                userKey
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+
+        Map<String, Object> apiResponse = ssafyWebClient.post()
+                .uri(INQUIRE_CARD_LIST)
+                .bodyValue(apiRequest)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                .block();
+
+        List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
+
+        if (recList == null || recList.isEmpty()) {
+            throw new IllegalStateException("SSAFY API 에서 내 카드 목록 조회가 실패하였습니다.");
+        }
+
+        List<String> existingCardNos = cardRepository.findCardNosByUserId(userId);
+
+        return recList.stream()
+                .filter(rec -> !existingCardNos.contains((String) rec.get("cardNo")))
+                .map(rec -> AvailableUserCardResponseDTO.builder()
+                        .cardNo((String) rec.get("cardNo"))
+                        .cvc((String) rec.get("cvc"))
+                        .cardUniqueNo((String) rec.get("cardUniqueNo"))
+                        .cardIssuerCode((String) rec.get("cardIssuerCode"))
+                        .cardIssuerName((String) rec.get("cardIssuerName"))
+                        .cardName((String) rec.get("cardName"))
+                        .baselinePerformance((String) rec.get("baselinePerformance"))
+                        .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
+                        .cardDescription((String) rec.get("cardDescription"))
+                        .cardExpiryDate((String) rec.get("cardExpiryDate"))
+                        .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
+                        .withdrawalDate((String) rec.get("withdrawalDate"))
+                        .build())
+                .toList();
+    }
 
     @Transactional
     public CardRegisterResponseDTO registerMyCards(Long userId, CardRegisterRequestDTO request){
