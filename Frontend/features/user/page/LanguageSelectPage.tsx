@@ -38,7 +38,7 @@ export default function LanguageSelectPage() {
   }, [agreements.length, setAgreements]);
 
   // 약관 동의 완료 후 이동할 경로
-  const nextPath = '/user/PhoneAuthPage' as const;
+  const nextPath = '/user/NameInputPage' as const;
 
   return (
     <>
