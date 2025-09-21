@@ -41,7 +41,7 @@ export default function SignupLayout({
         </View>
 
         {/* 버튼 */}
-        <View className="mb-0 mt-auto">
+        <View className="mb-6 mt-10">
           <Button
             fullWidth
             disabled={isButtonDisabled}
