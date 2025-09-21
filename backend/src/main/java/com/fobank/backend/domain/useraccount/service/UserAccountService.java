@@ -128,13 +128,13 @@ public class UserAccountService {
      * SSAFY OpenAPI에서 계좌 목록을 불러와
      * 우리 DB(user_account)에 없는 계좌들을 등록합니다.
      *
-     * @param request 사용자 계좌 등록 요청 DTO
+     * @param userId JWT 인증에서 추출한 사용자 ID
      * @return 등록된 계좌 개수
      */
     @Transactional
-    public int registerUserAccounts(RegisteredUserAccountRequestDTO request) {
+    public int registerUserAccounts(Long userId) {
         // User 조회 및 userKey 가져오기
-        User user = userRepository.findById(request.getUserId())
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
         String userKey = user.getUserKey();
 
