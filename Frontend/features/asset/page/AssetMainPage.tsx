@@ -49,6 +49,7 @@ export default function AssetMainPage() {
               <AntDesign name={'right'}></AntDesign>
             </Pressable>
           }
+          className={'pt-2'}
         >
           <View className={'flex gap-2 py-3'}>
             {accountMockData.slice(0, 5).map((accountMockDatum) => (
@@ -84,6 +85,7 @@ export default function AssetMainPage() {
               <AntDesign name={'right'} />
             </Pressable>
           }
+          className={'pt-2'}
         >
           {cardMockData.slice(0, 5).map((cardMockDatum) => (
             <Pressable
@@ -116,13 +118,44 @@ export default function AssetMainPage() {
         onClose={closeMenuModal}
         setTitle={'자산 연결하기'}
       >
-        <Pressable onPress={() => console.log(1)}>
-          <View className={'pb-3'}>
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+
+            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
+            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-account-link/MyAccountLinkPage',
+                from: 'tabs',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
             <Text>계좌 연결하기</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => console.log(3)}>
-          <View className={'py-3'}>
+
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+
+            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
+            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
+
+            router.push({
+              pathname: '/payment/VerificationPage',
+              params: {
+                successRoute: '/asset/my-card-link/MyCardLinkPage',
+                from: 'tabs',
+              },
+            });
+          }}
+        >
+          <View className="py-3">
             <Text>카드 연결하기</Text>
           </View>
         </Pressable>

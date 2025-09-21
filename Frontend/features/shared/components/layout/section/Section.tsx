@@ -14,7 +14,7 @@ export default function Section({
   childrenClassName,
 }: SectionProps) {
   return (
-    <View className={`flex border-b-8 border-backGroundColor2 p-4 ${className ?? ''}`}>
+    <View className={`flex border-b-8 border-backGroundColor2 px-4 pb-4 ${className ?? ''}`}>
       {/* 헤더 영역 */}
       {title && (
         <View className={`flex-row items-center justify-between ${titleStyleClassName ?? ''}`}>

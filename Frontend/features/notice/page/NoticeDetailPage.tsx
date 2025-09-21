@@ -1,7 +1,7 @@
 import { View, Text, Linking } from 'react-native';
 import { mockNoticeDetails } from '@/features/notice/api/noticeDetail.mock';
 import AttachmentCard from '@/features/notice/components/ui/AttachmentCard';
-import { NoticeDetailPageProps } from '@/features/notice/types/notice.props';
+import type { NoticeDetailPageProps } from '@/features/notice/types/notice.props';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
 import dayjs from 'dayjs';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
