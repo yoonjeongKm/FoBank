@@ -105,7 +105,7 @@ export default function MyAccountDetailPage({ id }: MyAccountDetailPageProps) {
             </Pressable>
           ))}
         </View>
-        <Section title="" className="px-4">
+        <Section title="" className="px-4 pt-2">
           <TransactionHistory
             groupedBills={groupedBills}
             type="account"
