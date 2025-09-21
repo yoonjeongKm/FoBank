@@ -3,32 +3,37 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PinDisplay } from '@/features/shared/components/layout/PinDisplay';
-import { Keypad } from '../components/layout/KeyPad'; 
-import { router } from 'expo-router';
+import { Keypad } from '../components/layout/KeyPad';
+import { router, Href } from 'expo-router';
 
-export default function VerificationScreen() {
+interface VerificationScreenProps {
+  onSuccessRoute: Href;
+}
+
+export default function VerificationScreen({ onSuccessRoute }: VerificationScreenProps) {
   const [pin, setPin] = useState('');
   const PIN = '111111';
   const LENGTH = 6;
 
-  const onNumberPress = useCallback((d: string) => {
-    setPin((prev) => {
-      if (prev.length >= LENGTH) return prev;
-      const next = prev + d;
+  const onNumberPress = useCallback(
+    (d: string) => {
+      setPin((prev) => {
+        if (prev.length >= LENGTH) return prev;
+        const next = prev + d;
 
-      if (next.length === LENGTH) {
-        if (next === PIN) {
-          // 성공 → QR 페이지로 이동
-          router.push('/payment/PayCompletePage');
-        } else {
-          // 실패 → 즉시 초기화
-          return '';
+        if (next.length === LENGTH) {
+          if (next === PIN) {
+            router.push(onSuccessRoute);
+          } else {
+            return '';
+          }
         }
-      }
 
-      return next;
-    });
-  }, []);
+        return next;
+      });
+    },
+    [onSuccessRoute],
+  );
 
   const onBackspace = useCallback(() => {
     setPin((p) => p.slice(0, -1));
@@ -41,11 +46,11 @@ export default function VerificationScreen() {
         <PinDisplay title="Enter the Password" value={pin} />
       </View>
 
-      {/* 하단 키패드 (반응형) */}
+      {/* 하단 키패드 */}
       <Keypad
         onNumberPress={onNumberPress}
         onBackspace={onBackspace}
-        disabled={pin.length >= LENGTH} // 6자리 찼으면 입력 잠금
+        disabled={pin.length >= LENGTH}
         className="shadow-[0px_-4px_16px_rgba(0,0,0,0.06)]"
       />
     </SafeAreaView>
