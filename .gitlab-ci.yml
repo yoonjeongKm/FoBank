@@ -1,13 +1,8 @@
-# 파이프라인 생성 조건(상단 권장)
 workflow:
   rules:
-    # MR이 생성/업데이트되면 무조건 파이프라인 생성
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    # back/develop로 직접 push해도 생성
-    - if: $CI_COMMIT_BRANCH == "back/develop"
-    # master
-    - if: $CI_COMMIT_BRANCH == "master"
-    # 그 외는 생성 안 함
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"      # MR일 때 파이프라인 생성
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^back\//   # back/* push
+    - if: $CI_COMMIT_BRANCH == "master"                      # master push
     - when: never
 
 stages: [build, deploy]
@@ -24,46 +19,43 @@ variables:
   GIT_STRATEGY: fetch
   BACKEND_DIR: "backend"
 
-# 1) 빌드 (MR에서 반드시 돌도록)
 build_be_dev:
   stage: build
   image: gradle:8.8-jdk21
-  tags: ["fobank"]           # ← 전용 러너면 꼭 필요
+  tags: ["fobank"]
   rules:
-    # MR에서 backend 변경이 있으면 빌드
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes: ["backend/**/*"]
-      when: on_success
-    # back/develop에 직접 push 시에도 backend 변경이 있으면 빌드
-    - if: '$CI_COMMIT_BRANCH == "back/develop"'
-      changes: ["backend/**/*"]
-      when: on_success
-    # 나머지는 스킵
-    - when: never
+    - if: $CI_COMMIT_BRANCH == "back/develop"
+    - if: $CI_COMMIT_BRANCH =~ /^back\//
+      when: manual
   script:
     - cd backend
     - chmod +x gradlew
     - ./gradlew clean build -x test
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - backend/build/libs/
 
-# 2) 배포 (back/develop에 push될 때만)
 deploy_be_dev:
   stage: deploy
   image: alpine:3.20
   resource_group: fobank-dev
   needs: ["build_be_dev"]
-  tags: ["fobank"]           # ← 전용 러너면 꼭 필요
+  tags: ["fobank"]
   rules:
-    - if: '$CI_COMMIT_BRANCH == "back/develop"'
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "back/develop"
       when: on_success
     - when: never
   <<: *default_ssh
-  script: |
-    CLONE_URL="${GIT_CLONE_URL}"
-    BRANCH="back/develop"
-    BE_DIR="${BACKEND_DIR}"
-    PROFILE="${SPRING_PROFILES_ACTIVE:-dev}"
-
-    ssh ${EC2_USER}@${EC2_HOST} bash -s <<EOF
+  script:
+    - >
+      CLONE_URL="${GIT_CLONE_URL}";
+      BRANCH="back/develop";
+      BE_DIR="${BACKEND_DIR}";
+      PROFILE="${SPRING_PROFILES_ACTIVE:-dev}";
+      ssh "${EC2_USER}@${EC2_HOST}" bash -s <<'EOSH'
       set -e
       if [ ! -d "/home/${EC2_USER}/FoBank/.git" ]; then
         git clone "$CLONE_URL" "/home/${EC2_USER}/FoBank"
@@ -73,7 +65,7 @@ deploy_be_dev:
       git checkout -B "$BRANCH" "origin/$BRANCH"
 
       sudo docker network create fobank-net || true
-      sudo docker build -t fobank-back:dev -f "\$BE_DIR/Dockerfile" "\$BE_DIR"
+      sudo docker build -t fobank-back:dev -f "$BE_DIR/Dockerfile" "$BE_DIR"
 
       sudo docker rm -f fobank-app-dev || true
       sudo docker run -d --name fobank-app-dev \
@@ -82,17 +74,16 @@ deploy_be_dev:
         -v /srv/fobank/backend/application.yml:/app/config/application.yml:ro \
         -v /srv/fobank/backend/keys:/app/keys:ro \
         -e SPRING_CONFIG_LOCATION=file:/app/config/application.yml \
-        -e SPRING_PROFILES_ACTIVE="\$PROFILE" \
+        -e SPRING_PROFILES_ACTIVE="$PROFILE" \
         fobank-back:dev
 
-      for i in \$(seq 1 40); do
-        code=\$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
-        [ "\$code" = "200" ] || [ "\$code" = "401" ] && echo "health OK (\$code)" && exit 0
-        echo "waiting health... (\$i/40)"
-        sleep 3
+      for i in $(seq 1 40); do
+        code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
+        [ "$code" = "200" ] || [ "$code" = "401" ] && echo "health OK ($code)" && exit 0
+        echo "waiting health... ($i/40)"; sleep 3
       done
       echo "healthcheck failed"; exit 1
-    EOF
+      EOSH
   environment:
     name: dev
-    url: http://$EC2_HOST:18081
+    url: "http://$EC2_HOST:18081"
