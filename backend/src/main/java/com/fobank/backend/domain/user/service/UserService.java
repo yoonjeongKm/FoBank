@@ -101,6 +101,7 @@ public class UserService {
                 request.getLastNm(),
                 request.getNationality(),
                 arcNoEncrypted,
+                request.getArcSerialNo(),
                 request.getArcGender(),
                 request.getArcVisaType(),
                 request.getArcIssueDate(),
@@ -208,6 +209,39 @@ public class UserService {
         user.resetPinFailCount();
         return userRepository.save(user);
     }
+
+    /**
+     * 로그아웃 처리
+     * - AccessToken을 블랙리스트에 등록하여 남은 만료 시간 동안 무효화
+     * - Redis에 저장된 RefreshToken을 삭제하여 재발급 방지
+     *
+     * @param accessToken 현재 사용 중인 AccessToken
+     * @param userId      로그아웃할 사용자 ID
+     */
+    public void logout(String accessToken, Long userId) {
+        // 1. AccessToken에서 jti(토큰 고유 식별자) 추출
+        //    - jti는 JWT의 고유 ID 값으로, 특정 토큰을 식별하는 데 사용됨
+        String jti = jwtUtil.getJti(accessToken);
+
+        // 2. AccessToken의 남은 만료 시간(ms) 계산
+        //    - 블랙리스트에 등록할 때 TTL(Time To Live)로 사용됨
+        long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
+
+        // 3. AccessToken을 블랙리스트에 등록
+        //    - Redis에 "blacklist:{jti}" 형태로 저장
+        //    - 남은 만료 시간만큼만 유지 → 만료되면 자동 삭제됨
+        redisService.blacklistToken(jti, remaining);
+        log.info("[LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
+
+        // 4. RefreshToken 삭제
+        //    - Redis에 "refresh:{userId}" 형태로 저장된 토큰 제거
+        //    - 이후 동일 사용자에 대한 RefreshToken 재사용 불가
+        redisService.deleteRefreshToken(userId);
+
+        // 5. 로그 기록
+        log.info("[LOGOUT] userId={} 로그아웃 완료 (jti={}, TTL={}ms)", userId, jti, remaining);
+    }
+
 
 }
 
