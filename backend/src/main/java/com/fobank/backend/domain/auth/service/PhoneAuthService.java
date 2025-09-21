@@ -1,10 +1,21 @@
 package com.fobank.backend.domain.auth.service;
 
+import com.fobank.backend.common.config.SolapiProperties;
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
+import com.fobank.backend.domain.auth.dto.SmsVerifyResponseDTO;
 import com.fobank.backend.domain.auth.model.PhoneAuthSession;
+import com.solapi.sdk.message.exception.SolapiEmptyResponseException;
+import com.solapi.sdk.message.exception.SolapiMessageNotReceivedException;
+import com.solapi.sdk.message.exception.SolapiUnknownException;
+import com.solapi.sdk.message.model.Message;
+import com.solapi.sdk.message.service.DefaultMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +29,10 @@ import java.util.UUID;
 public class PhoneAuthService {
 
     private final RedisTemplate<String, Object> redisTemplate;
+    private final DefaultMessageService defaultMessageService;
+    private final SolapiProperties solapiProperties;
+    private static final Duration OTP_TTL = Duration.ofMinutes(3);
+    private static final SecureRandom RND = new SecureRandom();
 
     /**
      * 핸드폰 인증 API 성공 시 Redis에 인증 정보 저장
@@ -66,4 +81,59 @@ public class PhoneAuthService {
     public void deletePhoneAuth(String tempKey) {
         redisTemplate.delete("phoneAuth:" + tempKey);
     }
+
+    public void sendSms(String phoneNo){
+        // 인증번호 생성
+        String code = generate6DigitCode();
+
+        // Redis 저장 (phoneNo를 키로, TTL 3분 부여)
+        PhoneAuthSession session = PhoneAuthSession.builder()
+                .phoneNo(phoneNo)
+                .otp(code)
+                .verified(false)
+                .build();
+        redisTemplate.opsForValue().set("phoneAuth:" + phoneNo, session, OTP_TTL);
+
+
+        // SMS 발송
+        Message message = new Message();
+        message.setFrom(solapiProperties.getFrom());
+        message.setTo(phoneNo);
+        message.setText("[FoBank] " + code + " is your verification code. Do not share it.");
+
+        try{
+            defaultMessageService.send(message);
+        } catch (SolapiMessageNotReceivedException
+                 | SolapiEmptyResponseException
+                 | SolapiUnknownException e) {
+            throw new CustomException(ErrorCode.EXTERNAL_API_ERROR, "SMS 전송 실패(Solapi)", e);
+        } catch (Exception e) {
+            throw new CustomException(ErrorCode.EXTERNAL_API_ERROR, "SMS 전송 중 알 수 없는 오류", e);
+        }
+    }
+
+    public SmsVerifyResponseDTO verifySmsCode(String phoneNo, String code) {
+        String key = "phoneAuth:" + phoneNo;
+        PhoneAuthSession session = (PhoneAuthSession) redisTemplate.opsForValue().get(key);
+
+        if (session == null || session.getOtp() == null) {
+            throw new CustomException(ErrorCode.PHONE_AUTH_EXPIRED);
+        }
+
+        if(!code.equals(session.getOtp())){
+            throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
+        }
+
+        redisTemplate.delete(key); // 재사용 방지 위해 삭제
+        return SmsVerifyResponseDTO.builder()
+                .phoneNo(phoneNo)
+                .isCorrect(true)
+                .build();
+    }
+
+    private String generate6DigitCode() {
+        // 000000~999999
+        return String.format("%06d", RND.nextInt(1_000_000));
+    }
+
 }
