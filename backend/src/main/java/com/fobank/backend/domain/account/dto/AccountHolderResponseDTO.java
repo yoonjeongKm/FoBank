@@ -13,14 +13,14 @@ import lombok.Setter;
 public class AccountHolderResponseDTO {
 
     /** 계좌번호 */
-    private String accountNo;
+    private String acctNo;
 
     /** 은행 코드 */
     private String bankCode;
 
-    /** 은행명 (영문) */
-    private String bankName;
+    /** 은행영문명 */
+    private String bankNmEn;
 
     /** 예금주명 */
-    private String userName;
+    private String acctHolder;
 }
