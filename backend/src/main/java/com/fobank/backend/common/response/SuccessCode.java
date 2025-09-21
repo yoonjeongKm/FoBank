@@ -30,6 +30,10 @@ public enum SuccessCode {
     ACCOUNT_HOLDER_INQUIRY_SUCCESS(200, HttpStatus.OK, "계좌 예금주 조회 성공"),
 
 
+    // 계좌 별칭 수정 관련
+    ACCT_NICK_UPDATE_SUCCESS(200, HttpStatus.OK, "계좌 별칭이 성공적으로 수정되었습니다."),
+
+
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
     ACCOUNT_PRODUCT_CREATED(201, HttpStatus.CREATED , "계좌 상품이 성공적으로 등록되었습니다."),
