@@ -92,7 +92,7 @@ deploy_be_dev:
         sleep 3
       done
       echo "healthcheck failed"; exit 1
-EOF
+    EOF
   environment:
     name: dev
     url: http://$EC2_HOST:18081
