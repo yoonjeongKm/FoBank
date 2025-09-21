@@ -21,6 +21,7 @@ public class SecurityWhitelist {
             "/v3/api-docs/**",
             "/swagger-ui.html",
             "/actuator/health",
+            "/api/actuator/health",
 
             //test
             "/api/cards/products",
