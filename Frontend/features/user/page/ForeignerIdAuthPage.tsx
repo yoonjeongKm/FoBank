@@ -10,6 +10,7 @@ import { useSignupStore } from '@/features/user/store/useSignupStore';
 
 import LoadingPage from '@/features/shared/page/loading/LoadingPage';
 import FoFoSvg from '@/features/shared/components/ui/FoFo/FoFo';
+import CompletePage from '@/features/shared/page/complete/CompletePage';
 
 export default function ForeignerIdAuthPage() {
   const user = useSignupStore((s) => s.user);
@@ -17,6 +18,7 @@ export default function ForeignerIdAuthPage() {
 
   const [error, setError] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false); // ✅ 성공 상태 추가
 
   /**
    * 다음 버튼 클릭 핸들러
@@ -41,14 +43,18 @@ export default function ForeignerIdAuthPage() {
 
       if (!response.data.verified) {
         setError('외국인 등록증 정보가 올바르지 않습니다.');
+        setLoading(false);
         return;
       }
       */
 
-      // (임시) 인증 성공 → 바로 VerificationPage로 이동
+      // (임시) 인증 성공 시: 로딩 → 성공 화면 → 이동
       setTimeout(() => {
         setLoading(false);
-        router.push('/payment/VerificationPage');
+        setSuccess(true); // 성공 화면 표시
+        setTimeout(() => {
+          router.push('/payment/VerificationPage'); // 2초 뒤 다음 페이지 이동
+        }, 2000);
       }, 1500);
     } catch (e) {
       console.error(e);
@@ -60,7 +66,17 @@ export default function ForeignerIdAuthPage() {
   // 로딩 화면
   if (loading) {
     return (
-      <LoadingPage content={'ooo님의 신분증이 맞는지\n 확인하고 있어요'} components={<FoFoSvg />} />
+      <LoadingPage
+        content={'ooo님의 신분증이 맞는지\n 확인하고 있어요'}
+        components={<FoFoSvg />}
+      />
+    );
+  }
+
+  // 성공 화면
+  if (success) {
+    return (
+      <CompletePage content={'ooo님의 신분증을\n 모두 확인했어요.'} />
     );
   }
 

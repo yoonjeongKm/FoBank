@@ -1,42 +1,55 @@
 import { TextInput, View, Text } from 'react-native';
+import React, { useState, useEffect } from 'react';
 
 interface NameFormInputProps {
-  lastName: string; // 성
-  middleName: string; // 중간 이름
-  firstName: string; // 이름
+  lastName: string;
+  middleName: string;
+  firstName: string;
   onChangeLastName: (text: string) => void;
   onChangeMiddleName: (text: string) => void;
   onChangeFirstName: (text: string) => void;
-  required?: boolean; // 필수 여부 (Last, First Name 기준)
-  errorMessage?: string; // 에러 메시지 (추가적인 공통 에러)
+  onValidityChange?: (isValid: boolean) => void; // ✅ 부모로 유효성 전달
+  required?: boolean;
+  errorMessage?: string;
 }
 
 export default function NameFormInput({
-  lastName,
-  middleName,
-  firstName,
-  onChangeLastName,
-  onChangeMiddleName,
-  onChangeFirstName,
-  required = false,
-  errorMessage,
-}: NameFormInputProps) {
-  // 영어 알파벳 검사 (정규식)
+                                        lastName,
+                                        middleName,
+                                        firstName,
+                                        onChangeLastName,
+                                        onChangeMiddleName,
+                                        onChangeFirstName,
+                                        onValidityChange,
+                                        required = false,
+                                        errorMessage,
+                                      }: NameFormInputProps) {
+  const [touched, setTouched] = useState({
+    last: false,
+    middle: false,
+    first: false,
+  });
+
   const isEnglish = (value: string) => /^[a-zA-Z]*$/.test(value);
 
-  // Last Name 유효성 검사
   const lastNameError =
     (required && !lastName.trim() && 'Last Name is required.') ||
     (!isEnglish(lastName) && 'Only English letters are allowed.');
 
-  // First Name 유효성 검사
   const firstNameError =
     (required && !firstName.trim() && 'First Name is required.') ||
     (!isEnglish(firstName) && 'Only English letters are allowed.');
 
-  // Middle Name은 필수 아님 → 영어 검사만 적용
   const middleNameError =
     middleName && !isEnglish(middleName) ? 'Only English letters are allowed.' : null;
+
+  // ✅ 모든 필드 유효성 체크
+  const isValid = !lastNameError && !firstNameError && !middleNameError;
+
+  // 부모에 유효성 상태 전달
+  useEffect(() => {
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   return (
     <View className="w-full">
@@ -48,14 +61,15 @@ export default function NameFormInput({
         <TextInput
           className={`
             rounded-lg border p-3 text-black body-sm-medium
-            ${lastNameError ? 'border-errorColor' : 'border-customGray1'}
+            ${touched.last && lastNameError ? 'border-errorColor' : 'border-customGray1'}
           `}
           placeholder="Kim"
           placeholderTextColor="#8C8C8C"
           value={lastName}
           onChangeText={onChangeLastName}
+          onBlur={() => setTouched((prev) => ({ ...prev, last: true }))} // ✅ 터치 상태 기록
         />
-        {lastNameError && (
+        {touched.last && lastNameError && (
           <Text className="mt-1 text-errorColor body-xxs-medium">{lastNameError}</Text>
         )}
       </View>
@@ -68,14 +82,15 @@ export default function NameFormInput({
         <TextInput
           className={`
             rounded-lg border p-3 text-black body-sm-medium
-            ${middleNameError ? 'border-errorColor' : 'border-customGray1'}
+            ${touched.middle && middleNameError ? 'border-errorColor' : 'border-customGray1'}
           `}
           placeholder="Marie"
           placeholderTextColor="#8C8C8C"
           value={middleName}
           onChangeText={onChangeMiddleName}
+          onBlur={() => setTouched((prev) => ({ ...prev, middle: true }))}
         />
-        {middleNameError && (
+        {touched.middle && middleNameError && (
           <Text className="mt-1 text-errorColor body-xxs-medium">{middleNameError}</Text>
         )}
       </View>
@@ -88,20 +103,21 @@ export default function NameFormInput({
         <TextInput
           className={`
             rounded-lg border p-3 text-black body-sm-medium
-            ${firstNameError ? 'border-errorColor' : 'border-customGray1'}
+            ${touched.first && firstNameError ? 'border-errorColor' : 'border-customGray1'}
           `}
           placeholder="Yuna"
           placeholderTextColor="#8C8C8C"
           value={firstName}
           onChangeText={onChangeFirstName}
+          onBlur={() => setTouched((prev) => ({ ...prev, first: true }))}
         />
-        {firstNameError && (
+        {touched.first && firstNameError && (
           <Text className="mt-1 text-errorColor body-xxs-medium">{firstNameError}</Text>
         )}
       </View>
 
-      {/* 공통 에러 메시지 (추가적인 에러 처리용) */}
-      {errorMessage && !lastNameError && !firstNameError && (
+      {/* 공통 에러 메시지 */}
+      {errorMessage && isValid && (
         <Text className="mt-2 text-errorColor body-xxs-medium">{errorMessage}</Text>
       )}
     </View>

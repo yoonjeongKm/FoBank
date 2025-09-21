@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import AssetLinkPage from '@/features/user/page/AssetLinkPage';
 
 export default function UserLayout() {
   return (
@@ -38,6 +39,21 @@ export default function UserLayout() {
           title: '외국인 등록증 인증 화면',
         }}
       />
+      <Stack.Screen
+        name="AssetLinkPage"
+        options={{
+          headerShown: false,
+          title: '자산 연결 사작 화면',
+        }}
+      />
+      <Stack.Screen
+        name="ConnectAllAssetsPage"
+        options={{
+          headerShown: false,
+          title: '나의 자산 리스트, 주계좌 주카드 선택',
+        }}
+      />
     </Stack>
+
   );
 }
