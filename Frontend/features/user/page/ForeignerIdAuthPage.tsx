@@ -1,32 +1,70 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
+
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import ForeignerRegFormInput from '@/features/user/components/ui/ForeignerRegFormInput';
 import { useSignupStore } from '@/features/user/store/useSignupStore';
+// import { verifyForeignerId } from '@/features/user/api/foreignerId.api';
+// import type { ForeignerIdVerifyResponse } from '@/features/user/types/foreignerId.response.dto';
+
+import LoadingPage from '@/features/shared/page/loading/LoadingPage';
+import FoFoSvg from '@/features/shared/components/ui/FoFo/FoFo';
 
 export default function ForeignerIdAuthPage() {
   const user = useSignupStore((s) => s.user);
   const setUserField = useSignupStore((s) => s.setUserField);
 
   const [error, setError] = useState<string | undefined>(undefined);
+  const [loading, setLoading] = useState(false);
 
-  const handleNext = () => {
+  /**
+   * 다음 버튼 클릭 핸들러
+   */
+  const handleNext = async () => {
     if (!user.arcNo || !user.arcIssueDate) {
       setError('외국인등록번호와 발급일자는 필수입니다.');
       return;
     }
     setError(undefined);
 
-    console.log('입력된 외국인 등록증:', {
-      arcNo: user.arcNo,
-      issueDate: user.arcIssueDate,
-      serialNo: user.arcSerialNo,
-    });
+    setLoading(true);
 
-    // router.push('/user/PasswordInputPage');
+    try {
+      // TODO: 추후 실제 API 연동 시 주석 해제
+      /*
+      const response: ForeignerIdVerifyResponse = await verifyForeignerId({
+        arcNo: user.arcNo,
+        arcIssueDate: user.arcIssueDate,
+        arcSerialNo: user.arcSerialNo,
+      });
+
+      if (!response.data.verified) {
+        setError('외국인 등록증 정보가 올바르지 않습니다.');
+        return;
+      }
+      */
+
+      // (임시) 인증 성공 → 바로 VerificationPage로 이동
+      setTimeout(() => {
+        setLoading(false);
+        router.push('/payment/VerificationPage');
+      }, 1500);
+    } catch (e) {
+      console.error(e);
+      setError('인증 중 오류가 발생했습니다.');
+      setLoading(false);
+    }
   };
 
+  // 로딩 화면
+  if (loading) {
+    return (
+      <LoadingPage content={'ooo님의 신분증이 맞는지\n 확인하고 있어요'} components={<FoFoSvg />} />
+    );
+  }
+
+  // 기본 입력 화면
   return (
     <SignupLayout
       title="외국인 등록증 정보를 입력해주세요"
@@ -35,7 +73,7 @@ export default function ForeignerIdAuthPage() {
       }
       buttonText="신분증 인증하기"
       onPress={handleNext}
-        isButtonDisabled={!user.arcNo || !user.arcIssueDate}
+      isButtonDisabled={!user.arcNo || !user.arcIssueDate}
     >
       <View className="mt-4 space-y-4">
         <ForeignerRegFormInput
