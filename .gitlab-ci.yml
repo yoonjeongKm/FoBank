@@ -45,28 +45,41 @@ deploy_be_dev:
   needs: ["build_be_dev"]
   tags: ["fobank"]
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "back/develop"
+    - if: '$CI_COMMIT_BRANCH == "back/develop"'
       when: on_success
     - when: never
   <<: *default_ssh
   script:
-    - >
-      CLONE_URL="${GIT_CLONE_URL}";
-      BRANCH="back/develop";
-      BE_DIR="${BACKEND_DIR}";
-      PROFILE="${SPRING_PROFILES_ACTIVE:-dev}";
-      ssh "${EC2_USER}@${EC2_HOST}" bash -s <<'EOSH'
+    - |
       set -e
-      if [ ! -d "/home/${EC2_USER}/FoBank/.git" ]; then
-        git clone "$CLONE_URL" "/home/${EC2_USER}/FoBank"
+
+      # 로컬(러너)에서 값 확정
+      CLONE_URL="${GIT_CLONE_URL}"
+      BRANCH="back/develop"
+      BE_DIR="${BACKEND_DIR}"
+      PROFILE="${SPRING_PROFILES_ACTIVE:-dev}"
+
+      # 원격에 환경변수로 넘겨주고 bash 스크립트 실행
+      ssh -o StrictHostKeyChecking=no "${EC2_USER}@${EC2_HOST}" \
+        "CLONE_URL='${CLONE_URL}' BRANCH='${BRANCH}' BE_DIR='${BE_DIR}' PROFILE='${PROFILE}'" \
+        'bash -s' <<'EOF'
+      set -euo pipefail
+
+      # 레포 동기화
+      if [ ! -d "$HOME/FoBank/.git" ]; then
+        git clone "${CLONE_URL}" "$HOME/FoBank"
       fi
-      cd "/home/${EC2_USER}/FoBank"
-      git fetch origin "$BRANCH"
-      git checkout -B "$BRANCH" "origin/$BRANCH"
+      cd "$HOME/FoBank"
+      git fetch origin "${BRANCH}"
+      git checkout -B "${BRANCH}" "origin/${BRANCH}"
 
+      # 도커 네트워크
       sudo docker network create fobank-net || true
-      sudo docker build -t fobank-back:dev -f "$BE_DIR/Dockerfile" "$BE_DIR"
 
+      # 이미지 빌드
+      sudo docker build -t fobank-back:dev -f "${BE_DIR}/Dockerfile" "${BE_DIR}"
+
+      # 재가동
       sudo docker rm -f fobank-app-dev || true
       sudo docker run -d --name fobank-app-dev \
         --network fobank-net \
@@ -74,16 +87,19 @@ deploy_be_dev:
         -v /srv/fobank/backend/application.yml:/app/config/application.yml:ro \
         -v /srv/fobank/backend/keys:/app/keys:ro \
         -e SPRING_CONFIG_LOCATION=file:/app/config/application.yml \
-        -e SPRING_PROFILES_ACTIVE="$PROFILE" \
+        -e SPRING_PROFILES_ACTIVE="${PROFILE}" \
         fobank-back:dev
 
+      # 헬스체크(200/401 허용)
       for i in $(seq 1 40); do
         code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18081/actuator/health || true)
-        [ "$code" = "200" ] || [ "$code" = "401" ] && echo "health OK ($code)" && exit 0
+        if [ "$code" = "200" ] || [ "$code" = "401" ]; then
+          echo "health OK ($code)"; exit 0
+        fi
         echo "waiting health... ($i/40)"; sleep 3
       done
       echo "healthcheck failed"; exit 1
-      EOSH
+      EOF
   environment:
     name: dev
-    url: "http://$EC2_HOST:18081"
+    url: http://$EC2_HOST:18081
