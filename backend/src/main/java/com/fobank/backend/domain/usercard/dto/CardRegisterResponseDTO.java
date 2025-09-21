@@ -1,4 +1,4 @@
-package com.fobank.backend.domain.card.dto;
+package com.fobank.backend.domain.usercard.dto;
 
 import lombok.Builder;
 import lombok.Getter;

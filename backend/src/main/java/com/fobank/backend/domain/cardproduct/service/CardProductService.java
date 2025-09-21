@@ -13,6 +13,8 @@ import com.fobank.backend.domain.cardproduct.repository.CardProductRepository;
 import com.fobank.backend.domain.cardproduct.repository.CardProductSpecifications;
 import com.fobank.backend.domain.category.entity.Category;
 import com.fobank.backend.domain.category.repository.CategoryRepository;
+import com.fobank.backend.domain.usercard.dto.CardCreateRequestDTO;
+import com.fobank.backend.domain.usercard.dto.CardCreateResponseDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;

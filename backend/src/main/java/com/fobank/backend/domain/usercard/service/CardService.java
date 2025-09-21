@@ -1,14 +1,16 @@
-package com.fobank.backend.domain.card.service;
+package com.fobank.backend.domain.usercard.service;
 
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
-import com.fobank.backend.domain.card.dto.CardRegisterRequestDTO;
-import com.fobank.backend.domain.card.dto.CardRegisterResponseDTO;
-import com.fobank.backend.domain.card.entity.UserCard;
-import com.fobank.backend.domain.card.repository.CardRepository;
+import com.fobank.backend.domain.usercard.dto.CardCreateRequestDTO;
+import com.fobank.backend.domain.usercard.dto.CardCreateResponseDTO;
+import com.fobank.backend.domain.usercard.dto.CardRegisterRequestDTO;
+import com.fobank.backend.domain.usercard.dto.CardRegisterResponseDTO;
+import com.fobank.backend.domain.usercard.entity.UserCard;
+import com.fobank.backend.domain.usercard.repository.CardRepository;
 import com.fobank.backend.domain.cardproduct.entity.CardProduct;
 import com.fobank.backend.domain.cardproduct.repository.CardProductRepository;
 import com.fobank.backend.domain.user.entity.User;
@@ -169,6 +171,75 @@ public class CardService {
         }
         return result;
 
+    }
+
+    @Transactional
+    public CardCreateResponseDTO createMyCards(Long userId, CardCreateRequestDTO request){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        String userKey = user.getUserKey();
+
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "createCreditCard",
+                ssafyOpenApiConfig,
+                userKey
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+        apiRequest.put("cardUniqueNo", request.getCardUniqueNo());
+        apiRequest.put("withdrawalAccountNo", request.getWthdAcctNo());
+        apiRequest.put("withdrawalDate", request.getWthdDate());
+
+        Map<String, Object> apiResponse = ssafyWebClient.post()
+                .uri(CREATE_CARD_PATH)
+                .bodyValue(apiRequest)
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                .block();
+
+        Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+        if (rec == null || rec.isEmpty()) {
+            throw new IllegalStateException("SSAFY API 에서 카드 생성이 실패하였습니다.");
+        }
+
+        // 1. CardProduct 조회
+        CardProduct cardProduct = cardProductRepository.findByCardUniqueNo(request.getCardUniqueNo())
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_PRODUCT_NOT_FOUND));
+
+        // 2. UserAccount 조회
+        UserAccount acct = userAccountRepository.findByAcctNo(request.getWthdAcctNo())
+                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        // 3. UserCard 엔티티 생성 및 저장
+        UserCard userCard = UserCard.builder()
+                .user(user)
+                .acct(acct)
+                .cardPrd(cardProduct)
+                .cardNo((String) rec.get("cardNo"))
+                .wthdDate((String) rec.get("withdrawalDate"))
+                .cardNick(request.getCardNick())
+                .cvc((String) rec.get("cvc"))
+                .build();
+
+        cardRepository.save(userCard);
+
+
+        return CardCreateResponseDTO.builder()
+                .cardNo((String) rec.get("cardNo"))
+                .cvc((String) rec.get("cvc"))
+                .cardUniqueNo((String) rec.get("cardUniqueNo"))
+                .cardIssuerCode((String) rec.get("cardIssuerCode"))
+                .cardIssuerName((String) rec.get("cardIssuerName"))
+                .cardName((String) rec.get("cardName"))
+                .baselinePerformance((String) rec.get("baselinePerformance"))
+                .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
+                .cardDescription((String) rec.get("cardDescription"))
+                .cardExpiryDate((String) rec.get("cardExpiryDate"))
+                .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
+                .withdrawalDate((String) rec.get("withdrawalDate"))
+                .build();
     }
 
 }
