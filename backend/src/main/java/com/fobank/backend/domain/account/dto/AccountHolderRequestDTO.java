@@ -20,5 +20,5 @@ public class AccountHolderRequestDTO {
     /** 계좌번호 */
     @NotBlank(message = "계좌번호는 필수입니다.")
     @Size(max = 60, message = "계좌번호는 60자를 초과할 수 없습니다.")
-    private String accountNo;
+    private String acctNo;
 }

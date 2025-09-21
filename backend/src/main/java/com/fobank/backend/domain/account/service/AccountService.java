@@ -67,7 +67,7 @@ public class AccountService {
 
         Map<String, Object> apiRequest = new HashMap<>();
         apiRequest.put("Header", header);
-        apiRequest.put("accountNo", request.getAccountNo());
+        apiRequest.put("accountNo", request.getAcctNo());
 
         try {
             Map<String, Object> apiResponse = ssafyWebClient.post()
@@ -97,10 +97,10 @@ public class AccountService {
 
             // 5. 성공 응답 생성 (우리 DB의 은행 영문명 사용)
             return AccountHolderResponseDTO.builder()
-                    .accountNo(accountNo)
+                    .acctNo(accountNo)
                     .bankCode(actualBankCode)
-                    .bankName(requestedBank.getBankNmEn()) // 우리 DB의 영문명 사용
-                    .userName(userName)
+                    .bankNmEn(requestedBank.getBankNmEn()) // 우리 DB의 영문명 사용
+                    .acctHolder(userName)
                     .build();
 
         } catch (WebClientResponseException e) {
