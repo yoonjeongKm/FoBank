@@ -2,11 +2,11 @@ import { Entypo } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { category } from '@/features/notice/constants/category';
+import { categories } from '@/features/notice/constants/categories';
 
 import type { TagProps } from './Tag.types';
 
-const categorys = category;
+const categorys = categories;
 
 export function Tag({ text, cancel, onCancel }: TagProps) {
   return (

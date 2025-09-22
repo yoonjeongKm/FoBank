@@ -16,7 +16,7 @@ export interface CardProduct {
   cardPrdNm: string;
   cardPrdDscrpt: string | null;
   baselinePerformance: string | null;
-  cardPrdLogoUrl: ImageSourcePropType | null;
+  cardPrdLogoUrl: string | null;
   createAvailability: boolean;
   cardCreateUrl: string | null;
   cardIssuerNmEn: string | null;
