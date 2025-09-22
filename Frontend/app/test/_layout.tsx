@@ -9,6 +9,12 @@ export default function TestLayout() {
           title: '테스트 화면',
         }}
       />
+      <Stack.Screen
+        name="TestLoginPage"
+        options={{
+          title: '로그인 테스트 화면',
+        }}
+      />
     </Stack>
   );
 }

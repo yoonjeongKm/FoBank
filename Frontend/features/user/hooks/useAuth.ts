@@ -1,6 +1,6 @@
 import { loginPin, signup } from '../api/auth.api';
 import type { PinLoginRequest, SignupRequest } from '../types/auth.request.dto';
-import { useAuthStore } from '@/store/auth.store';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 /**
  * PIN 로그인 처리
