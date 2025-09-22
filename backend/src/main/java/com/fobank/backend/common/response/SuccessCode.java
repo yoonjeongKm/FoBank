@@ -41,6 +41,7 @@ public enum SuccessCode {
 
     //계좌 거래내역 관련
     TRANSACTION_HISTORY_SUCCESS(200, HttpStatus.OK, "계좌 거래내역 목록 조회 성공"),
+    TRANSACTION_DETAIL_SUCCESS(200, HttpStatus.OK, "거래 내역 상세 조회 성공"),
 
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
