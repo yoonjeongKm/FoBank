@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@Tag(name = "User", description = "유저 관련 API")
+@Tag(name = "User", description = "일반 사용자 관련 API")
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
@@ -35,9 +35,9 @@ public class UserController {
             summary = "회원가입",
             description = "신규 사용자를 등록합니다. " +
                     "가입 과정에서 휴대폰 본인인증을 확인하고, PIN 코드를 해시화하여 저장합니다. " +
-                    "회원 정보 저장이 완료되면 AccessToken과 RefreshToken을 발급하며, " +
-                    "RefreshToken은 Redis에 만료 시간(TTL)과 함께 저장됩니다. " +
-                    "응답으로는 토큰 정보와 더불어 마스킹 처리된 사용자 정보가 반환됩니다."
+                    "회원 정보 저장 완료 후 AccessToken과 RefreshToken을 발급하며, " +
+                    "RefreshToken은 Redis에 TTL과 함께 저장됩니다. " +
+                    "응답에는 토큰 정보와 마스킹 처리된 사용자 정보가 포함됩니다."
     )
     @PostMapping("/signup")
     public ApiResponseDTO<?> signup(@RequestBody SignupRequestDTO request) {
@@ -64,8 +64,9 @@ public class UserController {
     @Operation(
             summary = "PIN 코드 로그인",
             description = "PIN 코드를 검증하여 로그인합니다. " +
-                    "JWT가 없으면 신규 토큰 발급, 만료된 경우 재발급, " +
-                    "유효한 경우 단순 성공 응답을 반환합니다."
+                    "- JWT 없음 → 신규 토큰 발급\n" +
+                    "- JWT 만료 → 토큰 재발급\n" +
+                    "- JWT 유효 → 단순 성공 응답 반환"
     )
     @PostMapping("/login")
     public ApiResponseDTO<?> loginPin(
@@ -76,7 +77,6 @@ public class UserController {
             )
             @RequestHeader(value = "Authorization", required = false) String authorization,
 
-            @Parameter(description = "PIN 코드 요청 DTO", required = true)
             @Valid @RequestBody PinAuthRequestDTO request) {
 
         User user = userService.loginPin(request.getPinCode(), authorization, request.getTempKey());
