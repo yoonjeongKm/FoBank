@@ -10,7 +10,7 @@ public class CardPaymentResponseDTO {
     private String cardNo;
 
     @Schema(description = "가맹점명", example = "oo주유소")
-    private String mchtCtgNm;
+    private String mchtNm;
 
     @Schema(description = "거래금액", example = "70000")
     private String cardTxntBalance;

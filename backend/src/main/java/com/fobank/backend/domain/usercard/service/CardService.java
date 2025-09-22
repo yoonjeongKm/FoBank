@@ -13,6 +13,8 @@ import com.fobank.backend.domain.cardproduct.entity.Benefit;
 import com.fobank.backend.domain.cardproduct.repository.BenefitRepository;
 import com.fobank.backend.domain.category.entity.Category;
 import com.fobank.backend.domain.category.repository.CategoryRepository;
+import com.fobank.backend.domain.merchant.entity.Merchant;
+import com.fobank.backend.domain.merchant.repository.MerchantRepository;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
 import com.fobank.backend.domain.usercard.dto.*;
 import com.fobank.backend.domain.usercard.entity.CardTransaction;
@@ -35,6 +37,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -62,6 +65,7 @@ public class CardService {
     private static final String INQUIRE_CARD_LIST = "/edu/creditCard/inquireSignUpCreditCardList";
     private static final String CREATE_CARD_PATH = "/edu/creditCard/createCreditCard";
     private static final String CREATE_CARD_TRANSACTION = "/edu/creditCard/createCreditCardTransaction";
+    private final MerchantRepository merchantRepository;
 
     public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
         User user = userRepository.findById(userId)
@@ -346,30 +350,26 @@ public class CardService {
                 ).toList())
                 .build();
     }
+/*
 
-
-    @Transactional
-    public CardPaymentResponseDTO createPayments(Long userId,CardPaymentRequestDTO request){
-        User user = userRepository.findById(userId)
+User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         String userKey = user.getUserKey();
 
         SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
-                "createCreditCardTransaction",
+                "createCreditCard",
                 ssafyOpenApiConfig,
                 userKey
         );
 
         Map<String, Object> apiRequest = new HashMap<>();
         apiRequest.put("Header", header);
-        apiRequest.put("cardNo", request.getCardNo());
-        apiRequest.put("cvc", request.getCvc());
-        apiRequest.put("merchantId", request.getMchtId());
-        apiRequest.put("paymentBalance", request.getCardTxntBalance());
-
+        apiRequest.put("cardUniqueNo", request.getCardUniqueNo());
+        apiRequest.put("withdrawalAccountNo", request.getWthdAcctNo());
+        apiRequest.put("withdrawalDate", request.getWthdDate());
 
         Map<String, Object> apiResponse = ssafyWebClient.post()
-                .uri(CREATE_CARD_TRANSACTION)
+                .uri(CREATE_CARD_PATH)
                 .bodyValue(apiRequest)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
@@ -381,45 +381,113 @@ public class CardService {
             throw new IllegalStateException("SSAFY API 에서 카드 생성이 실패하였습니다.");
         }
 
+        CardIssuer cardIssuer = cardIssuerRepository.findByCardIssuerCode((String) rec.get("cardIssuerCode"))
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_ISSUER_NOT_FOUND));
 
-        Map<String, Object> recHeader = (Map<String, Object>) rec.get("Header");
-
-        String transactionUniqueNo = String.valueOf(rec.get("transactionUniqueNo"));
-        String categoryCode = String.valueOf(rec.get("categoryId"));
-        String categoryName = String.valueOf(rec.get("categoryName"));
-        String merchantId = String.valueOf(rec.get("merchantId"));
-        String merchantName = String.valueOf(rec.get("merchantName"));
-        String transactionDate = String.valueOf(rec.get("transactionDate"));
-        String paymentBalance = String.valueOf(rec.get("paymentBalance"));
-
-
-
-        // 6) UserCard 조회
-        UserCard userCard = cardRepository.findByUser_UserIdAndCardNo(userId, request.getCardNo())
-                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
-
-        // 7) Category 조회
-        Category category = categoryRepository.findByCtgCode(categoryCode)
-                .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
-
-        CardTransaction cardTransaction = CardTransaction.builder()
-                .card(userCard)
-                .category(category)
-                .cardTxntUniqueNo(Long.parseLong(transactionUniqueNo))
-                .cardTxntBalance(Long.parseLong(paymentBalance))
-                .cardBillStatementsStatus(false)
-                .cardTxntCreatedAt(Instant.now())
+        return CardCreateResponseDTO.builder()
+                .cardNo((String) rec.get("cardNo"))
+                .cvc((String) rec.get("cvc"))
+                .cardUniqueNo((String) rec.get("cardUniqueNo"))
+                .cardIssuerCode((String) rec.get("cardIssuerCode"))
+//                .cardIssuerName((String) rec.get("cardIssuerName"))
+                .cardIssuerName(cardIssuer.getCardIssuerNmEn())
+                .cardName((String) rec.get("cardName"))
+                .baselinePerformance((String) rec.get("baselinePerformance"))
+                .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
+                .cardDescription((String) rec.get("cardDescription"))
+                .cardExpiryDate((String) rec.get("cardExpiryDate"))
+                .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
+                .withdrawalDate((String) rec.get("withdrawalDate"))
                 .build();
+ */
 
-        CardTransaction saved = cardTransactionRepository.save(cardTransaction);
+    @Transactional
+    public CardPaymentResponseDTO createPayments(Long userId,CardPaymentRequestDTO request){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        String userKey = user.getUserKey();
 
-        // 9) 응답 DTO 구성
-        return CardPaymentResponseDTO.builder()
-                .cardNo(userCard.getCardNo())
-                .mchtCtgNm(category.getCtgNm())
-                .cardTxntBalance(String.valueOf(saved.getCardTxntBalance()))
-                .cardTxntCreatedAt(saved.getCardTxntCreatedAt().toString())
-                .build();
+        try{
+            SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                    "createCreditCardTransaction",
+                    ssafyOpenApiConfig,
+                    userKey
+            );
+
+            Merchant merchant = merchantRepository.findById(Long.valueOf(request.getMchtId()))
+                    .orElseThrow(() -> new CustomException(ErrorCode.MERCHANT_NOT_FOUND));
+
+
+
+            Map<String, Object> apiRequest = new HashMap<>();
+            apiRequest.put("Header", header);
+            apiRequest.put("cardNo", request.getCardNo());
+            apiRequest.put("cvc", request.getCvc());
+            apiRequest.put("merchantId", merchant.getMchtUniqueaNo());
+            apiRequest.put("paymentBalance", request.getCardTxntBalance());
+
+
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri(CREATE_CARD_TRANSACTION)
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+            if (rec == null || rec.isEmpty()) {
+                throw new IllegalStateException("SSAFY API 에서 카드 생성이 실패하였습니다.");
+            }
+
+
+            Map<String, Object> recHeader = (Map<String, Object>) rec.get("Header");
+
+            String transactionUniqueNo = String.valueOf(rec.get("transactionUniqueNo"));
+            String categoryCode = String.valueOf(rec.get("categoryId"));
+            String categoryName = String.valueOf(rec.get("categoryName"));
+            String merchantId = String.valueOf(rec.get("merchantId"));
+            String merchantName = String.valueOf(rec.get("merchantName"));
+            String transactionDate = String.valueOf(rec.get("transactionDate"));
+            String paymentBalance = String.valueOf(rec.get("paymentBalance"));
+
+
+
+            // 6) UserCard 조회
+            UserCard userCard = cardRepository.findByUser_UserIdAndCardNo(userId, request.getCardNo())
+                    .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+            // 7) Category 조회
+            Category category = categoryRepository.findByCtgCode(categoryCode)
+                    .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
+
+            CardTransaction cardTransaction = CardTransaction.builder()
+                    .merchant(merchant)
+                    .card(userCard)
+                    .category(category)
+                    .cardTxntUniqueNo(Long.parseLong(transactionUniqueNo))
+                    .cardTxntBalance(Long.parseLong(paymentBalance))
+                    .cardTxntStatus(true)
+                    .cardBillStatementsStatus(false)
+                    .cardTxntCreatedAt(Instant.now())
+                    .build();
+
+            CardTransaction saved = cardTransactionRepository.save(cardTransaction);
+
+            // 9) 응답 DTO 구성
+            return CardPaymentResponseDTO.builder()
+                    .cardNo(userCard.getCardNo())
+                    .mchtNm(category.getCtgNm())
+                    .cardTxntBalance(String.valueOf(saved.getCardTxntBalance()))
+                    .cardTxntCreatedAt(saved.getCardTxntCreatedAt().toString())
+                    .build();
+        }catch (WebClientResponseException e) {
+            log.error("싸피 OpenAPI 호출 실패 - status: {}, body: {}",
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString());
+            throw e;
+        }
+
 
     }
 

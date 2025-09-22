@@ -179,7 +179,7 @@ public class CardController {
             description = """
             요청 본문으로 카드번호, 가맹점ID, 거래금액, CVC를 받아 결제를 수행합니다.
             - cardNo: 결제할 카드 번호
-            - mchtCtgId: 가맹점 카테고리 ID (예: "001")
+            - mchtId: 가맹점  ID (예: "22")
             - cardTxntBalance: 거래금액(문자열)
             - cvc: 카드 CVC
             응답에는 가맹점명, 거래일시 등의 정보가 포함됩니다.

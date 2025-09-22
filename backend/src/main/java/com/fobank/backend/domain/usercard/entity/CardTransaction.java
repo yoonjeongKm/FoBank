@@ -1,6 +1,7 @@
 package com.fobank.backend.domain.usercard.entity;
 
 import com.fobank.backend.domain.category.entity.Category;
+import com.fobank.backend.domain.merchant.entity.Merchant;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -31,6 +32,11 @@ public class CardTransaction {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ctg_id", nullable = false)
     private Category category;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "card_mcht_id", nullable = false)
+    private Merchant merchant;
 
     @NotNull
     @Column(name = "card_txnt_unique_no", nullable = false)
