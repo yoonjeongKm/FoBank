@@ -1,0 +1,77 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.5'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.fobank'
+version = '0.0.1-SNAPSHOT'
+description = 'Demo project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// --- Core: API & DB ---
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'     // JPA
+	implementation 'org.springframework.boot:spring-boot-starter-web'          // REST API 서버
+	runtimeOnly 'com.mysql:mysql-connector-j'                                  // MySQL 드라이버
+
+	// --- Security & Validation ---
+	implementation 'org.springframework.boot:spring-boot-starter-security'     // Spring Security
+	implementation 'org.springframework.boot:spring-boot-starter-validation'   // 요청값 검증
+
+	// --- JWT (Token 기반 인증) ---
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'   // JWT API
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'     // JWT 구현체
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'  // JSON 직렬화/역직렬화 지원
+
+	// --- AWS S3 (파일 업로드) ---
+	implementation platform("software.amazon.awssdk:bom:2.25.2") // AWS SDK 버전 BOM
+	implementation "software.amazon.awssdk:s3"                   // S3 클라이언트
+
+	// --- API 문서 (Swagger) ---
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
+
+	// --- Development Tools ---
+	compileOnly 'org.projectlombok:lombok'                        // Lombok (코드 단축)
+	annotationProcessor 'org.projectlombok:lombok'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools' // 자동 리빌드/핫스왑
+
+	// --- 크롤링 ---
+	implementation 'org.jsoup:jsoup:1.18.1'              // HTML 파싱/정제
+	implementation 'commons-codec:commons-codec:1.16.0'   // SHA-256
+
+	// --- Test ---
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// --- Redis ---
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    // --- WebClient 사용을 위한 WebFlux ---
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+	// sms 인증
+	implementation 'com.solapi:sdk:1.0.3'
+
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
