@@ -82,4 +82,63 @@ public class CardController {
                 .status(SuccessCode.USER_CARD_REGISTERED.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_REGISTERED, data));
     }
+
+    @Operation(
+            summary = "내 카드 목록 조회",
+            description = """
+                내 카드 목록을 조회합니다. 
+                ctg, baselinePerformance, dscntRate, cardIssuerNmEn로 필터링할 수 있으며, 
+                page/size가 둘 다 null이면 전체를 반환합니다.
+                """
+    )
+    @GetMapping
+    public ResponseEntity<ApiResponseDTO<UserCardListResponseDTO>> getMyCards(
+            @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "혜택 카테고리", example = "General")
+            @RequestParam(required = false) String ctg,
+            @Parameter(description = "기준실적(원) 하한", example = "700000")
+            @RequestParam(required = false) String baselinePerformance,
+            @Parameter(description = "최소 할인률(%) 하한", example = "10.0")
+            @RequestParam(required = false) String dscntRate,
+            @Parameter(description = "카드사 영문명", example = "samsung")
+            @RequestParam(required = false) String cardIssuerNmEn,
+            @Parameter(description = "페이지 번호(0부터 시작)", example = "0")
+            @RequestParam(required = false) Integer page,
+            @Parameter(description = "페이지 크기", example = "20")
+            @RequestParam(required = false) Integer size
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+
+        // 파라미터 파싱
+        Long baselineMin = null;
+        if (baselinePerformance != null && !baselinePerformance.isBlank()) {
+            baselineMin = Long.parseLong(baselinePerformance.trim());
+        }
+        java.math.BigDecimal rateMin = null;
+        if (dscntRate != null && !dscntRate.isBlank()) {
+            rateMin = new java.math.BigDecimal(dscntRate.trim());
+        }
+
+        // 검색 조건 DTO
+        UserCardSearchCriteria criteria = UserCardSearchCriteria.builder()
+                .ctg(ctg)
+                .baselinePerformanceMin(baselineMin)
+                .dscntRateMin(rateMin)
+                .cardIssuerNmEn(cardIssuerNmEn)
+                .build();
+
+        UserCardListResponseDTO data;
+        if (page == null && size == null) {
+            data = cardService.sarchAll(userId, criteria);
+        } else {
+            int pageNo = (page == null || page < 0) ? 0 : page;
+            int sizeNo = (size == null || size <= 0) ? 10 : size;
+            data = cardService.searchPaged(userId, criteria, pageNo, sizeNo);
+        }
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_LIST.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_LIST, data));
+    }
+
 }
