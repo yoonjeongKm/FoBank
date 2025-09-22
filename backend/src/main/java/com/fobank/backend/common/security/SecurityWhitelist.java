@@ -27,6 +27,9 @@ public class SecurityWhitelist {
 
             //test
             "/api/cards/products",
-            "/api/cards/products/**"
+            "/api/cards/products/**",
+
+            //데이터 저장용
+            "/api/merchant/save"
     };
 }
