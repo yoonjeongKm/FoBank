@@ -12,6 +12,7 @@ interface ModalBottomProps {
   onButtonPress?: () => void;
   snapPoints?: string[];
   showBackdrop?: boolean;
+  rightHeaderChild? : React.ReactNode
 }
 
 export { ModalBottomProps };
