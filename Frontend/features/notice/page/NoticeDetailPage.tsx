@@ -8,7 +8,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import RenderHTML from 'react-native-render-html';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FoFoImage from '@/assets/png/FoFoOTL.png';
@@ -17,11 +16,11 @@ import { useGetNoticeDetail } from '@/features/notice/hooks/useNoticeQuery';
 import type { NoticeDetailPageProps } from '@/features/notice/types/notice.props';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
+import HtmlContent from '@/features/notice/components/ui/HtmlContent';
 
 export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
   const { data, isLoading, isError } = useGetNoticeDetail({ noticeId: id });
   const attachFileList = data?.attchList;
-  const { width } = Dimensions.get('window');
 
   if (isLoading) {
     return (
@@ -70,31 +69,7 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
         <Text className="mb-4 title-xl-bold">{data.title}</Text>
 
         {/* 본문 HTML */}
-        {data?.contentMd && (
-          <RenderHTML
-            contentWidth={width}
-            source={{ html: data.contentMd }}
-            ignoredDomTags={['br']}
-            baseStyle={{
-              fontSize: 15,
-              lineHeight: 22,
-              color: '#333',
-              textAlign: 'left',
-            }}
-            tagsStyles={{
-              p: { marginVertical: 10, textAlign: 'left' },
-              span: { textAlign: 'left' },
-              a: { color: '#007AFF', textDecorationLine: 'underline' },
-            }}
-            renderersProps={{
-              a: {
-                onPress: (_, href) => {
-                  Linking.openURL(href).catch((err) => console.error('링크 열기 실패:', err));
-                },
-              },
-            }}
-          />
-        )}
+        {data?.contentMd && <HtmlContent html={data.contentMd} />}
 
         {/* 첨부파일 */}
         <View className="mt-6 gap-2">
