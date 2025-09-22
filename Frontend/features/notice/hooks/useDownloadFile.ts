@@ -1,27 +1,28 @@
-import { useState } from 'react';
-import * as FileSystem from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { NoticeAttachment } from '@/features/notice/types/notice.model';
+import { useState } from 'react';
+
+import type { Attachment } from '@/features/notice/types/notice.model';
 
 export function useDownloadFile() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const downloadFile = async (file: NoticeAttachment) => {
+  const downloadFile = async (file: Attachment) => {
     try {
       setIsDownloading(true);
       setError(null);
 
-      const fileUri = `${FileSystem.cacheDirectory}${file.fileNm}${file.fileExt}`;
+      // 저장할 디렉토리 (캐시 디렉토리)
+      const destination = new Directory(Paths.cache);
 
-      // 1. 다운로드
-      const { uri } = await FileSystem.downloadAsync(file.url, fileUri);
+      // 새 API 호출 (url, destination)
+      const downloadedFile = await File.downloadFileAsync(file.url, destination);
 
-      console.log('File downloaded to:', uri);
+      console.log('File downloaded to:', downloadedFile.uri);
 
-      // 2. 공유/열기
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri);
+        await Sharing.shareAsync(downloadedFile.uri);
       } else {
         alert('이 기기는 파일 공유를 지원하지 않습니다.');
       }
@@ -33,9 +34,5 @@ export function useDownloadFile() {
     }
   };
 
-  return {
-    downloadFile,
-    isDownloading,
-    error,
-  };
+  return { downloadFile, isDownloading, error };
 }
