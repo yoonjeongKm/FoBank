@@ -2,13 +2,17 @@ package com.fobank.backend.domain.useraccount.controller;
 
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
+import com.fobank.backend.domain.transaction.dto.TransactionDetailResponseDTO;
+import com.fobank.backend.domain.transaction.dto.TransactionListResponseDTO;
 import com.fobank.backend.domain.useraccount.dto.*;
 import com.fobank.backend.domain.useraccount.service.UserAccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -169,5 +173,111 @@ public class UserAccountController {
         return ResponseEntity
                 .status(SuccessCode.ACCT_NICK_UPDATE_SUCCESS.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.ACCT_NICK_UPDATE_SUCCESS, response));
+    }
+
+    /**
+            * 계좌 거래 내역 조회
+     *
+             * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param acctNo 계좌번호 (Path Variable)
+     * @param startDate 조회 시작일자 (YYYYMMDD)
+     * @param endDate 조회 종료일자 (YYYYMMDD)
+     * @param type 거래 유형 (ALL, DEPOSIT, WITHDRAWAL)
+     * @param page 페이지 번호 (0 또는 null이면 페이징 안함)
+     * @param size 페이지 크기 (0 또는 null이면 전체 조회)
+     * @param orderByType 정렬 순서 (ASC, DESC)
+     * @return 거래 내역 조회 응답 DTO
+     */
+    @Operation(
+            summary = "계좌 거래내역 조회",
+            description = "본인 계좌의 거래내역을 조회합니다. 페이징 또는 전체 조회가 가능합니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @GetMapping("/{acctNo}/transactions")
+    public ResponseEntity<ApiResponseDTO<TransactionListResponseDTO>> getTransactionHistory(
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
+
+            @Parameter(description = "계좌번호", required = true, example = "001617464838792")
+            @PathVariable String acctNo,
+
+            @Parameter(description = "조회 시작일자 (YYYYMMDD 형식, 미입력시 20250901부터)", example = "20240901")
+            @RequestParam(required = false)
+            @Pattern(regexp = "^\\d{8}$", message = "시작일자는 YYYYMMDD 형식이어야 합니다.")
+            String startDate,
+
+            @Parameter(description = "조회 종료일자 (YYYYMMDD 형식, 미입력시 오늘)", example = "20240930")
+            @RequestParam(required = false)
+            @Pattern(regexp = "^\\d{8}$", message = "종료일자는 YYYYMMDD 형식이어야 합니다.")
+            String endDate,
+
+            @Parameter(
+                    description = "거래 유형",
+                    example = "ALL",
+                    schema = @Schema(allowableValues = {"ALL", "DEPOSIT", "WITHDRAWAL"})
+            )
+            @RequestParam(defaultValue = "ALL")
+            @Pattern(regexp = "^(ALL|DEPOSIT|WITHDRAWAL)$", message = "거래 유형은 ALL, DEPOSIT, WITHDRAWAL 중 하나여야 합니다.")
+            String type,
+
+            @Parameter(description = "페이지 번호 (1부터 시작, null 또는 0이면 전체 조회)", example = "1")
+            @RequestParam(required = false)
+            Integer page,
+
+            @Parameter(description = "페이지 크기 (null 또는 0이면 전체 조회)", example = "20")
+            @RequestParam(required = false)
+            Integer size,
+
+            @Parameter(
+                    description = "정렬 순서",
+                    example = "DESC",
+                    schema = @Schema(allowableValues = {"ASC", "DESC"})
+            )
+            @RequestParam(defaultValue = "DESC")
+            @Pattern(regexp = "^(ASC|DESC)$", message = "정렬 순서는 ASC 또는 DESC여야 합니다.")
+            String orderByType) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        TransactionListResponseDTO response = userAccountService.getTransactionHistory(
+                userId, acctNo, startDate, endDate, type, page, size, orderByType);
+
+        return ResponseEntity
+                .status(SuccessCode.TRANSACTION_HISTORY_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.TRANSACTION_HISTORY_SUCCESS, response));
+    }
+
+    /**
+     * 거래 내역 상세 조회
+     *
+     * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param acctNo 계좌번호 (Path Variable)
+     * @param transactionUniqueNo 거래 고유번호 (Path Variable)
+     * @return 거래 내역 상세 조회 응답 DTO
+     */
+    @Operation(
+            summary = "거래 내역 상세 조회",
+            description = "특정 거래의 상세 정보를 조회합니다. 입출금처 정보와 거래 상세 내용을 포함합니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @GetMapping("/{acctNo}/transactions/{transactionUniqueNo}")
+    public ResponseEntity<ApiResponseDTO<TransactionDetailResponseDTO>> getTransactionDetail(
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
+
+            @Parameter(description = "계좌번호", required = true, example = "001617464838792")
+            @PathVariable String acctNo,
+
+            @Parameter(description = "거래 고유번호", required = true, example = "61")
+            @PathVariable Long transactionUniqueNo) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        TransactionDetailResponseDTO response = userAccountService.getTransactionDetail(
+                userId, acctNo, transactionUniqueNo);
+
+        return ResponseEntity
+                .status(SuccessCode.TRANSACTION_DETAIL_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.TRANSACTION_DETAIL_SUCCESS, response));
     }
 }
