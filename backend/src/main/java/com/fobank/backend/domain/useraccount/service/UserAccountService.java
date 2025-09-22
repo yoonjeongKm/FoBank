@@ -1,5 +1,7 @@
 package com.fobank.backend.domain.useraccount.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.exception.CustomException;
@@ -9,6 +11,12 @@ import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
 import com.fobank.backend.domain.accountproduct.repository.AccountProductRepository;
 import com.fobank.backend.domain.bank.entity.Bank;
 import com.fobank.backend.domain.bank.repository.BankRepository;
+import com.fobank.backend.domain.transaction.dto.TransactionDetailResponseDTO;
+import com.fobank.backend.domain.transaction.dto.TransactionListResponseDTO;
+import com.fobank.backend.domain.transaction.entity.AccountTransaction;
+import com.fobank.backend.domain.transaction.repository.AccountTransactionRepository;
+import com.fobank.backend.domain.transfer.entity.Transfer;
+import com.fobank.backend.domain.transfer.repository.TransferRepository;
 import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import com.fobank.backend.domain.useraccount.dto.*;
@@ -23,6 +31,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import java.time.LocalDate;
 
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -41,10 +50,14 @@ public class UserAccountService {
     private final BankRepository bankRepository;
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
+    private final ObjectMapper objectMapper;
     private final AccountProductRepository accountProductRepository;
+    private final TransferRepository transferRepository;
+    private final AccountTransactionRepository accountTransactionRepository;
 
     private static final String INQUIRE_ACCOUNT_LIST_PATH = "/edu/demandDeposit/inquireDemandDepositAccountList";
-
+    private static final String TRANSACTION_HISTORY_PATH = "/edu/demandDeposit/inquireTransactionHistoryList";
+    private static final String TRANSACTION_DETAIL_PATH = "/edu/demandDeposit/inquireTransactionHistory";
     /**
      * SSAFY OpenAPI에서 조회한 계좌 중
      * 우리 DB에 등록되지 않은 연결 가능한 계좌 목록을 반환합니다.
@@ -405,10 +418,12 @@ public class UserAccountService {
             String createdAtStr = (String) rec.get("accountCreatedDate"); // "YYYYMMDD"
             LocalDate createdAt = LocalDate.parse(createdAtStr, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
 
+            // 은행 정보 가져오기
+            Bank bank = userAccount.getAccountProduct().getBank();
+
             // DTO 변환 후 반환
             return UserAccountDetailResponseDTO.builder()
                     .acctNo(userAccount.getAcctNo())
-                    .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
                     .acctNick(userAccount.getAcctNick())
                     .acctPrdNmEn(userAccount.getAccountProduct().getAcctPrdNmEn())
                     .acctBalance(balance)
@@ -416,6 +431,11 @@ public class UserAccountService {
                             ? userAccount.getAppliedInterRate().toPlainString() + "%"
                             : null)
                     .createdAt(createdAt)
+                    .bank(UserAccountDetailResponseDTO.BankDTO.builder()
+                            .bankNmEn(bank.getBankNmEn())
+                            .bankCode(bank.getBankCode())
+                            .bankLogoUrl(bank.getBankLogoUrl())
+                            .build())
                     .build();
 
         } catch (WebClientResponseException e) {
@@ -449,5 +469,589 @@ public class UserAccountService {
                 .acctNo(userAccount.getAcctNo())
                 .acctNick(userAccount.getAcctNick())
                 .build();
+    }
+
+
+    /**
+     * 계좌 거래 내역 조회
+     *
+     * @param userId 사용자 ID (JWT에서 추출)
+     * @param acctNo 계좌번호
+     * @param startDate 조회 시작일자 (YYYYMMDD)
+     * @param endDate 조회 종료일자 (YYYYMMDD)
+     * @param type 거래 유형 (ALL, DEPOSIT, WITHDRAWAL)
+     * @param page 페이지 번호 (null 또는 0이면 페이징 안함)
+     * @param size 페이지 크기 (null 또는 0이면 전체 조회)
+     * @param orderByType 정렬 순서 (ASC, DESC)
+     * @return 거래 내역 조회 응답 DTO
+     */
+    @Transactional(readOnly = true)
+    public TransactionListResponseDTO getTransactionHistory(Long userId, String acctNo,
+                                                            String startDate, String endDate, String type,
+                                                            Integer page, Integer size, String orderByType) {
+        // 1. 사용자 정보 조회 및 userKey 가져오기
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. 본인 계좌인지 확인
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        // 3. SSAFY API 호출을 위한 거래 유형 변환
+        String transactionType = convertTransactionType(type);
+
+        // 4. SSAFY API 호출
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "inquireTransactionHistoryList",
+                ssafyOpenApiConfig,
+                user.getUserKey()
+        );
+
+        String apiStartDate = startDate != null ? startDate : "20250901";
+        String apiEndDate = endDate != null ? endDate : getCurrentDate();
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+        apiRequest.put("accountNo", acctNo);
+        apiRequest.put("startDate", apiStartDate);
+        apiRequest.put("endDate", apiEndDate);
+        apiRequest.put("transactionType", transactionType);
+        apiRequest.put("orderByType", orderByType);
+
+        try {
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri(TRANSACTION_HISTORY_PATH)
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            if (apiResponse == null || apiResponse.get("REC") == null) {
+                throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+            // 5. 응답 데이터 파싱 및 페이징 처리
+            return buildTransactionResponse(userAccount, rec, page, size);
+
+        } catch (WebClientResponseException e) {
+            handleSsafyApiError(e, "계좌 거래내역 조회");
+            return null;
+        }
+    }
+
+    /**
+     * 거래 내역 상세 조회
+     *
+     * @param userId 사용자 ID (JWT에서 추출)
+     * @param acctNo 계좌번호
+     * @param transactionUniqueNo 거래 고유번호
+     * @return 거래 내역 상세 응답 DTO
+     */
+    @Transactional(readOnly = true)
+    public TransactionDetailResponseDTO getTransactionDetail(Long userId, String acctNo, Long transactionUniqueNo) {
+        // 1. 사용자 정보 조회 및 userKey 가져오기
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. 본인 계좌인지 확인
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        // 3. SSAFY API 호출
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "inquireTransactionHistory",
+                ssafyOpenApiConfig,
+                user.getUserKey()
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+        apiRequest.put("accountNo", acctNo);
+        apiRequest.put("transactionUniqueNo", transactionUniqueNo);
+
+        try {
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri(TRANSACTION_DETAIL_PATH)
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            if (apiResponse == null || apiResponse.get("REC") == null) {
+                throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+            // 4. 응답 데이터 변환
+            return buildTransactionDetailResponse(userAccount, rec, transactionUniqueNo);
+
+        } catch (WebClientResponseException e) {
+            handleSsafyApiError(e, "거래 내역 상세 조회");
+            return null;
+        }
+    }
+
+    /**
+     * 거래 유형 변환 (우리 시스템 → SSAFY API)
+     */
+    private String convertTransactionType(String type) {
+        switch (type) {
+            case "DEPOSIT" -> {
+                return "M"; // 입금
+            }
+            case "WITHDRAWAL" -> {
+                return "D"; // 출금
+            }
+            default -> {
+                return "A"; // 전체
+            }
+        }
+    }
+
+    /**
+     * 거래 내역 응답 생성
+     */
+    private TransactionListResponseDTO buildTransactionResponse(UserAccount userAccount,
+                                                                Map<String, Object> rec,
+                                                                Integer page, Integer size) {
+        // 전체 거래 내역 수
+        String totalCountStr = (String) rec.get("totalCount");
+        Integer totalCount = totalCountStr != null ? Integer.valueOf(totalCountStr) : 0;
+
+        // 거래 내역 리스트
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> transactionList = (List<Map<String, Object>>) rec.get("list");
+
+        // 페이징 처리
+        List<Map<String, Object>> pagedTransactions = getPaginatedTransactions(transactionList, page, size);
+
+        // 거래 내역 DTO 변환
+        List<TransactionListResponseDTO.TransactionDetailDTO> transactionDetails =
+                pagedTransactions.stream()
+                        .map(this::convertToTransactionDetail)
+                        .collect(Collectors.toList());
+
+        // 계좌 잔액 조회 (거래 내역에서 가장 최근 거래의 잔액 사용)
+        String currentBalance = "0";
+        if (!transactionList.isEmpty()) {
+            Map<String, Object> latestTransaction = transactionList.get(0);
+            currentBalance = String.valueOf(latestTransaction.get("transactionAfterBalance"));
+        }
+
+        return TransactionListResponseDTO.builder()
+                .page(page != null && page > 0 ? page : null)
+                .size(size != null && size > 0 ? size : null)
+                .total(totalCount)
+                .accountNo(userAccount.getAcctNo())
+                .acctNick(userAccount.getAcctNick())
+                .acctPrdNmEn(userAccount.getAccountProduct().getAcctPrdNmEn())
+                .acctBalance(currentBalance)
+                .appliedInterRate(userAccount.getAppliedInterRate())
+                .acctTxntList(transactionDetails)
+                .build();
+    }
+
+    /**
+     * 거래 내역 상세 응답 생성
+     */
+    private TransactionDetailResponseDTO buildTransactionDetailResponse(UserAccount userAccount,
+                                                                        Map<String, Object> rec,
+                                                                        Long transactionUniqueNo) {
+        // SSAFY API 응답에서 데이터 추출
+        String transactionTypeName = (String) rec.get("transactionTypeName");
+        String convertedType = convertSsafyTransactionTypeName(transactionTypeName);
+
+        Long balance = Long.valueOf(String.valueOf(rec.get("transactionBalance")));
+        String formattedBalance = formatTransactionBalance(convertedType, balance);
+
+        String transactionDate = (String) rec.get("transactionDate");
+        String transactionTime = (String) rec.get("transactionTime");
+        String formattedDateTime = formatDateTime(transactionDate, transactionTime);
+
+        // DB에서 거래 내역 조회하여 displayName과 입출금처 정보 구성
+        String displayName = getDisplayName(String.valueOf(transactionUniqueNo), convertedType);
+
+        // 거래 유형별 입출금처 정보 설정
+        TransactionDetailResponseDTO.TransactionPartyInfo[] partyInfo = getTransactionPartyInfo(
+                transactionUniqueNo, convertedType, userAccount);
+
+        return TransactionDetailResponseDTO.builder()
+                .acctTxntUniqueNo(String.valueOf(transactionUniqueNo))
+                .acctTxntType(convertedType)
+                .acctTxntBalance(formattedBalance)
+                .balanceAfter(String.valueOf(rec.get("transactionAfterBalance")))
+                .acctTxntCreatedAt(formattedDateTime)
+                .displayName(displayName)
+                .depositSource(partyInfo[0])
+                .withdrawalSource(partyInfo[1])
+                .build();
+    }
+
+    /**
+     * 페이징 처리
+     */
+    private List<Map<String, Object>> getPaginatedTransactions(List<Map<String, Object>> transactions,
+                                                               Integer page, Integer size) {
+        if (transactions == null || transactions.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // page나 size가 null이거나 0이면 전체 데이터 반환
+        if (page == null || size == null || page <= 0 || size <= 0) {
+            return transactions;
+        }
+
+        int startIndex = (page - 1) * size;
+        int endIndex = Math.min(startIndex + size, transactions.size());
+
+        if (startIndex >= transactions.size()) {
+            return Collections.emptyList();
+        }
+
+        return transactions.subList(startIndex, endIndex);
+    }
+
+    /**
+     * SSAFY API 응답을 거래 상세 DTO로 변환
+     */
+    private TransactionListResponseDTO.TransactionDetailDTO convertToTransactionDetail(Map<String, Object> transaction) {
+        // 거래 유형 변환 (transactionTypeName 기준)
+        String transactionTypeName = (String) transaction.get("transactionTypeName");
+        String convertedType = convertSsafyTransactionTypeName(transactionTypeName);
+
+        // 거래 금액 (입금: +, 출금: -)
+        Long balance = Long.valueOf(String.valueOf(transaction.get("transactionBalance")));
+        String formattedBalance = formatTransactionBalance(convertedType, balance);
+
+        // 날짜 시간 조합
+        String transactionDate = (String) transaction.get("transactionDate");
+        String transactionTime = (String) transaction.get("transactionTime");
+        String formattedDateTime = formatDateTime(transactionDate, transactionTime);
+
+        // 거래 고유번호로 DB에서 표시명 조회
+        String transactionUniqueNo = String.valueOf(transaction.get("transactionUniqueNo"));
+        String displayName = getDisplayName(transactionUniqueNo, convertedType);
+
+        return TransactionListResponseDTO.TransactionDetailDTO.builder()
+                .acctTxntUniqueNo(transactionUniqueNo)
+                .acctTxntType(convertedType)
+                .acctTxntBalance(formattedBalance)
+                .balanceAfter(String.valueOf(transaction.get("transactionAfterBalance")))
+                .acctTxntCreatedAt(formattedDateTime)
+                .displayName(displayName)
+                .build();
+    }
+
+    /**
+     * SSAFY 거래 유형명을 우리 시스템 유형으로 변환
+     */
+    private String convertSsafyTransactionTypeName(String transactionTypeName) {
+        if (transactionTypeName == null) {
+            return "UNKNOWN";
+        }
+
+        switch (transactionTypeName) {
+            case "입금" -> {
+                return "DEPOSIT";
+            }
+            case "출금" -> {
+                return "WITHDRAWAL";
+            }
+            case "입금(이체)" -> {
+                return "DEPOSIT_TRANSFER";
+            }
+            case "출금(이체)" -> {
+                return "WITHDRAWAL_TRANSFER";
+            }
+            default -> {
+                return "UNKNOWN";
+            }
+        }
+    }
+
+    /**
+     * 거래 금액 포맷팅 (입금: +, 출금: -)
+     */
+    private String formatTransactionBalance(String transactionType, Long balance) {
+        if ("DEPOSIT".equals(transactionType) || "DEPOSIT_TRANSFER".equals(transactionType)) {
+            return "+" + balance;
+        } else if ("WITHDRAWAL".equals(transactionType) || "WITHDRAWAL_TRANSFER".equals(transactionType)) {
+            return "-" + balance;
+        }
+        return String.valueOf(balance);
+    }
+
+    /**
+     * 표시명 조회 (이체: 상대방 예금주명, 일반: 거래 메모)
+     */
+    private String getDisplayName(String transactionUniqueNo, String transactionType) {
+        try {
+            // 거래 고유번호로 DB에서 거래 내역 조회
+            Optional<AccountTransaction> transactionOpt = accountTransactionRepository
+                    .findByAcctTxntUniqueNo(Long.valueOf(transactionUniqueNo));
+
+            if (transactionOpt.isEmpty()) {
+                return ""; // DB에 없는 경우 빈 문자열 반환
+            }
+
+            AccountTransaction accountTransaction = transactionOpt.get();
+
+            // 이체 거래인 경우 Transfer 테이블에서 상대방 예금주명 조회
+            if (isTransferType(transactionType)) {
+                return getTransferDisplayName(accountTransaction);
+            } else {
+                // 일반 거래인 경우 거래 메모 반환
+                return accountTransaction.getAcctTxntMemo() != null ?
+                        accountTransaction.getAcctTxntMemo() : "";
+            }
+
+        } catch (Exception e) {
+            log.warn("표시명 조회 실패: transactionUniqueNo={}, error={}",
+                    transactionUniqueNo, e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * 이체 유형 여부 확인
+     */
+    private boolean isTransferType(String transactionType) {
+        return "DEPOSIT_TRANSFER".equals(transactionType) ||
+                "WITHDRAWAL_TRANSFER".equals(transactionType);
+    }
+
+//    /**
+//     * 이체 거래의 표시명 조회 (Transfer 엔티티 연동)
+//     */
+//    private String getTransferDisplayName(AccountTransaction accountTransaction) {
+//        try {
+//            // Transfer 테이블에서 거래 고유번호로 이체 정보 조회
+//            Optional<Transfer> transferOpt = transferRepository
+//                    .findByTransactionUniqueNo(accountTransaction.getAcctTxntUniqueNo());
+//
+//            if (transferOpt.isPresent()) {
+//                Transfer transfer = transferOpt.get();
+//                return transfer.getTnsfDisplayName();
+//            } else {
+//                // Transfer 정보가 없는 경우 거래 메모 반환
+//                return accountTransaction.getAcctTxntMemo() != null ?
+//                        accountTransaction.getAcctTxntMemo() : "";
+//            }
+//
+//        } catch (Exception e) {
+//            log.warn("Transfer 표시명 조회 실패: acctTxntUniqueNo={}, error={}",
+//                    accountTransaction.getAcctTxntUniqueNo(), e.getMessage());
+//            // 실패 시 거래 메모 반환
+//            return accountTransaction.getAcctTxntMemo() != null ?
+//                    accountTransaction.getAcctTxntMemo() : "";
+//        }
+//    }
+
+    /**
+     * 이체 거래의 표시명 조회 (수정된 버전)
+     */
+    private String getTransferDisplayName(AccountTransaction accountTransaction) {
+        try {
+            // Transfer 테이블에서 거래 고유번호로 이체 정보 조회
+            Optional<Transfer> transferOpt = transferRepository
+                    .findByTransactionUniqueNo(accountTransaction.getAcctTxntUniqueNo());
+
+            if (transferOpt.isPresent()) {
+                Transfer transfer = transferOpt.get();
+                String currentAccountNo = accountTransaction.getUserAccount().getAcctNo();
+
+                if (currentAccountNo.equals(transfer.getWithdrawalAcctNo())) {
+                    // 현재 계좌가 출금 계좌 = 돈을 보낸 사람
+                    // 받는 사람의 실제 이름 조회 (JOIN 사용)
+                    return getUserNameByAccountNo(transfer.getDepositAcctNo());
+
+                } else if (currentAccountNo.equals(transfer.getDepositAcctNo())) {
+                    // 현재 계좌가 입금 계좌 = 돈을 받은 사람
+                    // tnsfDisplayName 사용 (보낸 사람이 입력한 받는 사람 표시명)
+                    return transfer.getTnsfDisplayName();
+                }
+            }
+
+            // Transfer 정보가 없거나 매칭되지 않는 경우 거래 메모 반환
+            return accountTransaction.getAcctTxntMemo() != null ?
+                    accountTransaction.getAcctTxntMemo() : "";
+
+        } catch (Exception e) {
+            log.warn("Transfer 표시명 조회 실패: transactionUniqueNo={}, error={}",
+                    accountTransaction.getAcctTxntUniqueNo(), e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * 계좌번호로 사용자 이름 조회
+     */
+    private String getUserNameByAccountNo(String accountNo) {
+        try {
+            Optional<UserAccount> userAccountOpt = userAccountRepository.findByAcctNo(accountNo);
+
+            if (userAccountOpt.isPresent()) {
+                return userAccountOpt.get().getUser().getFullNm();
+            } else {
+                log.warn("계좌번호로 사용자를 찾을 수 없습니다: {}", accountNo);
+                return "알 수 없음";
+            }
+        } catch (Exception e) {
+            log.warn("사용자 이름 조회 실패: accountNo={}, error={}", accountNo, e.getMessage());
+            return "알 수 없음";
+        }
+    }
+    /**
+     * 거래 당사자 정보 조회 (수정된 버전)
+     */
+    private TransactionDetailResponseDTO.TransactionPartyInfo[] getTransactionPartyInfo(
+            Long transactionUniqueNo, String transactionType, UserAccount userAccount) {
+
+        if (isTransferType(transactionType)) {
+            // 이체 거래인 경우 Transfer 테이블에서 정보 조회
+            return getTransferPartyInfo(transactionUniqueNo);
+        } else {
+            // 일반 거래인 경우
+            return getNormalTransactionPartyInfo(transactionType, userAccount);
+        }
+    }
+
+    /**
+     * 이체 거래의 입출금처 정보 설정 (수정된 버전)
+     */
+    private TransactionDetailResponseDTO.TransactionPartyInfo[] getTransferPartyInfo(Long transactionUniqueNo) {
+
+        try {
+            Optional<Transfer> transferOpt = transferRepository
+                    .findByTransactionUniqueNo(transactionUniqueNo);
+
+            if (transferOpt.isPresent()) {
+                Transfer transfer = transferOpt.get();
+
+                TransactionDetailResponseDTO.TransactionPartyInfo depositSource =
+                        TransactionDetailResponseDTO.TransactionPartyInfo.builder()
+                                .bankNmEn(transfer.getDepositBankNmEn())
+                                .accountNo(transfer.getDepositAcctNo())
+                                .build();
+
+                TransactionDetailResponseDTO.TransactionPartyInfo withdrawalSource =
+                        TransactionDetailResponseDTO.TransactionPartyInfo.builder()
+                                .bankNmEn(transfer.getWithdrawalBankNmEn())
+                                .accountNo(transfer.getWithdrawalAcctNo())
+                                .build();
+
+                return new TransactionDetailResponseDTO.TransactionPartyInfo[]{depositSource, withdrawalSource};
+            }
+        } catch (Exception e) {
+            log.warn("이체 정보 조회 실패: transactionUniqueNo={}", transactionUniqueNo);
+        }
+
+        return new TransactionDetailResponseDTO.TransactionPartyInfo[]{null, null};
+    }
+
+    /**
+     * 일반 거래의 입출금처 정보 설정 (수정된 버전)
+     */
+    private TransactionDetailResponseDTO.TransactionPartyInfo[] getNormalTransactionPartyInfo(
+            String transactionType, UserAccount userAccount) {
+
+        TransactionDetailResponseDTO.TransactionPartyInfo depositSource = null;
+        TransactionDetailResponseDTO.TransactionPartyInfo withdrawalSource = null;
+
+        if ("DEPOSIT".equals(transactionType)) {
+            // 일반 입금: 입금처는 내 계좌
+            depositSource = TransactionDetailResponseDTO.TransactionPartyInfo.builder()
+                    .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
+                    .accountNo(userAccount.getAcctNo())
+                    .build();
+
+            // 출금처는 null (외부)
+            withdrawalSource = null;
+
+        } else if ("WITHDRAWAL".equals(transactionType)) {
+            // 일반 출금: 출금처는 내 계좌
+            withdrawalSource = TransactionDetailResponseDTO.TransactionPartyInfo.builder()
+                    .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
+                    .accountNo(userAccount.getAcctNo())
+                    .build();
+
+            // 입금처는 null (외부)
+            depositSource = null;
+        }
+
+        return new TransactionDetailResponseDTO.TransactionPartyInfo[]{depositSource, withdrawalSource};
+    }
+
+    /**
+     * 날짜 시간 포맷팅 (YYYYMMDD + HHMMSS → ISO 8601)
+     */
+    private String formatDateTime(String date, String time) {
+        try {
+            // YYYYMMDD를 YYYY-MM-DD로 변환
+            String formattedDate = date.substring(0, 4) + "-" +
+                    date.substring(4, 6) + "-" +
+                    date.substring(6, 8);
+
+            // HHMMSS를 HH:MM:SS로 변환
+            String formattedTime = time.substring(0, 2) + ":" +
+                    time.substring(2, 4) + ":" +
+                    time.substring(4, 6);
+
+            return formattedDate + "T" + formattedTime;
+        } catch (Exception e) {
+            log.warn("날짜 시간 포맷팅 실패: date={}, time={}", date, time);
+            return date + "T" + time;
+        }
+    }
+
+    /**
+     * 현재 날짜를 YYYYMMDD 형식으로 반환
+     */
+    private String getCurrentDate() {
+        return LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+    }
+
+    /**
+     * SSAFY API 에러 처리
+     */
+    private void handleSsafyApiError(WebClientResponseException e, String operation) {
+        log.error("{} API 호출 실패 - status: {}, body: {}",
+                operation, e.getStatusCode(), e.getResponseBodyAsString());
+
+        try {
+            Map<String, Object> errorResponse = objectMapper.readValue(
+                    e.getResponseBodyAsString(),
+                    new TypeReference<Map<String, Object>>() {}
+            );
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> headerMap = (Map<String, Object>) errorResponse.get("Header");
+            String responseCode = (String) headerMap.get("responseCode");
+
+            switch (responseCode) {
+                case "A1003":
+                    throw new CustomException(ErrorCode.ACCOUNT_NOT_EXISTS);
+                case "A1016":
+                case "A1017":
+                    throw new CustomException(ErrorCode.INSUFFICIENT_BALANCE);
+                case "A1018":
+                    throw new CustomException(ErrorCode.TRANSFER_LIMIT_EXCEEDED);
+                case "H1009":
+                    throw new CustomException(ErrorCode.USER_KEY_INVALID);
+                case "H1008":
+                    throw new CustomException(ErrorCode.API_KEY_INVALID);
+                default:
+                    throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+            }
+
+        } catch (Exception parseException) {
+            log.error("SSAFY API 에러 응답 파싱 실패: {}", parseException.getMessage());
+            throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+        }
     }
 }
