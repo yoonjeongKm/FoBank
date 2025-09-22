@@ -384,7 +384,7 @@ public class CardService {
 
         Map<String, Object> recHeader = (Map<String, Object>) rec.get("Header");
 
-        String transactionUniqueNo = String.valueOf(recHeader.get("transactionUniqueNo"));
+        String transactionUniqueNo = String.valueOf(rec.get("transactionUniqueNo"));
         String categoryCode = String.valueOf(rec.get("categoryId"));
         String categoryName = String.valueOf(rec.get("categoryName"));
         String merchantId = String.valueOf(rec.get("merchantId"));
