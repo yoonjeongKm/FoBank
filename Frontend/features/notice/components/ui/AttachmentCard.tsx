@@ -22,7 +22,7 @@ export default function AttachmentCard({ file }: AttachmentCardProps) {
             ? `${(file.fileSizeBytes / 1024).toFixed(1)} KB`
             : 'Unknown size'}{' '}
         </Text>
-        {error && <Text className="text-xs text-red-500">{error}</Text>}
+        {error && <Text className="text-xs text-errorColor">{error}</Text>}
       </View>
       {isDownloading ? (
         <ActivityIndicator size="small" color="gray" />

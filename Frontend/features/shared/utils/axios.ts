@@ -1,13 +1,9 @@
 import axios from 'axios';
-import { Platform } from 'react-native';
 
-export const baseUrls = {
-  android: 'http://10.0.2.2:8081',
-  ios: 'http://localhost:8081',
-};
+import { API_BASE_URL } from '@/features/shared/url';
 
 const axiosInstance = axios.create({
-  baseURL: Platform.OS === 'android' ? baseUrls.android : baseUrls.ios,
+  baseURL: API_BASE_URL,
   timeout: 5000,
 });
 
