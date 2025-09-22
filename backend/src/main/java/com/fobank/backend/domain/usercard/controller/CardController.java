@@ -26,6 +26,15 @@ import java.util.List;
 public class CardController {
  final CardService cardService;
 
+    @Operation(
+            summary = "내 카드 상세 조회",
+            description = """
+            인증 사용자 소유의 단일 카드 상세를 조회합니다.
+            - path의 {cardNo}는 원본 카드번호입니다.
+            - 응답에는 카드 기본정보, 카드사 정보, 혜택 목록이 포함됩니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
     @GetMapping("/{cardNo}")
     public ResponseEntity<ApiResponseDTO<CardDetailResponseDTO>> getMyCardDetail(
             @AuthenticationPrincipal UserDetails user,
@@ -39,6 +48,14 @@ public class CardController {
         return ResponseEntity.ok(ApiResponseDTO.success(SuccessCode.USER_CARD_DETAIL, response));
     }
 
+    @Operation(
+            summary = "보유/신청 가능 카드 목록(SSAFY 기준)",
+            description = """
+            SSAFY OpenAPI로부터 현재 사용자에게 '신청/보유 가능한 카드' 목록을 조회합니다.
+            이미 내 계정에 등록된 카드번호는 제외하여 반환합니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
     @GetMapping("/available")
     public ResponseEntity<ApiResponseDTO<List<AvailableUserCardResponseDTO>>> getAvailableCards(
             @AuthenticationPrincipal UserDetails user) {
