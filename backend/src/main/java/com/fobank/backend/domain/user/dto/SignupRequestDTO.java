@@ -29,6 +29,7 @@ public class SignupRequestDTO {
     private String lastNm;
     private String nationality;
     private String arcNo; // 평문 (Service에서 암호화)
+    private String arcSerialNo; // 평문 (Service에서 암호화)
     private String arcGender;
     private String arcVisaType;
     private LocalDate arcIssueDate;
