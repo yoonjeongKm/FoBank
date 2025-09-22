@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,6 +25,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CardController {
  final CardService cardService;
+
+    @GetMapping("/{cardNo}")
+    public ResponseEntity<ApiResponseDTO<CardDetailResponseDTO>> getMyCardDetail(
+            @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "카드 번호", required = true, example = "49581235412341234")
+            @PathVariable @NotBlank String cardNo
+    ) {
+
+        Long userId = Long.valueOf(user.getUsername());
+
+        CardDetailResponseDTO response = cardService.getCardDetail(userId, cardNo);
+        return ResponseEntity.ok(ApiResponseDTO.success(SuccessCode.USER_CARD_DETAIL, response));
+    }
 
     @GetMapping("/available")
     public ResponseEntity<ApiResponseDTO<List<AvailableUserCardResponseDTO>>> getAvailableCards(

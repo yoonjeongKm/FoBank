@@ -3,4 +3,10 @@ package com.fobank.backend.domain.cardproduct.repository;
 import com.fobank.backend.domain.cardproduct.entity.Benefit;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface BenefitRepository extends JpaRepository<Benefit, Long> { }
+import java.util.List;
+
+public interface BenefitRepository extends JpaRepository<Benefit, Long> {
+
+    List<Benefit> findByCardPrdId(Long cardPrdId);
+
+}

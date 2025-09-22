@@ -5,8 +5,12 @@ import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
+import com.fobank.backend.domain.cardissuer.dto.CardIssuerSimpleDTO;
 import com.fobank.backend.domain.cardissuer.entity.CardIssuer;
 import com.fobank.backend.domain.cardissuer.repository.CardIssuerRepository;
+import com.fobank.backend.domain.cardproduct.dto.CardBenefitDTO;
+import com.fobank.backend.domain.cardproduct.entity.Benefit;
+import com.fobank.backend.domain.cardproduct.repository.BenefitRepository;
 import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
 import com.fobank.backend.domain.usercard.dto.*;
 import com.fobank.backend.domain.usercard.entity.UserCard;
@@ -42,6 +46,7 @@ public class CardService {
     private final UserRepository userRepository;
     private final CardRepository cardRepository;
     private final CardIssuerRepository cardIssuerRepository;
+    private final BenefitRepository benefitRepository;
 
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
@@ -319,6 +324,38 @@ public class CardService {
                 .cardNick(uc.getCardNick())
                 .cvc(uc.getCvc())
                 .cardPrdImgUrl(uc.getCardPrd() != null ? uc.getCardPrd().getCardPrdImgUrl() : null) // CardProduct.cardPrdImgUrl 가정
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardDetailResponseDTO getCardDetail(Long userId, String cardNo) {
+        UserCard uc = cardRepository.findByUserIdAndCardNoWithProductAndIssuer(userId, cardNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+        UserAccount acct = uc.getAcct();
+        CardProduct cp = uc.getCardPrd();
+        CardIssuer issuer = (cp != null) ? cp.getCardIssuer() : null;
+
+        List<Benefit> benefits = (cp == null) ? List.of()
+                : benefitRepository.findByCardPrdId(cp.getId());
+
+        return CardDetailResponseDTO.builder()
+                .cardNo(uc.getCardNo())
+                .accNo(acct != null ? acct.getAcctNo() : null)
+                .wthdDate(uc.getWthdDate())
+                .cardNick(uc.getCardNick())
+                .cvc(uc.getCvc())
+                .cardPrdImgUrl(cp != null ? cp.getCardPrdImgUrl() : null)
+                .cardIssuer(issuer == null ? null : CardIssuerSimpleDTO.builder()
+                        .cardIssuerNmEn(issuer.getCardIssuerNmEn())
+                        .cardIssuerLogoUrl(issuer.getCardIssuerLogoUrl())
+                        .build())
+                .benefit(benefits.stream().map(b -> CardBenefitDTO.builder()
+                        .benefitCtgId(b.getCtg() != null ? String.valueOf(b.getCtg().getId()) : null)
+                        .benefitCtgNm(b.getCtg() != null ? b.getCtg().getCtgNm() : null)
+                        .dscntRate(b.getDscntRate() != null ? b.getDscntRate().toPlainString() : null)
+                        .build()
+                ).toList())
                 .build();
     }
 
