@@ -33,8 +33,18 @@ export default function VerificationScreen() {
   const LENGTH = 6;
   const MAX_ATTEMPTS = 5;
 
-  const { successRoute } = useLocalSearchParams<{ successRoute?: string }>();
+ const { successRoute, successPayload } =
+    useLocalSearchParams<{ successRoute?: string; successPayload?: string }>();
 
+  const safeDecode = (v?: string) => {
+    if (!v) return undefined;
+    try {
+      return decodeURIComponent(v);
+    } catch {
+      return v;
+    }
+  };
+  
   // ✅ 숫자 버튼 입력
   const onNumberPress = useCallback(
     (d: string) => {
@@ -87,11 +97,26 @@ export default function VerificationScreen() {
 
   // ✅ 인증 성공 시 이동
   useEffect(() => {
-    if (isVerified) {
-      const target = (successRoute as string) || '/';
-      router.replace(target as Href);
+    if (!isVerified) return;
+
+    const route = safeDecode(successRoute) ?? '/';
+    const payloadStr = safeDecode(successPayload);
+
+    let params: Record<string, string> | undefined;
+    if (payloadStr) {
+      try {
+        params = JSON.parse(payloadStr);
+      } catch {
+        // payload 파싱 실패 시 그냥 무시하고 경로만 이동
+      }
     }
-  }, [isVerified, successRoute]);
+
+    if (params) {
+      router.replace({ pathname: route as any, params });
+    } else {
+      router.replace(route as any);
+    }
+  }, [isVerified, successRoute, successPayload]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#F5F7FB]">
