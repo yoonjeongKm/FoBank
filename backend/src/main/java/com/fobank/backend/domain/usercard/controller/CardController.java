@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static com.fobank.backend.common.response.SuccessCode.USER_CARD_PAYMENT_CREATED;
+
 @Tag(name = "Card", description = "카드 관련 API")
 @RestController
 @RequestMapping("/api/users/me/cards")
@@ -170,6 +172,32 @@ public class CardController {
         return ResponseEntity
                 .status(SuccessCode.USER_CARD_LIST.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_LIST, data));
+    }
+
+    @Operation(
+            summary = "카드 결제",
+            description = """
+            요청 본문으로 카드번호, 가맹점ID, 거래금액, CVC를 받아 결제를 수행합니다.
+            - cardNo: 결제할 카드 번호
+            - mchtId: 가맹점  ID (예: "22")
+            - cardTxntBalance: 거래금액(문자열)
+            - cvc: 카드 CVC
+            응답에는 가맹점명, 거래일시 등의 정보가 포함됩니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @PostMapping("/payments")
+    public ResponseEntity<ApiResponseDTO<CardPaymentResponseDTO>> createPayments(
+            @AuthenticationPrincipal UserDetails user,
+            @Valid @RequestBody CardPaymentRequestDTO request
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+        CardPaymentResponseDTO data = cardService.createPayments(userId, request);
+
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_PAYMENT_CREATED.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_PAYMENT_CREATED, data));
     }
 
 }
