@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FoFoImage from '@/assets/png/FoFoQue.png';
 import NoticeItem from '@/features/notice/components/ui/NoticeItem';
 import SearchInput from '@/features/notice/components/ui/SearchInput';
-import { category } from '@/features/notice/constants/category';
+import { categories } from '@/features/notice/constants/categories';
 import { useNoticeForm } from '@/features/notice/hooks/useNoticeForm';
 import { useNoticeInputFocus } from '@/features/notice/hooks/useNoticeInputFocus';
 import { useGetNoticeList } from '@/features/notice/hooks/useNoticeQuery';
@@ -40,7 +40,7 @@ export default function NoticeMainPage() {
 
         {/* 카테고리 선택 */}
         <View className="mt-4 flex-row flex-wrap gap-2 px-4">
-          {category.map((c, index) => (
+          {categories.map((c, index) => (
             <Pressable
               key={c.ctgId ?? `category-${index}`}
               onPress={() => handleCategorySelect(c.ctgId)}
