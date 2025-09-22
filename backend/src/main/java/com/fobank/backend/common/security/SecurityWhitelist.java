@@ -11,6 +11,9 @@ public class SecurityWhitelist {
             "/api/public/admin/signup",
             "/api/user/login",
             "/api/notice/**",
+            "/api/notice",
+            "/api/accounts/deposit",
+            "/api/accounts/withdrawal",
             // "/api/user/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
 
             // Swagger & Health Check
@@ -19,6 +22,8 @@ public class SecurityWhitelist {
             "/v3/api-docs/**",
             "/swagger-ui.html",
             "/actuator/health",
+            "/api/actuator/health",
+            "/error",
 
             //test
             "/api/cards/products",
