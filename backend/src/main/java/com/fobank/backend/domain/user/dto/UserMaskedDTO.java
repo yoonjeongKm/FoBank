@@ -1,6 +1,7 @@
 package com.fobank.backend.domain.user.dto;
 
 import com.fobank.backend.domain.user.entity.User;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -11,24 +12,48 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class UserMaskedDTO {
+
+    @Schema(description = "마스킹된 이메일", example = "us****@test.com")
     private String email;
+
+    @Schema(description = "마스킹된 전화번호", example = "010-****-1234")
     private String phoneNo;
+
+    @Schema(description = "사용자 전체 이름 (First + Middle + Last)", example = "길동 홍")
     private String fullNm;
-    private String firstNm;       // 이름
-    private String middleNm;      // 중간 이름
-    private String lastNm;        // 성
-    private String preferredLang; // 사용자가 선택한 서비스 언어 (ISO 코드: ko-KR, en-US 등)
-    private Boolean isActive;     // 계정 활성 여부 (TRUE=정상, FALSE=탈퇴/차단)
-    private Boolean anonymized;   // 익명화 여부(탈퇴 후 데이터 익명 처리)
-    private Boolean isLocked;     // 계정 잠금 여부 (비밀번호 5회 이상 오류 시 차단)
-    private Long primaryAcctId;   // 주계좌 id
-    private Long primaryCardId;   // 주카드 id
+
+    @Schema(description = "이름(First Name)", example = "길동")
+    private String firstNm;
+
+    @Schema(description = "중간 이름(Middle Name)", example = "영수")
+    private String middleNm;
+
+    @Schema(description = "성(Last Name)", example = "홍")
+    private String lastNm;
+
+    @Schema(description = "선호 서비스 언어 (ISO 코드)", example = "ko-KR")
+    private String preferredLang;
+
+    @Schema(description = "계정 활성 여부", example = "true")
+    private Boolean isActive;
+
+    @Schema(description = "익명화 여부(탈퇴 후 데이터 익명 처리)", example = "false")
+    private Boolean anonymized;
+
+    @Schema(description = "계정 잠금 여부 (PIN 5회 이상 오류 시 차단)", example = "false")
+    private Boolean isLocked;
+
+    @Schema(description = "사용자의 주계좌 ID", example = "10001")
+    private Long primaryAcctId;
+
+    @Schema(description = "사용자의 주카드 ID", example = "20002")
+    private Long primaryCardId;
 
     public static UserMaskedDTO from(User user) {
         return new UserMaskedDTO(
                 maskEmail(user.getEmail()),
                 maskPhone(user.getPhoneNo()),
-                buildFullName(user),  // 여기서 fullNm 직접 합침
+                buildFullName(user),  // fullNm 직접 합침
                 user.getFirstNm(),
                 user.getMiddleNm(),
                 user.getLastNm(),
