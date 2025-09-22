@@ -1,4 +1,4 @@
-import axiosInstance from '@/features/shared/utils/axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 import type { MyCardListResponse } from '../types/card/mycard.response';
 
