@@ -40,9 +40,9 @@ export default function NoticeMainPage() {
 
         {/* 카테고리 선택 */}
         <View className="mt-4 flex-row flex-wrap gap-2 px-4">
-          {category.map((c) => (
+          {category.map((c, index) => (
             <Pressable
-              key={c.ctgId}
+              key={c.ctgId ?? `category-${index}`}
               onPress={() => handleCategorySelect(c.ctgId)}
               className={clsx(
                 'rounded-full border px-4 py-2',
