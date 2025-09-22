@@ -87,7 +87,7 @@ export default function CardDetailPage({
                 source={cardIssuer[idx].cardIssuerLogoUrl}
                 style={{ width: 20, height: 20, resizeMode: 'contain' }}
               />
-              <Text className="body-md-bold">{issuer.cardIssuerNm}</Text>
+              <Text className="body-md-bold">{issuer.cardIssuerNmEn}</Text>
             </View>
           ))}
         </Section>
