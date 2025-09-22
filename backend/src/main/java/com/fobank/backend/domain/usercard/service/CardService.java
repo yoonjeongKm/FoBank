@@ -17,10 +17,14 @@ import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
 import com.fobank.backend.domain.useraccount.entity.UserAccount;
 import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
-import jakarta.transaction.Transactional;
+import com.fobank.backend.domain.usercard.repository.UserCardSpecs;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -262,6 +266,59 @@ public class CardService {
                 .cardExpiryDate((String) rec.get("cardExpiryDate"))
                 .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
                 .withdrawalDate((String) rec.get("withdrawalDate"))
+                .build();
+    }
+
+
+    // 내 카드 목록 조회 (전체)
+    @Transactional(readOnly = true)
+    public UserCardListResponseDTO sarchAll(Long userId, UserCardSearchCriteria criteria) {
+        List<UserCard> list = cardRepository.findAll(
+                UserCardSpecs.filterBy(userId, criteria)
+        );
+
+        List<UserCardListResponseDTO.Item> dtoList = list.stream()
+                .map(this::toListItem)
+                .collect(Collectors.toList());
+
+        return UserCardListResponseDTO.builder()
+                .page(0)
+                .size(dtoList.size())
+                .total((long) dtoList.size())
+                .cardList(dtoList)
+                .build();
+    }
+
+    // 내 카드 목록 조회 (페이징)
+    @Transactional(readOnly = true)
+    public UserCardListResponseDTO searchPaged(Long userId, UserCardSearchCriteria criteria, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<UserCard> result = cardRepository.findAll(
+                UserCardSpecs.filterBy(userId, criteria),
+                pageable
+        );
+
+        List<UserCardListResponseDTO.Item> dtoList = result
+                .map(this::toListItem)
+                .getContent();
+
+        return UserCardListResponseDTO.builder()
+                .page(page)
+                .size(size)
+                .total(result.getTotalElements())
+                .cardList(dtoList)
+                .build();
+    }
+
+    // 공통 매핑 메서드
+    private UserCardListResponseDTO.Item toListItem(UserCard uc) {
+        return UserCardListResponseDTO.Item.builder()
+                .cardNo(uc.getCardNo())
+                .acctNo(uc.getAcct() != null ? uc.getAcct().getAcctNo() : null)             // UserAccount.acctNo 가정
+                .wthdDate(uc.getWthdDate())                                                 // 엔티티는 String, 명세는 DATETIME → 필요 시 포맷 변환
+                .cardNick(uc.getCardNick())
+                .cvc(uc.getCvc())
+                .cardPrdImgUrl(uc.getCardPrd() != null ? uc.getCardPrd().getCardPrdImgUrl() : null) // CardProduct.cardPrdImgUrl 가정
                 .build();
     }
 
