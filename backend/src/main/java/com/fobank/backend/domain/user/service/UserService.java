@@ -158,10 +158,17 @@ public class UserService {
         // 1. JWT 여부 확인
         if (authorization != null && jwtUtil.resolveToken(authorization) != null) {
             // JWT 기반 조회
-            String token = jwtUtil.resolveToken(authorization); //토큰 반환
+            String token = jwtUtil.resolveToken(authorization); // 토큰 반환
+
+            // 블랙리스트 검증 추가
+            String jti = jwtUtil.getJti(token);
+            if (redisService.isBlacklisted(jti)) {
+                throw new CustomException(ErrorCode.INVALID_TOKEN);
+            }
+
             Long userId = jwtUtil.getUserIdFromToken(token); // 유저 아이디
 
-            //유저 id로 유저 조회, 없으면 에러 반환
+            // 유저 id로 유저 조회, 없으면 에러 반환
             user = userRepository.findById(userId)
                     .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -176,7 +183,7 @@ public class UserService {
 
             // Redis에서 핸드폰 번호 가져오기
             String phoneNo = sessionOpt.get().getPhoneNo();
-            
+
             // 핸드폰 번호로 user 조회
             user = userRepository.findByPhoneNo(phoneNo)
                     .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -242,6 +249,16 @@ public class UserService {
         log.info("[LOGOUT] userId={} 로그아웃 완료 (jti={}, TTL={}ms)", userId, jti, remaining);
     }
 
-
+    /**
+     * 이메일 사용 가능 여부 확인
+     * @param email 검사할 이메일
+     * @return true → 사용 가능, false → 이미 존재
+     */
+    public boolean isEmailAvailable(String email) {
+        // Repository에서 이메일 존재 여부 조회
+        boolean exists = userRepository.existsByEmail(email);
+        // 존재하지 않으면 true (사용 가능), 존재하면 false (중복)
+        return !exists;
+    }
 }
 
