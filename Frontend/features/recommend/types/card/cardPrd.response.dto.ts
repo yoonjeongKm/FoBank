@@ -42,14 +42,14 @@ export interface GetCardPrdDetailResponse {
   message: string;
   data: {
     cardUniqueNo: string;
-    cardPrdNm: string;
+    cardPrdNmEn: string;
     cardPrdDscrpt: string | null;
     baselinePerformance: string | null;
-    cardPrdImgUrl: ImageSourcePropType | null;
+    cardPrdImgUrl: string | null;
     createAvail: boolean;
     cardCreateUrl: string | null;
     maxBenefitLimit: string | null;
     benefit: CardBenefit[];
-    cardIssuer: CardIssuer[];
+    cardIssuer: CardIssuer;
   };
 }
