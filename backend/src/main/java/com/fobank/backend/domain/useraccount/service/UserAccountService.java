@@ -418,10 +418,12 @@ public class UserAccountService {
             String createdAtStr = (String) rec.get("accountCreatedDate"); // "YYYYMMDD"
             LocalDate createdAt = LocalDate.parse(createdAtStr, java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
 
+            // 은행 정보 가져오기
+            Bank bank = userAccount.getAccountProduct().getBank();
+
             // DTO 변환 후 반환
             return UserAccountDetailResponseDTO.builder()
                     .acctNo(userAccount.getAcctNo())
-                    .bankNmEn(userAccount.getAccountProduct().getBank().getBankNmEn())
                     .acctNick(userAccount.getAcctNick())
                     .acctPrdNmEn(userAccount.getAccountProduct().getAcctPrdNmEn())
                     .acctBalance(balance)
@@ -429,6 +431,11 @@ public class UserAccountService {
                             ? userAccount.getAppliedInterRate().toPlainString() + "%"
                             : null)
                     .createdAt(createdAt)
+                    .bank(UserAccountDetailResponseDTO.BankDTO.builder()
+                            .bankNmEn(bank.getBankNmEn())
+                            .bankCode(bank.getBankCode())
+                            .bankLogoUrl(bank.getBankLogoUrl())
+                            .build())
                     .build();
 
         } catch (WebClientResponseException e) {
