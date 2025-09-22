@@ -8,9 +8,10 @@ import { Button } from '@/features/shared/components/ui/button/Button';
 type BlurButtonProps = {
   children: ReactNode;
   onPress: () => void;
+  disabled?: boolean;
 };
 
-export default function BlurButton({ children, onPress }: BlurButtonProps) {
+export default function BlurButton({ children, onPress, disabled }: BlurButtonProps) {
   return (
     <View className="absolute bottom-0 left-0 right-0 h-[120px]">
       <BlurView
@@ -45,7 +46,7 @@ export default function BlurButton({ children, onPress }: BlurButtonProps) {
       />
 
       <View className="absolute inset-x-0 bottom-4 px-8">
-        <Button variant="primary" onPress={onPress} className="active:bg-primaryBlue2">
+        <Button variant="primary" onPress={onPress}  disabled={disabled} className="active:bg-primaryBlue2">
           {children}
         </Button>
       </View>
