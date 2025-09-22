@@ -12,4 +12,5 @@ public class CardIssuerSimpleDTO {
 
     @Schema(description = "카드사 로고 URL", example = "https://www.~")
     private String cardIssuerLogoUrl;
+
 }
