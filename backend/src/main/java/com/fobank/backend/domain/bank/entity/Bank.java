@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
@@ -14,7 +14,12 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "bank")
+@Table(
+        name = "bank",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_bank_code", columnNames = "bank_code")
+        }
+)
 public class Bank {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,8 +50,8 @@ public class Bank {
     private Long bankLogoFilesize;
 
     @NotNull
-    @ColumnDefault("CURRENT_TIMESTAMP")
-    @Column(name = "bank_logo_created_at", nullable = false)
+    @CreationTimestamp
+    @Column(name = "bank_logo_created_at", nullable = false, updatable = false)
     private Instant bankLogoCreatedAt;
 
 }
