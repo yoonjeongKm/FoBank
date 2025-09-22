@@ -1,5 +1,6 @@
 package com.fobank.backend.domain.user.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fobank.backend.domain.user.entity.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -35,12 +36,14 @@ public class UserMaskedDTO {
     private String preferredLang;
 
     @Schema(description = "계정 활성 여부", example = "true")
+    @JsonProperty("isActive")
     private Boolean isActive;
 
     @Schema(description = "익명화 여부(탈퇴 후 데이터 익명 처리)", example = "false")
     private Boolean anonymized;
 
     @Schema(description = "계정 잠금 여부 (PIN 5회 이상 오류 시 차단)", example = "false")
+    @JsonProperty("isLocked")
     private Boolean isLocked;
 
     @Schema(description = "사용자의 주계좌 ID", example = "10001")
