@@ -13,7 +13,7 @@ import type { ImageSourcePropType } from 'react-native';
  */
 export interface CardProduct {
   cardUniqueNo: string;
-  cardPrdNm: string;
+  cardPrdNmEn: string;
   cardPrdDscrpt: string | null;
   baselinePerformance: string | null;
   cardPrdLogoUrl: string | null;
@@ -31,8 +31,7 @@ export interface CardProduct {
  */
 export interface CardBenefit {
   benefitCtgId: string;
-  benefitCtgNm: string;
-  benefitDscrpt: string | null;
+  benefitCtgNmEn: string;
   dscntRate: string | null;
 }
 
@@ -43,5 +42,5 @@ export interface CardBenefit {
  */
 export interface CardIssuer {
   cardIssuerNmEn: string;
-  cardIssuerLogoUrl: ImageSourcePropType; // 추후에 수정
+  cardIssuerLogoUrl: string; // 추후에 수정
 }

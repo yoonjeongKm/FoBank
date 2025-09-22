@@ -29,16 +29,21 @@ export default function CategoriesSection({
       key={c.id}
       onPress={() => onSelectCategory(c.id)}
       className={clsx(
-        'rounded-full border px-4 py-2',
-        selectedCategory === c.id
-          ? 'border-primaryBlue1 bg-primaryBlue1'
-          : 'border-gray-300 bg-white',
+        'rounded-xl border px-4 py-2',
+        selectedCategory === c.id ? 'border-blue-500 bg-blue-500' : 'border-gray-200 bg-gray-50',
       )}
+      style={{
+        shadowColor: selectedCategory === c.id ? '#3b82f6' : '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: selectedCategory === c.id ? 0.3 : 0.05,
+        shadowRadius: 2,
+        elevation: selectedCategory === c.id ? 2 : 1,
+      }}
     >
       <Text
         className={clsx(
-          'title-md-medium',
-          selectedCategory === c.id ? 'text-white' : 'text-gray-600',
+          'text-sm font-medium',
+          selectedCategory === c.id ? 'text-white' : 'text-gray-700',
         )}
       >
         {c.engName}
@@ -47,22 +52,31 @@ export default function CategoriesSection({
   );
 
   return (
-    <View className="px-4 py-2">
+    <View
+      className="mx-2 mb-2 mt-2 rounded-2xl bg-white p-4"
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+        elevation: 1,
+      }}
+    >
       {/* 헤더 */}
-      <View className="mb-1 flex-row items-center justify-between">
-        <Text className="text-gray-900 title-lg-bold">{title}</Text>
+      <View className="mb-3 flex-row items-center justify-between">
+        <Text className="text-lg font-bold text-gray-900">{title}</Text>
 
         <Pressable
           onPress={() => setExpanded((prev) => !prev)}
-          className="flex-row items-center rounded-md px-2 py-1 active:opacity-70"
+          className="flex-row items-center rounded-lg bg-gray-50 px-3 py-2 active:opacity-70"
         >
-          <Text className="mr-1 text-primaryBlue1 body-sm-medium">
+          <Text className="mr-1 text-sm font-medium text-blue-600">
             {expanded ? 'Collapse' : 'Expand'}
           </Text>
           {expanded ? (
-            <ChevronUp size={18} color="#007AFF" />
+            <ChevronUp size={16} color="#2563eb" />
           ) : (
-            <ChevronDown size={18} color="#007AFF" />
+            <ChevronDown size={16} color="#2563eb" />
           )}
         </Pressable>
       </View>

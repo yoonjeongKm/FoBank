@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 
-import CategoriesSection from '@/features/notice/components/layout/CategoriesSection';
+import CategoriesSection from '@/features/recommend/components/layout/CategoriesSection';
 import PrdCardItem from '@/features/recommend/components/PrdCardItem';
 import { cardIssuers } from '@/features/recommend/constants/cardIssuers';
 import { cardCategories } from '@/features/recommend/constants/cardPrdCategory';
@@ -21,7 +21,7 @@ function CardPage() {
   const { data, isLoading, isError } = useCardPrdList(params);
 
   return (
-    <View className="flex-1 bg-backGroundColor1">
+    <View className=" flex-1 bg-backGroundColor1">
       {/* 카드 카테고리 선택 */}
       <CategoriesSection
         title="Benefit Categories"
