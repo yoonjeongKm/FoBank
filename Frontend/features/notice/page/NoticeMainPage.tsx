@@ -26,7 +26,7 @@ export default function NoticeMainPage() {
 
   return (
     <FormProvider {...methods}>
-      <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-backGroundColor1" edges={['top']}>
         {/* 헤더 */}
         <MainHeader
           mainTitle={<Text className="title-xl-bold">Notice</Text>}
@@ -47,7 +47,7 @@ export default function NoticeMainPage() {
               className={clsx(
                 'rounded-full border px-4 py-2',
                 selectedCategory === c.ctgId
-                  ? 'border-primaryBlue1 bg-primaryBlue1'
+                  ? `${c.borderColor} ${c.tagColor}`
                   : 'border-gray-300 bg-white',
               )}
             >
@@ -75,11 +75,18 @@ export default function NoticeMainPage() {
             <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
           </View>
         ) : (
-          <ScrollView className="mt-4">
-            {data?.items.map((notice) => (
-              <NoticeItem key={notice.noticeId} {...notice} />
-            ))}
-          </ScrollView>
+          <View className="mt-4 flex-1">
+            <ScrollView
+              className="flex-1 bg-customGray3 px-2"
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled={true}
+            >
+              {data?.items.map((notice) => (
+                <NoticeItem key={notice.noticeId} {...notice} />
+              ))}
+            </ScrollView>
+          </View>
         )}
       </SafeAreaView>
     </FormProvider>
