@@ -77,6 +77,7 @@ public class MerchantService {
             String categoryId = String.valueOf(row.get("categoryId"));   // = ctgCode
             String categoryName = String.valueOf(row.get("categoryName"));// 참고용
             String merchantName = String.valueOf(row.get("merchantName")); // 저장 대상
+            String merchantUniqueNo = String.valueOf(row.get("merchantId"));
 
             if (categoryId == null || categoryId.isBlank() || merchantName == null || merchantName.isBlank()) {
                 log.warn("잘못된 레코드(categoryId or merchantName 누락): {}", row);
@@ -101,6 +102,7 @@ public class MerchantService {
             Merchant m = new Merchant();
             m.setCtg(ctg);
             m.setMchtNm(merchantName);
+            m.setMchtUniqueaNo(Long.parseLong(merchantUniqueNo));
 
             toSave.add(m);
         }
