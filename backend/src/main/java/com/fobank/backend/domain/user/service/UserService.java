@@ -101,6 +101,7 @@ public class UserService {
                 request.getLastNm(),
                 request.getNationality(),
                 arcNoEncrypted,
+                request.getArcSerialNo(),
                 request.getArcGender(),
                 request.getArcVisaType(),
                 request.getArcIssueDate(),
@@ -157,10 +158,17 @@ public class UserService {
         // 1. JWT 여부 확인
         if (authorization != null && jwtUtil.resolveToken(authorization) != null) {
             // JWT 기반 조회
-            String token = jwtUtil.resolveToken(authorization); //토큰 반환
+            String token = jwtUtil.resolveToken(authorization); // 토큰 반환
+
+            // 블랙리스트 검증 추가
+            String jti = jwtUtil.getJti(token);
+            if (redisService.isBlacklisted(jti)) {
+                throw new CustomException(ErrorCode.INVALID_TOKEN);
+            }
+
             Long userId = jwtUtil.getUserIdFromToken(token); // 유저 아이디
 
-            //유저 id로 유저 조회, 없으면 에러 반환
+            // 유저 id로 유저 조회, 없으면 에러 반환
             user = userRepository.findById(userId)
                     .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -175,7 +183,7 @@ public class UserService {
 
             // Redis에서 핸드폰 번호 가져오기
             String phoneNo = sessionOpt.get().getPhoneNo();
-            
+
             // 핸드폰 번호로 user 조회
             user = userRepository.findByPhoneNo(phoneNo)
                     .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -209,5 +217,48 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    /**
+     * 로그아웃 처리
+     * - AccessToken을 블랙리스트에 등록하여 남은 만료 시간 동안 무효화
+     * - Redis에 저장된 RefreshToken을 삭제하여 재발급 방지
+     *
+     * @param accessToken 현재 사용 중인 AccessToken
+     * @param userId      로그아웃할 사용자 ID
+     */
+    public void logout(String accessToken, Long userId) {
+        // 1. AccessToken에서 jti(토큰 고유 식별자) 추출
+        //    - jti는 JWT의 고유 ID 값으로, 특정 토큰을 식별하는 데 사용됨
+        String jti = jwtUtil.getJti(accessToken);
+
+        // 2. AccessToken의 남은 만료 시간(ms) 계산
+        //    - 블랙리스트에 등록할 때 TTL(Time To Live)로 사용됨
+        long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
+
+        // 3. AccessToken을 블랙리스트에 등록
+        //    - Redis에 "blacklist:{jti}" 형태로 저장
+        //    - 남은 만료 시간만큼만 유지 → 만료되면 자동 삭제됨
+        redisService.blacklistToken(jti, remaining);
+        log.info("[LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
+
+        // 4. RefreshToken 삭제
+        //    - Redis에 "refresh:{userId}" 형태로 저장된 토큰 제거
+        //    - 이후 동일 사용자에 대한 RefreshToken 재사용 불가
+        redisService.deleteRefreshToken(userId);
+
+        // 5. 로그 기록
+        log.info("[LOGOUT] userId={} 로그아웃 완료 (jti={}, TTL={}ms)", userId, jti, remaining);
+    }
+
+    /**
+     * 이메일 사용 가능 여부 확인
+     * @param email 검사할 이메일
+     * @return true → 사용 가능, false → 이미 존재
+     */
+    public boolean isEmailAvailable(String email) {
+        // Repository에서 이메일 존재 여부 조회
+        boolean exists = userRepository.existsByEmail(email);
+        // 존재하지 않으면 true (사용 가능), 존재하면 false (중복)
+        return !exists;
+    }
 }
 

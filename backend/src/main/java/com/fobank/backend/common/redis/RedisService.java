@@ -2,11 +2,13 @@ package com.fobank.backend.common.redis;
 
 import com.fobank.backend.common.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor // final 필드를 생성자 주입 방식으로 자동 처리
 public class RedisService {
@@ -14,7 +16,7 @@ public class RedisService {
     // Redis와 통신하는 핵심 객체
     // key, value 모두 문자열로 다루는 Redis 전용 템플릿
     private final StringRedisTemplate redisTemplate;
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
 
     /**
      * Refresh Token 저장 (userId 별로 1개씩)
@@ -37,8 +39,8 @@ public class RedisService {
      * - 같으면 유효, 다르면 무효
      */
     public boolean validateRefreshToken(Long userId, String refreshToken) {
-        // 1. Redis에서 저장된 RefreshToken 가져오기
         String saved = redisTemplate.opsForValue().get("refresh:" + userId);
+
         if (!refreshToken.equals(saved)) {
             // 저장된 값과 다르면 유효하지 않음
             return false;
@@ -87,6 +89,12 @@ public class RedisService {
      */
     public boolean isBlacklisted(String jti) {
         //해당 키가 Redis에 존재하는지 확인하는 메서드
-        return redisTemplate.hasKey("blacklist:" + jti);
+        boolean result = redisTemplate.hasKey("blacklist:" + jti);
+        return result;
+    }
+
+    /** RefreshToken 존재 여부 확인 */
+    public boolean hasRefreshToken(Long userId) {
+        return redisTemplate.hasKey("refresh:" + userId);
     }
 }
