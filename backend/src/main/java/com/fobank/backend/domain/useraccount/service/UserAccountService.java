@@ -2,6 +2,8 @@ package com.fobank.backend.domain.useraccount.service;
 
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
 import com.fobank.backend.domain.accountproduct.repository.AccountProductRepository;
@@ -9,10 +11,7 @@ import com.fobank.backend.domain.bank.entity.Bank;
 import com.fobank.backend.domain.bank.repository.BankRepository;
 import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
-import com.fobank.backend.domain.useraccount.dto.AvailableUserAccountResponseDTO;
-import com.fobank.backend.domain.useraccount.dto.RegisteredUserAccountRequestDTO;
-import com.fobank.backend.domain.useraccount.dto.UserAccountDetailResponseDTO;
-import com.fobank.backend.domain.useraccount.dto.UserAccountListResponseDTO;
+import com.fobank.backend.domain.useraccount.dto.*;
 import com.fobank.backend.domain.useraccount.entity.UserAccount;
 import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -425,5 +424,30 @@ public class UserAccountService {
                     e.getResponseBodyAsString());
             throw e;
         }
+    }
+
+    /**
+     * 계좌 별칭 수정
+     *
+     * @param userId 사용자 ID (JWT에서 추출)
+     * @param request 계좌 별칭 수정 요청 DTO
+     * @return 계좌 별칭 수정 응답 DTO
+     */
+    @Transactional
+    public UpdateAcctNickResponseDTO updateAcctNick(Long userId, UpdateAcctNickRequestDTO request) {
+        // 사용자 소유의 계좌인지 확인
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(
+                        request.getAcctNo(), userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        // 계좌 별칭 업데이트
+        userAccount.setAcctNick(request.getAcctNick());
+        userAccountRepository.save(userAccount);
+
+        // 응답 DTO 생성
+        return UpdateAcctNickResponseDTO.builder()
+                .acctNo(userAccount.getAcctNo())
+                .acctNick(userAccount.getAcctNick())
+                .build();
     }
 }

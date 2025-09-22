@@ -65,6 +65,11 @@ dependencies {
 
     // --- WebClient 사용을 위한 WebFlux ---
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+	// sms 인증
+	implementation 'com.solapi:sdk:1.0.3'
+
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 }
 
 tasks.named('test') {
