@@ -1,7 +1,9 @@
 package com.fobank.backend.common.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.redis.RedisService;
+import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.JwtUtil;
 import com.fobank.backend.domain.user.service.CustomUserDetailsService;
@@ -76,25 +78,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
 
+            // (4) 다음 필터로 진행
+            filterChain.doFilter(request, response);
+
         } catch (io.jsonwebtoken.ExpiredJwtException e) {
             log.warn("JWT 토큰 만료: {}", e.getMessage());
-            throw new CustomException(ErrorCode.EXPIRED_TOKEN);
+            handleAuthException(response, ErrorCode.EXPIRED_TOKEN);
 
         } catch (io.jsonwebtoken.JwtException e) {
             log.error("JWT 유효성 검증 실패: {}", e.getMessage());
-            throw new CustomException(ErrorCode.INVALID_TOKEN);
+            handleAuthException(response, ErrorCode.INVALID_TOKEN);
 
         } catch (CustomException e) {
             log.error("JWT 인증 실패: {}", e.getErrorCode().getMessage());
-            throw e; // 그대로 던짐
+            handleAuthException(response, e.getErrorCode());
 
         } catch (Exception e) {
             log.error("JWT 필터 처리 중 알 수 없는 오류 발생: {}", e.getMessage());
-            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
+            handleAuthException(response, ErrorCode.INTERNAL_SERVER_ERROR);
         }
-
-        // (4) 다음 필터로 진행
-        filterChain.doFilter(request, response);
     }
 
     // 요청 경로와 제외한 경로 동일한 지 확인(화이트 리스트)
@@ -128,5 +130,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // (C) 최종적으로 userId 반환
         return jwtUtil.getUserIdFromToken(token);
+    }
+
+    // 예외 발생 시 JSON 응답 반환
+    private void handleAuthException(HttpServletResponse response, ErrorCode errorCode) throws IOException {
+        response.setStatus(errorCode.getHttpStatus().value());
+        response.setContentType("application/json; charset=UTF-8");
+
+        ApiResponseDTO<?> errorResponse = ApiResponseDTO.fail(errorCode);
+        String json = new ObjectMapper().writeValueAsString(errorResponse);
+
+        response.getWriter().write(json);
+        response.getWriter().flush();
     }
 }
