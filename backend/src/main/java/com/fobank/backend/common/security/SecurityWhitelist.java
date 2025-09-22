@@ -10,6 +10,7 @@ public class SecurityWhitelist {
             "/api/public/admin/signup",
             "/api/user/login",
             "/api/notice/**",
+            "/api/notice",
             "/api/accounts/deposit",
             "/api/accounts/withdrawal",
             "/api/user/email",
@@ -21,6 +22,8 @@ public class SecurityWhitelist {
             "/v3/api-docs/**",
             "/swagger-ui.html",
             "/actuator/health",
+            "/api/actuator/health",
+            "/error",
 
             //test
             "/api/cards/products",

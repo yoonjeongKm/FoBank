@@ -23,6 +23,9 @@ public class NoticeListItemDTO {
     /** 생성일시 */
     private LocalDateTime noticeCreatedAt;
 
+    /** 요약 텍스트 */
+    private String smryTxt;
+
     /** 카테고리 id */
     private int ctgId;
 

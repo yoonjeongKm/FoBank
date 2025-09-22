@@ -115,12 +115,35 @@ public class NoticeQueryService {
     }
 
     private NoticeListItemDTO toItem(Notice n) {
+        String smry = n.getSmryText();
+        if (smry == null || smry.isBlank()) {
+            smry = summarizeFromMd(n.getContentMd(), 140); // 최대 140자
+        }
+
         return NoticeListItemDTO.builder()
                 .noticeId(n.getNoticeId())
                 .title(n.getTitle())
                 .noticeCreatedAt(n.getNoticeCreatedAt())
+                .smryTxt(smry)
                 .ctgId(n.getCategory().getCtgId() == null ? 0 : n.getCategory().getCtgId().intValue())
                 .ctgNm(n.getCategory().getCtgNm())
                 .build();
+    }
+
+    private String summarizeFromMd(String md, int maxLength) {
+        if (md == null) return null;
+        // 아주 라이트한 마크다운 제거
+        String text = md
+                .replaceAll("```[\\s\\S]*?```", " ")      // 코드블록
+                .replaceAll("`[^`]*`", " ")               // 인라인 코드
+                .replaceAll("!?\\[[^\\]]*]\\([^)]*\\)", " ") // 링크/이미지
+                .replaceAll("#+\\s*", "")                 // 헤더 태그
+                .replaceAll("\\*\\*|__", "")              // 굵게
+                .replaceAll("\\*|_", "")                  // 기울임
+                .replaceAll(">\\s?", "")                  // 인용
+                .replaceAll("\\s+", " ")                  // 공백 정리
+                .trim();
+
+        return text.length() <= maxLength ? text : text.substring(0, maxLength) + "...";
     }
 }
