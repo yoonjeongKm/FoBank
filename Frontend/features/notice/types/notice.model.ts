@@ -10,6 +10,7 @@ export interface NoticeItem {
   noticeId: number;
   title: string;
   noticeCreatedAt: string;
+  smryTxt: string;
   ctgId: number;
   ctgNm: string;
 }
