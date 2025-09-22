@@ -7,6 +7,7 @@ import com.fobank.backend.domain.auth.dto.SmsVerifyRequestDTO;
 import com.fobank.backend.domain.auth.dto.SmsVerifyResponseDTO;
 import com.fobank.backend.domain.auth.service.PhoneAuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +30,22 @@ public class PhoneAuthController {
 
     private final PhoneAuthService phoneAuthService;
 
-    //임시로 tempKey 발급 TODO : 핸드폰 인증 api 성공하면 지울거임
+    // 임시로 tempKey 발급 TODO : 핸드폰 인증 API 성공하면 지울거임
+    @Operation(
+            summary = "임시 휴대폰 인증 (Mock API)",
+            description = "실제 휴대폰 인증 API 개발 전, 테스트용으로 임시 tempKey를 발급합니다. " +
+                    "요청 시 phoneNo를 전달하면 Redis에 인증 성공 상태로 저장되며, " +
+                    "응답으로 발급된 tempKey를 반환합니다."
+    )
     @PostMapping("/mock-verify")
-    public ResponseEntity<Map<String, String>> mockVerify(@RequestParam String phoneNo) {
+    public ResponseEntity<Map<String, String>> mockVerify(
+            @Parameter(
+                    description = "테스트용 휴대폰 번호",
+                    example = "01012345678",
+                    required = true
+            )
+            @RequestParam String phoneNo
+    ) {
         String tempKey = phoneAuthService.savePhoneAuth(phoneNo, true);
 
         // 로그 추가 (phoneNo, tempKey 확인용)

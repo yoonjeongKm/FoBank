@@ -1,5 +1,6 @@
 package com.fobank.backend.domain.user.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,16 +17,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PinAuthResponseDTO {
 
-    /** 액세스 토큰 */
+    @Schema(description = "액세스 토큰", example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
     private String accessToken;
 
-    /** 리프레시 토큰 */
+    @Schema(description = "리프레시 토큰", example = "eyJhbGciOiJIUzUxMiJ9...")
     private String refreshToken;
 
-    /** 액세스 토큰 만료 시간 (초) */
+    @Schema(description = "액세스 토큰 만료 시간(초)", example = "3600")
     private Integer expiredIn;
 
-    /** 사용자 정보 (마스킹된 DTO로 매핑) */
+    @Schema(description = "마스킹된 사용자 정보 DTO")
     private UserMaskedDTO user;
 
     /**
