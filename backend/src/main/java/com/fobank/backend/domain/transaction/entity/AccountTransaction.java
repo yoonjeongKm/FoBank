@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * 계좌 거래 내역 Entity
@@ -57,7 +58,7 @@ public class AccountTransaction {
     @Builder.Default
     @NotNull
     @Column(name = "acct_txnt_created_at", nullable = false)
-    private Instant acctTxntCreatedAt = Instant.now();
+    private LocalDateTime acctTxntCreatedAt = LocalDateTime.now();
 
     /** 거래 메모 */
     @Column(name = "acct_txnt_memo", length = 255)

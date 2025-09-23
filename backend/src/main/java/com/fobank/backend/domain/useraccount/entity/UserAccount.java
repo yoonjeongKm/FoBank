@@ -8,6 +8,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * 사용자 계좌 Entity
@@ -50,7 +51,7 @@ public class UserAccount {
     /** 계좌 개설일시 */
     @Builder.Default
     @Column(name = "acct_created_at", nullable = false, updatable = false)
-    private Instant acctCreatedAt = Instant.now();
+    private LocalDateTime acctCreatedAt = LocalDateTime.now();
 
     /** 적용 금리 (개인별 우대금리) */
     @Column(name = "applied_inter_rate", precision = 5, scale = 3)
