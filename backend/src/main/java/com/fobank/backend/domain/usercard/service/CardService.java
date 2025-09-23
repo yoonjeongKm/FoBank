@@ -493,6 +493,58 @@ User user = userRepository.findById(userId)
 
     }
 
+    private CardTransactionListResponseDTO.CardTransactionSimpleDTO toSimpleDTO(CardTransaction tx) {
+        return CardTransactionListResponseDTO.CardTransactionSimpleDTO.builder()
+                .cardTxntUniqueNo(String.valueOf(tx.getCardTxntUniqueNo()))
+                .cardTxntBalance(String.valueOf(tx.getCardTxntBalance()))
+                .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
+                .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
+                .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardTransactionListResponseDTO getCardTransactionsAll(Long userId, String cardNo) {
+        UserCard card = cardRepository.findByUser_UserIdAndCardNo(userId, cardNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+        Pageable pageable = Pageable.unpaged();
+        Page<CardTransaction> pageResult =
+                cardTransactionRepository.findByCard_IdOrderByCardTxntCreatedAtDesc(card.getId(), pageable);
+
+        var list = pageResult.getContent().stream()
+                .map(this::toSimpleDTO)
+                .collect(Collectors.toList());
+
+        return CardTransactionListResponseDTO.builder()
+                .page(0)
+                .size(list.size())
+                .total(pageResult.getTotalElements())
+                .cardTxntList(list)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardTransactionListResponseDTO getCardTransactionsPaged(Long userId, String cardNo, int page, int size) {
+        UserCard card = cardRepository.findByUser_UserIdAndCardNo(userId, cardNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<CardTransaction> pageResult =
+                cardTransactionRepository.findByCard_IdOrderByCardTxntCreatedAtDesc(card.getId(), pageable);
+
+        var list = pageResult.getContent().stream()
+                .map(this::toSimpleDTO)
+                .collect(Collectors.toList());
+
+        return CardTransactionListResponseDTO.builder()
+                .page(page)
+                .size(size)
+                .total(pageResult.getTotalElements())
+                .cardTxntList(list)
+                .build();
+    }
+
 
 }
 
