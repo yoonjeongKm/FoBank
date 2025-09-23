@@ -14,7 +14,7 @@ import type {
   GetMyAccountTransactionDetailResponse,
   GetMyAccountTransactionListResponse,
 } from '@/features/asset/types/account/myAcct.response.dto';
-import axiosInstance from '@/features/shared/utils/axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** Get /api/users/me/accounts?type={type}&page={page}&size={size} 계좌 목록 조회 */
 export async function getMyAccountList(params: GetMyAccountListRequest) {

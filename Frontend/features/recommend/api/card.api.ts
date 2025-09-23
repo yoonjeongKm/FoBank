@@ -6,7 +6,7 @@ import type {
   GetCardPrdDetailResponse,
   GetCardPrdListResponse,
 } from '@/features/recommend/types/card/cardPrd.response.dto';
-import axiosInstance from '@/features/shared/utils/axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** GET /api/cards/products?categories=주유&ctg=실적&size=10 카드 상품 목록 조회 (추천) */
 export async function getRecommendCardList(params: GetCardPrdListRequest) {
