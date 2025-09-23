@@ -74,6 +74,9 @@ public enum ErrorCode {
     HEADER_INVALID(400, HttpStatus.BAD_REQUEST, "요청 헤더가 유효하지 않습니다."),
     BANK_NOT_FOUND(404, HttpStatus.NOT_FOUND, "등록되지 않은 은행입니다."),
     BANK_ACCOUNT_MISMATCH(400, HttpStatus.BAD_REQUEST, "선택한 은행과 계좌번호가 일치하지 않습니다."),
+
+    ACCOUNT_TYPE_NOT_FOUND(400, HttpStatus.BAD_REQUEST, "존재하지 않는 계좌 상품입니다."),
+    ACCOUNT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "계좌 생성에 실패했습니다."),
     ;
     private final int code;
     private final HttpStatus httpStatus;
