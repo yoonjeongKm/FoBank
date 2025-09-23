@@ -21,6 +21,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 
 @Slf4j
 @Getter
@@ -75,7 +76,7 @@ public class JwtUtil {
         Date expiryDate = new Date(now.getTime() + accessTokenExpiration);
 
         return Jwts.builder()
-                .setId(user.getUserKey())
+                .setId(UUID.randomUUID().toString())
                 .setIssuer("FoBank")
                 .setAudience("FoBank-Client")
                 .setSubject(String.valueOf(user.getUserId()))
@@ -93,7 +94,7 @@ public class JwtUtil {
         Date expiryDate = new Date(now.getTime() + refreshTokenExpiration);
 
         return Jwts.builder()
-                .setId(user.getUserKey())
+                .setId(UUID.randomUUID().toString())
                 .setIssuer("FoBank")
                 .setAudience("FoBank-Client")
                 .setSubject(String.valueOf(user.getUserId()))
