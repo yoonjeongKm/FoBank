@@ -343,9 +343,9 @@ public class CardService {
                         .cardIssuerLogoUrl(issuer.getCardIssuerLogoUrl())
                         .build())
                 .benefit(benefits.stream().map(b -> CardBenefitDTO.builder()
-                        .benefitCtgId(b.getCtg() != null ? String.valueOf(b.getCtg().getId()) : null)
-                        .benefitCtgNm(b.getCtg() != null ? b.getCtg().getCtgNm() : null)
-                        .dscntRate(b.getDscntRate() != null ? b.getDscntRate().toPlainString() : null)
+                        .benefitCtgId(String.valueOf(b.getCtg().getId()))
+                        .benefitCtgNmEn(b.getCtg().getCtgNmEn())
+                        .dscntRate(b.getDscntRate().toPlainString())
                         .build()
                 ).toList())
                 .build();
