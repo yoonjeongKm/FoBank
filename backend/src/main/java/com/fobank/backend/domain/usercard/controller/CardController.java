@@ -200,4 +200,39 @@ public class CardController {
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_PAYMENT_CREATED, data));
     }
 
+    @Operation(
+            summary = "내 카드 사용 내역 목록 조회",
+            description = """
+            인증 사용자의 카드번호(cardNo)에 대한 거래내역을 페이징 조회합니다.
+            - path의 {cardNo}는 원본 카드번호입니다.
+            - 응답은 page/size/total 및 거래 간단정보 목록을 포함합니다.
+            - page/size 미지정 시 기본값(0/10) 적용.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @GetMapping("/{cardNo}/transactions")
+    public ResponseEntity<ApiResponseDTO<CardTransactionListResponseDTO>> getMyCardTransactions(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable String cardNo,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+
+        CardTransactionListResponseDTO data;
+        if (page == null && size == null) {
+            // 전체 목록 조회
+            data = cardService.getCardTransactionsAll(userId, cardNo);
+        } else {
+            int pageNo = (page == null || page < 0) ? 0 : page;
+            int sizeNo = (size == null || size <= 0) ? 10 : size;
+            data = cardService.getCardTransactionsPaged(userId, cardNo, pageNo, sizeNo);
+        }
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_TXNT_LIST.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_TXNT_LIST, data));
+    }
+
+
 }
