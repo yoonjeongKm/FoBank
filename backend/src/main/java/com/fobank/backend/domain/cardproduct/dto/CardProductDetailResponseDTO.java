@@ -23,7 +23,6 @@ public class CardProductDetailResponseDTO {
     public static class BenefitDTO {
         private String benefitCtgId;
         private String benefitCtgNmEn;
-//        private String benefitDscrpt;
         private String dscntRate;
     }
 
