@@ -28,7 +28,7 @@ export default function AssetMyCardPage() {
     });
   }, [navigation]);
 
-  // ✅ showAll 여부에 따라 앞 5개 또는 전체 리스트 반환
+  //  showAll 여부에 따라 앞 5개 또는 전체 리스트 반환
   const displayedCards = showAll ? (data?.cardList ?? []) : (data?.cardList ?? []).slice(0, 5);
 
   return (

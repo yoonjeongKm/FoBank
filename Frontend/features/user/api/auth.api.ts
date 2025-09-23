@@ -55,13 +55,13 @@ export async function logout() {
   try {
     const { data } = await axiosInstance.post('/api/user/logout'); // 헤더는 인터셉터가 넣음
     await clearAuth();
-    queryClient.clear();
+    queryClient.removeQueries();
 
     return data;
   } catch (err) {
     console.warn('서버 로그아웃 실패, 클라이언트만 초기화:', err);
     await clearAuth();
-    queryClient.clear();
+    queryClient.removeQueries();
 
     throw err;
   }

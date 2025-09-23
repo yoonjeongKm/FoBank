@@ -80,6 +80,34 @@ export function useMyAccountTransactionList(params: GetMyAccountTransactionListR
 }
 
 /**
+ * 계좌 detail, 거래 정보 한번에 가져오는 query
+ * @param detailParams
+ * @param transactionListParms
+ */
+export function useMyAccountTxAndDetail(
+  detailParams: GetMyAccountDetailRequest,
+  transactionListParms: GetMyAccountTransactionListRequest,
+) {
+  return useQuery({
+    queryKey: [
+      ASSET_QUERY_KEYS.ACCOUNT.DETAIL(detailParams.acctNo),
+      ASSET_QUERY_KEYS.ACCOUNT.TRANSACTIONS(transactionListParms.acctNo),
+    ],
+    queryFn: async () => {
+      const [detailRes, transactionListRes] = await Promise.all([
+        getMyAccountDetail(detailParams),
+        getMyAccountTransactionList(transactionListParms),
+      ]);
+
+      return {
+        detail: detailRes,
+        transactionList: transactionListRes,
+      };
+    },
+  });
+}
+
+/**
  * 계좌 거래 상세 정보 캐싱
  */
 export function useMyAccountTransactionDetail(params: GetMyAccountTransactionDetailRequest) {

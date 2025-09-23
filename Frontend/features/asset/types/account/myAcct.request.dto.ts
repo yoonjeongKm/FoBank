@@ -6,7 +6,6 @@
  *
  */
 export interface GetMyAccountListRequest {
-  type?: string;
   page?: number;
   size?: number;
 }
@@ -25,6 +24,9 @@ export interface GetMyAccountDetailRequest {
  */
 export interface GetMyAccountTransactionListRequest {
   acctNo: string;
+  startDate?: string;
+  endDate?: string;
+  type?: string;
 }
 
 /**
