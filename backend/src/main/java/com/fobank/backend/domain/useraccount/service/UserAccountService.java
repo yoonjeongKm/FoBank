@@ -31,6 +31,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import java.time.LocalDate;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1053,5 +1054,39 @@ public class UserAccountService {
             log.error("SSAFY API 에러 응답 파싱 실패: {}", parseException.getMessage());
             throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
         }
+    }
+
+    /**
+     * 계좌 연결 해제 (Soft Delete)
+     * 실제 레코드는 삭제하지 않고 acct_is_connected를 false로 변경
+     * 기존 거래 내역과 이체 내역은 모두 유지됨
+     *
+     * @param userId 사용자 ID (JWT에서 추출)
+     * @param acctNo 연결 해제할 계좌번호
+     * @return 연결 해제 응답 DTO
+     */
+    @Transactional
+    public DisconnectAccountResponseDTO disconnectAccount(Long userId, String acctNo) {
+        // 사용자 소유의 연결된 계좌인지 확인
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserIdAndAcctIsConnected(acctNo, userId, true)
+                .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+        // 주계좌인 경우 주계좌 설정 해제
+        User user = userAccount.getUser();
+        if (user.getPrimaryAcctId() != null && user.getPrimaryAcctId().equals(userAccount.getId())) {
+            user.setPrimaryAcctId(null);
+            userRepository.save(user);
+        }
+
+        // 연결 해제 (Soft Delete)
+        userAccount.setAcctIsConnected(false);
+        userAccountRepository.save(userAccount);
+
+        // 응답 DTO 생성
+        return DisconnectAccountResponseDTO.builder()
+                .acctNo(acctNo)
+                .acctNick(userAccount.getAcctNick())
+                .disconnectedAt(LocalDateTime.now())
+                .build();
     }
 }
