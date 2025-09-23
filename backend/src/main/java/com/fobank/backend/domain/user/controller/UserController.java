@@ -12,10 +12,16 @@ import com.fobank.backend.domain.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -40,7 +46,7 @@ public class UserController {
                     "응답에는 토큰 정보와 마스킹 처리된 사용자 정보가 포함됩니다."
     )
     @PostMapping("/signup")
-    public ApiResponseDTO<?> signup(@RequestBody SignupRequestDTO request) {
+    public ApiResponseDTO<?> signup(@Valid @RequestBody SignupRequestDTO request) {
         User user = userService.signup(request);
 
         String accessToken = jwtUtil.generateAccessToken(user);
@@ -66,30 +72,34 @@ public class UserController {
             description = "PIN 코드를 검증하여 로그인합니다. " +
                     "- JWT 없음 → 신규 토큰 발급\n" +
                     "- JWT 만료 → 토큰 재발급\n" +
-                    "- JWT 유효 → 단순 성공 응답 반환"
+                    "- JWT 유효 → 단순 성공 응답 반환",
+            security = @SecurityRequirement(name = "bearerAuth") // 상단 Authorize 버튼만 사용
     )
     @PostMapping("/login")
     public ApiResponseDTO<?> loginPin(
-            @Parameter(
-                    in = ParameterIn.HEADER,
-                    description = "Authorization 헤더 (Bearer {accessToken}). 없으면 신규 로그인 처리",
-                    required = false
-            )
-            @RequestHeader(value = "Authorization", required = false) String authorization,
+            HttpServletRequest request, // 헤더 직접 읽기
+            @Valid @RequestBody PinAuthRequestDTO loginRequest
+    ) {
+        // 1. Authorization 헤더에서 토큰 추출
+        String authHeader = request.getHeader("Authorization");
+        String tokenOnly = jwtUtil.resolveToken(authHeader);
 
-            @Valid @RequestBody PinAuthRequestDTO request) {
+        // 2. PIN 검증 → 유저 조회
+        User user = userService.loginPin(loginRequest.getPinCode(), authHeader, loginRequest.getTempKey());
 
-        User user = userService.loginPin(request.getPinCode(), authorization, request.getTempKey());
-
-        if (authorization == null) {
-            return issueNewTokens(user);
-        }
-
-        String tokenOnly = jwtUtil.resolveToken(authorization);
+        // 3. 토큰이 없거나 유효하지 않으면 새 토큰 발급
         if (tokenOnly == null || !jwtUtil.isValid(tokenOnly)) {
             return issueNewTokens(user);
         }
 
+        // 4. 블랙리스트 확인
+        String jti = jwtUtil.getJti(tokenOnly);
+        if (redisService.isBlacklisted(jti)) {
+            log.warn("블랙리스트 토큰으로 로그인 시도: jti={}", jti);
+            return issueNewTokens(user);
+        }
+
+        // 5. 토큰이 유효하고 블랙리스트도 아니면 단순 성공
         return ApiResponseDTO.success(SuccessCode.PIN_AUTH_SUCCESS, PinAuthResponseDTO.simpleSuccess());
     }
 
@@ -115,38 +125,41 @@ public class UserController {
 
     @Operation(
             summary = "로그아웃",
-            description = "AccessToken을 블랙리스트에 등록하고, Redis에 저장된 RefreshToken을 삭제하여 세션을 종료합니다."
+            description = "AccessToken을 블랙리스트에 등록하고, Redis에 저장된 RefreshToken을 삭제하여 세션을 종료합니다.",
+            security = @SecurityRequirement(name = "bearerAuth") // ✅ Swagger에도 JWT 인증 표시
     )
     @PostMapping("/logout")
     public ApiResponseDTO<?> logout(
-            @Parameter(
-                    in = ParameterIn.HEADER,
-                    description = "Authorization 헤더 (Bearer {accessToken})",
-                    required = true
-            )
-            @RequestHeader("Authorization") String authorization) {
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
+            HttpServletRequest request // 헤더 직접 읽기 위해 추가
+    ) {
+        // 1. UserDetails에서 userId 추출
+        Long userId = Long.valueOf(user.getUsername());
 
-        String accessToken = jwtUtil.resolveToken(authorization);
+        // 2. Authorization 헤더에서 AccessToken 추출
+        String authHeader = request.getHeader("Authorization");
+        String accessToken = jwtUtil.resolveToken(authHeader);
+
         if (accessToken == null || !jwtUtil.isValid(accessToken)) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
 
-        Long userId = jwtUtil.getUserIdFromToken(accessToken);
-
+        // 3. RefreshToken 존재 여부 확인
         boolean hasRefresh = redisService.hasRefreshToken(userId);
         if (!hasRefresh) {
             return ApiResponseDTO.success(SuccessCode.USER_ALREADY_LOGGED_OUT, null);
         }
 
-        // AccessToken 블랙리스트 등록
+        // 4. AccessToken 블랙리스트 등록
         String jti = jwtUtil.getJti(accessToken);
         long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
         redisService.blacklistToken(jti, remaining);
         log.info("[LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
 
-        // RefreshToken 삭제
+        // 5. RefreshToken 삭제
         redisService.deleteRefreshToken(userId);
 
+        // 6. 성공 응답 반환
         return ApiResponseDTO.success(SuccessCode.USER_LOGOUT_SUCCESS, null);
     }
 
@@ -157,7 +170,7 @@ public class UserController {
     @GetMapping("/email")
     public ApiResponseDTO<?> checkEmail(
             @Parameter(description = "중복 여부를 확인할 이메일", example = "test@example.com", required = true)
-            @RequestParam String email) {
+            @RequestParam @Email String email) {
 
         if (email == null || email.isBlank()) {
             throw new CustomException(ErrorCode.BAD_REQUEST);
