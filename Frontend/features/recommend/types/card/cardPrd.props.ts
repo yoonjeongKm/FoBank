@@ -1,5 +1,5 @@
-import { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
-import { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
+import type { CardProduct } from '@/features/recommend/types/card/cardPrd.model';
+import type { GetCardPrdDetailResponse } from '@/features/recommend/types/card/cardPrd.response.dto';
 
 export type CardPrdItemProps = CardProduct & {
   className?: string;

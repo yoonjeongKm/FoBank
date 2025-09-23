@@ -1,4 +1,4 @@
-import axiosInstance from "@/features/shared/utils/axios";
+import axiosInstance from "@/features/shared/api/axiosInstance";
 import { PayRequest } from "../types/pay/pay.request";
 import { PayResponse } from "../types/pay/pay.response";
 

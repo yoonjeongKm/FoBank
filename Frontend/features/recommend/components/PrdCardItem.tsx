@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
+import { useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { useState, useRef } from 'react';
 
 import type { CardPrdItemProps } from '@/features/recommend/types/card/cardPrd.props';
 
@@ -27,10 +27,10 @@ export default function PrdCardItem({
       className={`rounded-3xl border border-gray-100 bg-white p-6 ${className}`}
       style={{
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.5,
         shadowRadius: 12,
-        elevation: 2,
+        elevation: 1,
       }}
       onLayout={(event) => {
         if (!hasMeasured.current) {
@@ -42,24 +42,24 @@ export default function PrdCardItem({
     >
       <View className="flex-row items-start gap-5">
         {/* 로고 이미지 */}
-        <View 
-          className="rounded-2xl border border-gray-50 bg-gray-50 p-3" 
-          style={{ 
-            height: cardHeight > 0 ? cardHeight * 0.8 : 140, // 카드 높이의 80% (4/5)
-            minHeight: 120 
+        <View
+          className="rounded-2xl border border-gray-50 bg-gray-50 p-3"
+          style={{
+            height: cardHeight > 0 ? cardHeight * 0.8 : 140,
+            minHeight: 120,
           }}
         >
           {cardPrdLogoUrl ? (
             <Image
               source={{ uri: cardPrdLogoUrl }}
-              style={{ 
-                width: 80, 
-                height: cardHeight > 0 ? cardHeight * 0.8 - 24 : 100, // 컨테이너 높이에서 패딩 제외
-                resizeMode: 'contain' 
+              style={{
+                width: 80,
+                height: cardHeight > 0 ? cardHeight * 0.8 - 24 : 100,
+                resizeMode: 'contain',
               }}
             />
           ) : (
-            <View 
+            <View
               className="w-20 items-center justify-center rounded-lg bg-gray-200"
               style={{ height: cardHeight > 0 ? cardHeight * 0.8 - 24 : 100 }}
             >
