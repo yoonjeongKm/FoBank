@@ -23,6 +23,7 @@ public enum SuccessCode {
     GET_USER_ACCOUNT_DETAIL_SUCCESS(200, HttpStatus.OK,"계좌 상세 조회 성공"),
 
     BANK_LIST_RETRIEVED(200, HttpStatus.OK, "은행 목록을 성공적으로 불러왔습니다."),
+    ACCOUNT_PRODUCT_LIST_RETRIEVED(200, HttpStatus.OK, "계좌 상품 목록을 성공적으로 불러왔습니다."),
 
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
