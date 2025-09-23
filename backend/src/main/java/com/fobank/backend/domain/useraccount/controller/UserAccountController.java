@@ -176,9 +176,9 @@ public class UserAccountController {
     }
 
     /**
-            * 계좌 거래 내역 조회
+     * 계좌 거래 내역 조회
      *
-             * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
      * @param acctNo 계좌번호 (Path Variable)
      * @param startDate 조회 시작일자 (YYYYMMDD)
      * @param endDate 조회 종료일자 (YYYYMMDD)
@@ -279,5 +279,35 @@ public class UserAccountController {
         return ResponseEntity
                 .status(SuccessCode.TRANSACTION_DETAIL_SUCCESS.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.TRANSACTION_DETAIL_SUCCESS, response));
+    }
+
+    /**
+     * 계좌 연결 해제 (앱에서만 해제, 실제 계좌는 유지)
+     *
+     * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param acctNo 연결 해제할 계좌번호
+     * @return 연결 해제 응답 DTO
+     */
+    @Operation(
+            summary = "계좌 연결 해제",
+            description = "앱에서 계좌 연결을 해제합니다. 실제 계좌는 삭제되지 않으며, 기존 거래 내역은 유지됩니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @DeleteMapping("/{acctNo}")
+    public ResponseEntity<ApiResponseDTO<DisconnectAccountResponseDTO>> disconnectAccount(
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "연결 해제할 계좌번호", required = true, example = "001617464838792")
+            @PathVariable String acctNo) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        // 서비스 호출
+        DisconnectAccountResponseDTO response = userAccountService.disconnectAccount(userId, acctNo);
+
+        // 성공 응답 반환
+        return ResponseEntity
+                .status(SuccessCode.ACCOUNT_DISCONNECT_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.ACCOUNT_DISCONNECT_SUCCESS, response));
     }
 }
