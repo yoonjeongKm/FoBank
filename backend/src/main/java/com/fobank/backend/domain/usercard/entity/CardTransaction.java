@@ -29,7 +29,7 @@ public class CardTransaction {
     private UserCard card;
 
     @NotNull
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ctg_id", nullable = false)
     private Category category;
 
