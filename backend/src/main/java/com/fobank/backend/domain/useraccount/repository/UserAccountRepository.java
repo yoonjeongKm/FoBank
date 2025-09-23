@@ -28,4 +28,10 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     /** 계좌번호로 계좌 조회 (모든 사용자 대상) - 입금자 확인용 */
     Optional<UserAccount> findByAcctNo(String acctNo);
+
+    /** 연결된 특정 계좌 조회 */
+    Optional<UserAccount> findByAcctNoAndUser_UserIdAndAcctIsConnected(String acctNo, Long userId, Boolean acctIsConnected);
+
+    /** 연결된 계좌만 조회 */
+    List<UserAccount> findByUser_UserIdAndAcctIsConnected(Long userId, Boolean acctIsConnected);
 }

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +24,7 @@ public class CardIssuerServiceImpl implements CardIssuerService {
         issuer.setCardIssuerLogoUrl(dto.getCardIssuerLogoUrl());
         issuer.setCardLogoFilesize(dto.getCardLogoFilesize());
         issuer.setCardIssuerNmEn(dto.getCardIssuerNmEn());
-        issuer.setCardLogoCreatedAt(Instant.now());
+        issuer.setCardLogoCreatedAt(LocalDateTime.now());
 
         return cardIssuerRepository.save(issuer);
     }

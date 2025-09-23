@@ -13,6 +13,13 @@ RUN ./gradlew --no-daemon clean bootJar -x test
 # runtime stage
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
+
+# 타임존 설정 추가
+ENV TZ=Asia/Seoul
+RUN apk add --no-cache tzdata && \
+    ln -sf /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone
+
 COPY --from=builder /workspace/build/libs/*.jar app.jar
 # 외부 application.yml 읽기
 ENV SPRING_CONFIG_ADDITIONAL_LOCATION="file:/app/config/"

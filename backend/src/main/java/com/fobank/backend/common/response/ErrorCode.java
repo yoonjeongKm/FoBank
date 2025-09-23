@@ -33,6 +33,8 @@ public enum ErrorCode {
     CARD_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드를 찾을 수 없습니다."),
     CARD_PRODUCT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드 상품을 찾을 수 없습니다."),
     CARD_ISSUER_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드사를 찾을 수 없습니다."),
+    CATEGORY_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카테고리를 찾을 수 없습니다."),
+    MERCHANT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"가맹점을 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
@@ -51,6 +53,7 @@ public enum ErrorCode {
     //409 CONFLICT
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "필수 약관이 누락되었습니다."),
+    EMAIL_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     // --- 회원가입 외부 API ---
     EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다."),
 
@@ -71,6 +74,9 @@ public enum ErrorCode {
     HEADER_INVALID(400, HttpStatus.BAD_REQUEST, "요청 헤더가 유효하지 않습니다."),
     BANK_NOT_FOUND(404, HttpStatus.NOT_FOUND, "등록되지 않은 은행입니다."),
     BANK_ACCOUNT_MISMATCH(400, HttpStatus.BAD_REQUEST, "선택한 은행과 계좌번호가 일치하지 않습니다."),
+
+    ACCOUNT_TYPE_NOT_FOUND(400, HttpStatus.BAD_REQUEST, "존재하지 않는 계좌 상품입니다."),
+    ACCOUNT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "계좌 생성에 실패했습니다."),
     ;
     private final int code;
     private final HttpStatus httpStatus;
