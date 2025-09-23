@@ -1,4 +1,8 @@
-import type { Accounts, AccountTransactionList } from '@/features/asset/types/account/myAcct.model';
+import {
+  Accounts,
+  AccountTransactionList,
+  Bank,
+} from '@/features/asset/types/account/myAcct.model';
 
 /**
  * 내 계좌 목록 조회 응답 DTO
@@ -29,12 +33,12 @@ export interface GetMyAccountDetailResponse {
   message: string;
   data: {
     acctNo: string;
-    bankNmEn: string;
     acctNick: string | null;
-    acctPrdNm: string;
+    acctPrdNmEn: string;
     acctBalance: string;
     appliedInterRate: string;
     createdAt: string;
+    bank: Bank;
   };
 }
 
