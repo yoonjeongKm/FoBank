@@ -2,23 +2,30 @@ package com.fobank.backend.domain.accountproduct.service;
 
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.dto.SsafyOpenApiHeader;
+import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestDTO;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductResponseDTO;
+import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateResponseDTO;
+import com.fobank.backend.domain.accountproduct.dto.AccountProductListItemDTO;
+import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDTO;
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
 import com.fobank.backend.domain.accountproduct.repository.AccountProductRepository;
+import com.fobank.backend.domain.bank.dto.BankListItemDTO;
 import com.fobank.backend.domain.bank.entity.Bank;
 import com.fobank.backend.domain.bank.repository.BankRepository;
+import com.fobank.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -34,6 +41,7 @@ public class AccountProductService {
     private final BankRepository bankRepository;
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
+    private final UserRepository userRepository;
 
     private static final String CREATE_PRODUCT_PATH = "/demandDeposit/createDemandDeposit";
 
@@ -46,7 +54,7 @@ public class AccountProductService {
      * @return 계좌 상품 등록 응답 DTO
      */
     @Transactional
-    public AccountProductResponseDTO createAccountProduct(AccountProductCreateRequestDTO request) {
+    public AccountProductCreateResponseDTO createAccountProduct(AccountProductCreateRequestDTO request) {
         // 은행 조회
         Bank bank = bankRepository.findByBankCode(request.getBankCode())
                 .orElseThrow(() -> new IllegalArgumentException("은행 코드가 유효하지 않습니다."));
@@ -104,7 +112,7 @@ public class AccountProductService {
             accountProductRepository.save(accountProduct);
 
             // 응답 DTO 변환
-            return AccountProductResponseDTO.builder()
+            return AccountProductCreateResponseDTO.builder()
                     .acctPrdUniqueNo((String) rec.get("accountTypeUniqueNo"))
                     .bankCode((String) rec.get("bankCode"))
                     .bankName((String) rec.get("bankName"))
@@ -127,4 +135,62 @@ public class AccountProductService {
             throw e;
         }
     }
+
+   public AccountProductListResponseDTO getAccountProductList(Long userId, Integer page, Integer size, String rateParam){
+        // 1) 사용자 검증
+        userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2) 정렬 (basisInterRate 내림차순, id 오름차순)
+        Sort sort = Sort.by(Sort.Order.desc("basisInterRate"), Sort.Order.asc("id"));
+
+        // 3) 스펙 조립
+        Specification<AccountProduct> spec = Specification.allOf(
+                AccountProductSpecs.createAvailTrue(),
+                AccountProductSpecs.rateIndexFilter(rateParam)
+        );
+
+        // 4) 페이징/전체 조회
+       final Page<AccountProduct> pageData;
+       if(page == null || size == null){
+           List<AccountProduct> all = accountProductRepository.findAll(spec, sort);
+              pageData = new PageImpl<>(all, PageRequest.of(0, all.size(), sort), all.size());
+       } else {
+           Pageable pageable = PageRequest.of(Math.max(1, page) - 1, Math.max(1, size), sort);
+           pageData = accountProductRepository.findAll(spec, pageable);
+       }
+
+       // 5) DTO 변환
+       List<AccountProductListItemDTO> items = pageData.getContent().stream()
+                .map(ap -> AccountProductListItemDTO.builder()
+                        .acctPrdId(ap.getId().toString())
+                        .acctPrdNm(ap.getAcctPrdNm())
+                        .basisInterRate(pct(ap.getBasisInterRate()))
+                        .maxInterRate(pct(ap.getMaxInterRate()))
+                        .bank(BankListItemDTO.builder()
+                                .bankCode(ap.getBank().getBankCode())
+                                .bankNm(ap.getBank().getBankNm())
+                                .bankNmEn(ap.getBank().getBankNmEn())
+                                .bankLogoUrl(ap.getBank().getBankLogoUrl())
+                                .build())
+                        .build())
+                .toList();
+
+       // 6) 응답 DTO 조립
+       int currentPage = (page == null || size == null) ? 1 : pageData.getNumber() + 1;
+       int pageSize = (page == null || size == null) ? items.size() : pageData.getSize();
+
+       return AccountProductListResponseDTO.builder()
+               .page(currentPage)
+               .size(pageSize)
+               .total(pageData.getTotalElements())
+               .acctPrdList(items)
+               .build();
+   }
+
+    public static String pct(BigDecimal v) {
+        if (v == null) return null;
+        return v.stripTrailingZeros().toPlainString() + "%";
+    }
+
 }
