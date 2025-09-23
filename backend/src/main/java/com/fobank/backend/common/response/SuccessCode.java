@@ -53,6 +53,7 @@ public enum SuccessCode {
     CARD_PRODUCT_CREATED(201,HttpStatus.CREATED,"카드 상품이 성공적으로 등록되었습니다."),
     USER_CARD_REGISTERED(201,HttpStatus.CREATED,"유저 카드가 성공적으로 등록되었습니다."),
     USER_CARD_CREATED(201,HttpStatus.CREATED,"유저 카드가 성공적으로 생성되었습니다."),
+    USER_CARD_PAYMENT_CREATED(201,HttpStatus.CREATED,"유저 카드 결제가 성공적으로 생성되었습니다."),
 
     // 회원가입 관련
     USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다."),
