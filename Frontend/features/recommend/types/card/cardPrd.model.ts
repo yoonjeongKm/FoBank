@@ -13,7 +13,7 @@ import type { ImageSourcePropType } from 'react-native';
  */
 export interface CardProduct {
   cardUniqueNo: string;
-  cardPrdNmEn: string;
+  cardPrdNm: string;
   cardPrdDscrpt: string | null;
   baselinePerformance: string | null;
   cardPrdLogoUrl: string | null;
