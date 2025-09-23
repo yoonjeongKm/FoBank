@@ -415,7 +415,7 @@ User user = userRepository.findById(userId)
                     userKey
             );
 
-            Merchant merchant = merchantRepository.findById(Long.valueOf(request.getMchtId()))
+            Merchant merchant = merchantRepository.findByMchtUniqueNo(Long.valueOf(request.getMchtUniqueNo()))
                     .orElseThrow(() -> new CustomException(ErrorCode.MERCHANT_NOT_FOUND));
 
 
@@ -424,7 +424,7 @@ User user = userRepository.findById(userId)
             apiRequest.put("Header", header);
             apiRequest.put("cardNo", request.getCardNo());
             apiRequest.put("cvc", request.getCvc());
-            apiRequest.put("merchantId", merchant.getMchtUniqueaNo());
+            apiRequest.put("merchantId", merchant.getMchtUniqueNo());
             apiRequest.put("paymentBalance", request.getCardTxntBalance());
 
 
