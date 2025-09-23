@@ -1,34 +1,34 @@
 import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FoFoImage from '@/assets/png/FoFoQue.png';
 import { dummyAccountList } from '@/features/asset/api/accountData.mock';
-import { dummyCardList } from '@/features/asset/api/cardData.mock';
+import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
+import { useMyAssetList } from '@/features/asset/hooks/useAccountQuery';
+import type { Accounts } from '@/features/asset/types/account/myAcct.model';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 
-// 전체 계좌 잔고
+// 더미 데이터 총액
 const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
-// 계좌 더미 데이터
-const accountMockData = dummyAccountList.accounts.sort(
-  (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
-); // 카드 더미 데이터
-
-const cardMockData = dummyCardList.cardList;
 
 export default function AssetMainPage() {
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
 
+  const { data, isLoading, isError } = useMyAssetList({}, {});
+
   return (
-    <SafeAreaView className={'flex-1 bg-white'} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       <ScrollView>
+        {/* 헤더 */}
         <MainHeader
-          mainTitle={<Text className={'title-xl-bold'}>Assets</Text>}
+          mainTitle={<Text className="title-xl-bold">Assets</Text>}
           icon={
             <Pressable onPress={() => setIsMenuModalVisible(true)}>
               <FontAwesome5 name="ellipsis-h" size={24} />
@@ -36,95 +36,132 @@ export default function AssetMainPage() {
           }
           onPress={() => router.push('/test/TestPage')}
         />
-        <Section title={'My Overview'}>
-          <Text className={'text-customGray1 body-md-bold'}>Net Assets of Hong Gil-dong</Text>
-          <Text className={'text-primaryBlue1 title-xl-bold'}>{totalBalance} KRW</Text>
-        </Section>
-        <Section
-          title={'Account'}
-          titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
-          titleTextClassName={'text-customGray1 body-md-bold'}
-          rightIcon={
-            <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
-              <AntDesign name={'right'}></AntDesign>
-            </Pressable>
-          }
-          className={'pt-2'}
-        >
-          <View className={'flex gap-2 py-3'}>
-            {accountMockData.slice(0, 5).map((accountMockDatum) => (
-              <Pressable
-                key={accountMockDatum.acctNo}
-                onPress={() =>
-                  router.push({
-                    pathname: '/asset/my-account-detail/[id]',
-                    params: { id: accountMockDatum.acctNo.toString() },
-                  })
-                }
-              >
-                <MyAssetItem
-                  image={
-                    accountMockDatum.bank?.[0]?.bankLogoUrl ? (
-                      <Image source={accountMockDatum.bank[0].bankLogoUrl} />
-                    ) : null
-                  }
-                  title={accountMockDatum.acctPrdNm}
-                  amount={`${Number(accountMockDatum.acctBalance).toLocaleString('ko-KR')} KRW`}
-                />
-              </Pressable>
-            ))}
-          </View>
+
+        {/* 자산 개요 */}
+        <Section title="My Overview">
+          <Text className="text-customGray1 body-md-bold">Net Assets of Hong Gil-dong</Text>
+          <Text className="text-primaryBlue1 title-xl-bold">{totalBalance} KRW</Text>
         </Section>
 
+        {/* Account Section */}
         <Section
-          title={'Card'}
-          titleStyleClassName={'text-customGray1 body-md-bold border-b border-customGray1 py-1'}
-          titleTextClassName={'text-customGray1 body-md-bold'}
+          title="Account"
+          titleStyleClassName="text-customGray1 body-md-bold border-b border-customGray1 py-1"
+          titleTextClassName="text-customGray1 body-md-bold"
           rightIcon={
-            <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
-              <AntDesign name={'right'} />
+            <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
+              <AntDesign name="right" />
             </Pressable>
           }
-          className={'pt-2'}
+          className="pt-2"
         >
-          {cardMockData.slice(0, 5).map((cardMockDatum) => (
-            <Pressable
-              key={cardMockDatum.cardNo}
-              onPress={() =>
-                router.push({
-                  pathname: '/asset/my-card-detail/[id]',
-                  params: { id: cardMockDatum.cardNo.toString() },
-                })
-              }
-            >
-              <MyAssetItem
-                image={
-                  <Image
-                    source={cardMockDatum.cardPrdImgUrl!}
-                    style={{ width: 40, height: 80, resizeMode: 'contain' }}
-                  />
-                }
-                title={cardMockDatum.cardNick}
-                amount={cardMockDatum.wthdDate}
-                className={'ml-2'}
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <ActivityIndicator size="large" color="#007AFF" />
+            </View>
+          ) : isError ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <Image
+                source={FoFoImage}
+                style={{ width: 150, height: 150, resizeMode: 'contain' }}
               />
+              <Text className="mt-4 text-customGray1">Failed to load accounts</Text>
+            </View>
+          ) : data?.accounts.accounts.length ? (
+            <View className="flex gap-2 py-3">
+              {data.accounts.accounts.slice(0, 5).map((account: Accounts) => (
+                <Pressable
+                  key={account.acctNo}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/asset/my-account-detail/[id]',
+                      params: { id: account.acctNo.toString() },
+                    })
+                  }
+                >
+                  <MyAssetItem
+                    image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
+                    title={account.acctPrdNmEn}
+                    amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <View className="flex-1 items-center justify-center py-6">
+              <Text className="text-customGray1">No accounts available</Text>
+            </View>
+          )}
+        </Section>
+
+        {/* Card Section */}
+        <Section
+          title="Card"
+          titleStyleClassName="text-customGray1 body-md-bold border-b border-customGray1 py-1"
+          titleTextClassName="text-customGray1 body-md-bold"
+          rightIcon={
+            <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
+              <AntDesign name="right" />
             </Pressable>
-          ))}
+          }
+          className="pt-2"
+        >
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <ActivityIndicator size="large" color="#007AFF" />
+            </View>
+          ) : isError ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <Image
+                source={FoFoImage}
+                style={{ width: 150, height: 150, resizeMode: 'contain' }}
+              />
+              <Text className="mt-4 text-customGray1">Failed to load cards</Text>
+            </View>
+          ) : data?.cards.cardList.length ? (
+            <View className="flex gap-2 py-3">
+              {data.cards.cardList.slice(0, 5).map((card) => (
+                <Pressable
+                  key={card.cardNo}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/asset/my-card-detail/[id]',
+                      params: { id: card.cardNo.toString() },
+                    })
+                  }
+                >
+                  <MyAssetItem
+                    image={
+                      <Image
+                        source={{ uri: card.cardPrdImgUrl! }}
+                        style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                      />
+                    }
+                    title={card.cardNick}
+                    amount={card.wthdDate}
+                    className="ml-2"
+                  />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <View className="flex-1 items-center justify-center py-6">
+              <Text className="text-customGray1">No cards available</Text>
+            </View>
+          )}
         </Section>
       </ScrollView>
 
+      {/* 자산 연결 모달 */}
       <SettingModal
         isVisible={isMenuModalVisible}
         onClose={closeMenuModal}
-        setTitle={'자산 연결하기'}
+        setTitle="자산 연결하기"
       >
+        {/* 계좌 연결 */}
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-
-            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
-            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
-
             router.push({
               pathname: '/payment/VerificationPage',
               params: {
@@ -139,13 +176,10 @@ export default function AssetMainPage() {
           </View>
         </Pressable>
 
+        {/* 카드 연결 */}
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-
-            const successRoute = '/asset/my-account-link/MyAccountLinkPage';
-            console.log('✅ VerificationPage 호출 → successRoute:', successRoute);
-
             router.push({
               pathname: '/payment/VerificationPage',
               params: {

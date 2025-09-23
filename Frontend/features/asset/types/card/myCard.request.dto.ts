@@ -26,8 +26,7 @@ export interface GetMyCardDetailRequest {
 }
 
 /**
- * 카드 사용 내역 목록 조회 요청 DTO
- * - cardNo : 카드 번호
+ * 카드 사용 내역 목록 조회 요청 DTO * - cardNo : 카드 번호
  */
 export interface GetCardTransactionListRequest {
   cardNo: string;

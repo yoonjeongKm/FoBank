@@ -16,9 +16,9 @@ import type {
 } from '@/features/asset/types/account/myAcct.response.dto';
 import axiosInstance from '@/features/shared/api/axiosInstance';
 
-/** Get /api/users/me/accounts?type={type}&page={page}&size={size} 계좌 목록 조회 */
+/** Get /api/users/me/accounts?page={page}&size={size} 계좌 목록 조회 */
 export async function getMyAccountList(params: GetMyAccountListRequest) {
-  const { data } = await axiosInstance.get<GetMyAccountListResponse>('/api/user/me/accounts', {
+  const { data } = await axiosInstance.get<GetMyAccountListResponse>('/api/users/me/accounts', {
     params,
   });
   return data.data;
@@ -33,7 +33,7 @@ export async function getMyAccountDetail({ acctNo }: GetMyAccountDetailRequest) 
 }
 
 /** Get /api/users/me/accounts/{acctNo}/transactions 계좌 거래 목록 조회 */
-export async function getMyAccountTransactionList(acctNo: GetMyAccountTransactionListRequest) {
+export async function getMyAccountTransactionList({ acctNo }: GetMyAccountTransactionListRequest) {
   const { data } = await axiosInstance.get<GetMyAccountTransactionListResponse>(
     `/api/users/me/accounts/${acctNo}/transactions`,
   );
