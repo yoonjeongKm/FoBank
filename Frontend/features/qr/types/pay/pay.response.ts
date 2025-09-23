@@ -5,9 +5,9 @@ export interface PayResponse{
     message:string;
     data: {
         cardNo:string;
-        mchtCtgNm:string;
+        mchtNm:string;
         cardTxntBalance:string;
-        cardTxntCreatedAt:Timestamp;
+        cardTxntCreatedAt:string;
     };
     
 }
