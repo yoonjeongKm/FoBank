@@ -8,7 +8,7 @@ type Props = {
 
 export function PaymentDetailRow({ label, value }: Props) {
   return (
-    <View className="flex-row justify-between py-2 px-6">
+    <View className="flex-row justify-between py-4 px-6">
       <Text className="text-customGray1 body-xs-mediumd">{label}</Text>
       <Text className="text-customGray1 body-xs-mediumd">{value}</Text>
     </View>
