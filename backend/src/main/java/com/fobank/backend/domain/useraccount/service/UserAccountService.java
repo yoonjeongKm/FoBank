@@ -307,6 +307,7 @@ public class UserAccountService {
                                         user.getPrimaryAcctId().equals(ua.getId()))
                                 .bank(UserAccountListResponseDTO.AccountResponseDTO.BankDTO.builder()
                                         .bankNmEn(bank.getBankNmEn())
+                                        .bankCode(bank.getBankCode())
                                         .bankLogoUrl(bank.getBankLogoUrl())
                                         .build())
                                 .build();
