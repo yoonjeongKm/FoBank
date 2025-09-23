@@ -1,7 +1,8 @@
 import axiosInstance from '@/features/shared/api/axiosInstance'; // 공통 axios 인스턴스 (요청/응답 인터셉터 포함)
 import { useAuthStore } from '@/features/shared/store/authStore'; // 전역 인증 상태 관리 (Zustand)
 import type { PinLoginRequest, SignupRequest } from '@/features/user/types/auth.request.dto'; // 요청 DTO 타입
-import type { PinLoginResponse, SignupResponse } from '@/features/user/types/auth.response.dto'; // 응답 DTO 타입
+import type { PinLoginResponse, SignupResponse } from '@/features/user/types/auth.response.dto';
+import queryClient from '@/features/shared/providers/QueryProvider'; // 응답 DTO 타입
 
 // ===============================
 //  PIN 로그인 API
@@ -18,7 +19,7 @@ export async function loginPin(body: PinLoginRequest, accessToken?: string) {
 
   // 응답에 토큰이 있을 때만 zustand 업데이트
   if (resData?.accessToken && resData?.refreshToken && typeof resData?.expiredIn === 'number') {
-    useAuthStore
+    await useAuthStore
       .getState()
       .setAuth(resData.accessToken, resData.refreshToken, resData.expiredIn, resData.user ?? null);
   }
@@ -38,7 +39,7 @@ export async function signup(body: SignupRequest) {
   const { accessToken, refreshToken, expiredIn, user } = data.data;
 
   // Zustand 전역 상태 업데이트 (user 없으면 null 로 처리)
-  useAuthStore.getState().setAuth(accessToken, refreshToken, expiredIn, user ?? null);
+  await useAuthStore.getState().setAuth(accessToken, refreshToken, expiredIn, user ?? null);
 
   return data;
 }
@@ -53,11 +54,15 @@ export async function logout() {
 
   try {
     const { data } = await axiosInstance.post('/api/user/logout'); // 헤더는 인터셉터가 넣음
-    clearAuth();
+    await clearAuth();
+    queryClient.clear();
+
     return data;
   } catch (err) {
     console.warn('서버 로그아웃 실패, 클라이언트만 초기화:', err);
-    clearAuth();
+    await clearAuth();
+    queryClient.clear();
+
     throw err;
   }
 }

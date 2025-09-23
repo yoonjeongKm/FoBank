@@ -18,7 +18,7 @@ import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** Get /api/users/me/accounts?type={type}&page={page}&size={size} 계좌 목록 조회 */
 export async function getMyAccountList(params: GetMyAccountListRequest) {
-  const { data } = await axiosInstance.get<GetMyAccountListResponse>('/api/user/me/accounts', {
+  const { data } = await axiosInstance.get<GetMyAccountListResponse>('/api/users/me/accounts', {
     params,
   });
   return data.data;
