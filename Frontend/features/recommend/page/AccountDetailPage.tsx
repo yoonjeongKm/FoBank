@@ -1,4 +1,4 @@
-import { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
+import type { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
 import { Image, Linking, Text, View } from 'react-native';
 import Section from '@/features/shared/components/layout/section/Section';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
@@ -22,11 +22,7 @@ export default function AccountDetailPage({
       }}
     >
       {/* 🏦 계좌 기본 정보 */}
-      <Section
-        title="계좌 기본 정보"
-        icon="🏦"
-        className="flex gap-4 border-b-8 border-backGroundColor2"
-      >
+      <Section title="계좌 기본 정보" className="flex gap-4 border-b-8 border-backGroundColor2">
         <View className="gap-2 px-4 pb-4">
           {bank.bankLogoUrl && (
             <Image
@@ -42,7 +38,6 @@ export default function AccountDetailPage({
       {/* 💰 금리 정보 */}
       <Section
         title="금리 정보"
-        icon="💰"
         className="flex justify-between border-b-8 border-backGroundColor2 px-4 py-4"
       >
         <View className="flex flex-row justify-between px-4">
@@ -60,14 +55,13 @@ export default function AccountDetailPage({
       {/* 👥 가입 대상 */}
       <Section
         title="가입 대상"
-        icon="👥"
         className="flex gap-2 border-b-8 border-backGroundColor2 px-8 py-4"
       >
         <Text className="text-customGray1 body-sm-bold">{eligibilityCriteria}</Text>
       </Section>
 
       {/* ℹ️ 상품정보 */}
-      <Section title="상품정보" icon="ℹ️" className="flex gap-2 px-8 py-4">
+      <Section title="상품정보" className="flex gap-2 px-8 py-4">
         <Text className="text-customGray1 body-sm-bold">{acctPrdInterRateDscprt}</Text>
       </Section>
     </DetailLayout>

@@ -6,7 +6,7 @@ import type {
   NoticeDetailResponse,
   NoticeListResponse,
 } from '@/features/notice/types/notice.response.dto';
-import axiosInstance from '@/features/shared/utils/axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** Get /api/notice?page=1&size=10&filter=visa 공지글 목록 조회 & 검색*/
 export async function getNoticeList(params: NoticeListRequest) {

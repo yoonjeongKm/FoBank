@@ -10,7 +10,7 @@ import type {
   GetMyCardDetailResponse,
   GetMyCardListResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
-import axiosInstance from '@/features/shared/utils/axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** Get /api/users/me/cards 카드 목록 조회 */
 export async function getMyCardList(params: GetMyCardListRequest) {
