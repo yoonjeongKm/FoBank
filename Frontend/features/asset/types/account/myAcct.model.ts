@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from 'react-native';
-
 /**
  * Bank : 은행
  * - bankNmEn : 은행 영어명
@@ -7,7 +5,8 @@ import type { ImageSourcePropType } from 'react-native';
  */
 export interface Bank {
   bankNmEn: string;
-  bankLogoUrl: ImageSourcePropType | null;
+  bankCode: string;
+  bankLogoUrl: string | null;
 }
 
 /**
@@ -18,11 +17,13 @@ export interface Bank {
  * - acctBalance : 계좌 잔고
  */
 export interface Accounts {
+  acctId: number;
   acctNo: string;
   acctNick: string;
-  acctPrdNm: string;
+  acctPrdNmEn: string;
   acctBalance: string;
-  bank: Bank[];
+  isPrimary: boolean;
+  bank: Bank;
 }
 
 /**

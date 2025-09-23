@@ -1,17 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import React, { useLayoutEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
+import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
+import BankLogo from '@/features/asset/components/ui/BankLogo';
 
-const accountMockData = dummyAccountList.accounts.sort(
-  (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
-);
+import FoFoImage from '@/assets/png/FoFoQue.png';
 
 export default function AssetMyAccountPage() {
   const navigation = useNavigation();
@@ -19,6 +18,12 @@ export default function AssetMyAccountPage() {
   const closeMenuModal = () => setIsModalVisible(false);
 
   const [showAll, setShowAll] = useState(false);
+
+  const { data, isLoading, isError } = useMyAccountList({});
+
+  const accountSortList = data?.accounts?.sort(
+    (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -30,57 +35,80 @@ export default function AssetMyAccountPage() {
     });
   }, [navigation]);
 
-  const displayedAccounts = showAll ? accountMockData : accountMockData.slice(0, 5);
+  const displayedAccounts = showAll
+    ? (accountSortList ?? [])
+    : (accountSortList?.slice(0, 5) ?? []);
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
       <ScrollView>
         {/* Account List Section */}
         <Section title="Accounts & Cash Balance" titleTextClassName="body-sm-regular">
-          <View className="flex gap-3">
-            <Text className="title-xl-bold">
-              {accountMockData
-                .reduce((sum, acc) => sum + Number(acc.acctBalance), 0)
-                .toLocaleString('ko-KR')}{' '}
-              KRW
-            </Text>
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <ActivityIndicator size="large" color="#007AFF" />
+              <Text className="mt-4 text-customGray1">Loading accounts...</Text>
+            </View>
+          ) : isError ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <Image
+                source={FoFoImage}
+                style={{ width: 150, height: 150, resizeMode: 'contain' }}
+              />
+              <Text className="mt-4 text-customGray1">Failed to load account data.</Text>
+            </View>
+          ) : !accountSortList || accountSortList.length === 0 ? (
+            <View className="flex-1 items-center justify-center py-6">
+              <Image
+                source={FoFoImage}
+                style={{ width: 150, height: 150, resizeMode: 'contain' }}
+              />
+              <Text className="mt-4 text-customGray1">No accounts available.</Text>
+            </View>
+          ) : (
+            <View className="flex gap-3">
+              {/* Total Balance */}
+              <Text className="text-customGray1 title-xl-bold">
+                {displayedAccounts
+                  .reduce((sum, acc) => sum + Number(acc.acctBalance), 0)
+                  .toLocaleString('ko-KR')}{' '}
+                KRW
+              </Text>
 
-            {displayedAccounts.map((account) => (
-              <Pressable
-                key={account.acctNo}
-                onPress={() =>
-                  router.push({
-                    pathname: '/asset/my-account-detail/[id]',
-                    params: { id: account.acctNo.toString() },
-                  })
-                }
-              >
-                <MyAssetItem
-                  image={
-                    <Image
-                      source={account.bank[0].bankLogoUrl!}
-                      style={{ width: 50, height: 50, resizeMode: 'contain' }}
-                    />
-                  }
-                  title={account.acctNick}
-                  amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
-                />
-              </Pressable>
-            ))}
-
-            {accountMockData.length > 5 && (
-              <View className="flex-1 items-center">
+              {/* Account List */}
+              {displayedAccounts.map((account) => (
                 <Pressable
-                  onPress={() => setShowAll((prev) => !prev)}
-                  className="flex w-3/5 items-center justify-center rounded-md border border-primaryBlue1 px-4 py-2"
+                  key={account.acctNo}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/asset/my-account-detail/[id]',
+                      params: { id: account.acctNo.toString() },
+                    })
+                  }
                 >
-                  <Text className="body-xss-medium text-primaryBlue1">
-                    {showAll ? 'Show Less ▲' : 'Show More ▼'}
-                  </Text>
+                  <MyAssetItem
+                    image={<BankLogo url={account.bank?.bankLogoUrl} size={50} />}
+                    title={account.acctPrdNmEn}
+                    amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
+                  />
                 </Pressable>
-              </View>
-            )}
-          </View>
+              ))}
+
+              {/* Show More / Less button */}
+              {accountSortList && accountSortList.length > 5 && (
+                <View className="flex-1 items-center">
+                  <Pressable
+                    onPress={() => setShowAll((prev) => !prev)}
+                    className="flex w-3/5 items-center justify-center rounded-md border border-primaryBlue1 px-4 py-2"
+                  >
+                    <Text className="body-xss-medium text-primaryBlue1">
+                      {showAll ? 'Show Less ▲' : 'Show More ▼'}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          )}
         </Section>
 
         {/* Info / Recommendation Section */}
@@ -105,9 +133,9 @@ export default function AssetMyAccountPage() {
             </View>
 
             {/* Financial Tips */}
-            <View className={'mb-4'}>
+            <View className="mb-4">
               <Text className="title-md-bold mb-3">Financial Tips</Text>
-              <View className={'rounded-xl bg-customGray3 p-4'}>
+              <View className="rounded-xl bg-customGray3 p-4">
                 <Text className="mb-1 text-customGray1 body-xs-regular">
                   • Split your salary into daily expenses and savings accounts.
                 </Text>

@@ -90,6 +90,7 @@ axiosInstance.interceptors.response.use(
 
         // 상태 초기화
         useAuthStore.getState().clearAuth();
+
         return Promise.reject(refreshError);
       }
     }

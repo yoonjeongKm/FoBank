@@ -10,15 +10,14 @@ export function useCardSearch() {
     dscntRate: null,
     cardIssuer: null,
     page: 0,
-    size: 10,
+    size: 100,
   });
 
   // 카테고리 선택
   const handleCategorySelect = (engName: string | undefined) => {
     setParams((prev) => ({
       ...prev,
-      ctg: engName ?? null, // string 그대로 유지
-      page: 0,
+      ctg: engName ?? null,
     }));
   };
 
@@ -27,7 +26,6 @@ export function useCardSearch() {
     setParams((prev) => ({
       ...prev,
       cardIssuer: engName ? engName : null,
-      page: 0,
     }));
   };
 
@@ -36,7 +34,6 @@ export function useCardSearch() {
     setParams((prev) => ({
       ...prev,
       baselinePerformance: baseline,
-      page: 0,
     }));
   };
 
@@ -45,7 +42,6 @@ export function useCardSearch() {
     setParams((prev) => ({
       ...prev,
       dscntRate: rate,
-      page: 0,
     }));
   };
 

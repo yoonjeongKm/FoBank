@@ -15,7 +15,7 @@ export interface Card {
   wthdDate: string;
   cardNick: string;
   cvc: string;
-  cardPrdImgUrl: ImageSourcePropType | null;
+  cardPrdImgUrl: string | null;
 }
 
 /**
