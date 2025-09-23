@@ -40,6 +40,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -469,7 +470,7 @@ User user = userRepository.findById(userId)
                     .cardTxntBalance(Long.parseLong(paymentBalance))
                     .cardTxntStatus(true)
                     .cardBillStatementsStatus(false)
-                    .cardTxntCreatedAt(Instant.now())
+                    .cardTxntCreatedAt(LocalDateTime.now())
                     .build();
 
             CardTransaction saved = cardTransactionRepository.save(cardTransaction);

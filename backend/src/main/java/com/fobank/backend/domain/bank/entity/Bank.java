@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -47,6 +47,6 @@ public class Bank {
     @NotNull
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "bank_logo_created_at", nullable = false)
-    private Instant bankLogoCreatedAt;
+    private LocalDateTime bankLogoCreatedAt = LocalDateTime.now();
 
 }

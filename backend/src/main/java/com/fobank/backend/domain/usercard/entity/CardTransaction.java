@@ -9,6 +9,7 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -59,6 +60,6 @@ public class CardTransaction {
     @NotNull
     @CreationTimestamp
     @Column(name = "card_txnt_created_at", nullable = false, updatable = false)
-    private Instant cardTxntCreatedAt;
+    private LocalDateTime cardTxntCreatedAt;
 
 }
