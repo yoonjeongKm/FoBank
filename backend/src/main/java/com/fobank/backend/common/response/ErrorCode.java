@@ -77,6 +77,11 @@ public enum ErrorCode {
 
     ACCOUNT_TYPE_NOT_FOUND(400, HttpStatus.BAD_REQUEST, "존재하지 않는 계좌 상품입니다."),
     ACCOUNT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "계좌 생성에 실패했습니다."),
+
+    // 회원정보 수정
+    ALREADY_SAME_VALUE(409, HttpStatus.CONFLICT, "기존 값과 동일합니다."),
+    PHONE_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 전화번호입니다."),
+
     ;
     private final int code;
     private final HttpStatus httpStatus;
