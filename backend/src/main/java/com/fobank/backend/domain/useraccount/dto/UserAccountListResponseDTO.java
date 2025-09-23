@@ -66,6 +66,9 @@ public class UserAccountListResponseDTO {
             /** 은행 영문명 */
             private String bankNmEn;
 
+            /** 은행 코드 */
+            private String bankCode;
+
             /** 은행 로고 URL */
             private String bankLogoUrl;
         }
