@@ -18,7 +18,7 @@ WORKDIR /app
 ENV TZ=Asia/Seoul
 RUN apk add --no-cache tzdata && \
     ln -sf /usr/share/zoneinfo/$TZ /etc/localtime && \
-    echo $TZ > /etc/timezone \
+    echo $TZ > /etc/timezone
 
 COPY --from=builder /workspace/build/libs/*.jar app.jar
 # 외부 application.yml 읽기
