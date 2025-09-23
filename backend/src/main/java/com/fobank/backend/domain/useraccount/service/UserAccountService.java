@@ -100,14 +100,13 @@ public class UserAccountService {
             List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
 
             // 이미 등록된 계좌번호 조회
-            List<String> registeredAcctNos = userAccountRepository.findByUser_UserId(userId)
+            List<String> connectedAcctNos = userAccountRepository.findByUser_UserIdAndAcctIsConnected(userId, true)
                     .stream()
                     .map(UserAccount::getAcctNo)
                     .toList();
-
             // SSAFY 응답에서 등록되지 않은 계좌만 필터링 → DTO 변환
             return recList.stream()
-                    .filter(rec -> !registeredAcctNos.contains((String) rec.get("accountNo")))
+                    .filter(rec -> !connectedAcctNos.contains((String) rec.get("accountNo")))
                     .map(rec -> {
                         String bankCode = (String) rec.get("bankCode");
                         Bank bank = bankRepository.findByBankCode(bankCode).orElse(null);
@@ -177,18 +176,29 @@ public class UserAccountService {
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
 
-            // 이미 등록된 계좌번호 조회
-            List<String> registeredAcctNos = userAccountRepository.findByUser_UserId(user.getUserId())
+            // 현재 사용자의 모든 계좌 조회 (연결 해제된 계좌 포함)
+            Map<String, UserAccount> existingAccounts = userAccountRepository.findByUser_UserId(user.getUserId())
                     .stream()
-                    .map(UserAccount::getAcctNo)
-                    .toList();
+                    .collect(Collectors.toMap(UserAccount::getAcctNo, account -> account));
 
             int registeredCount = 0;
 
             for (Map<String, Object> rec : recList) {
                 String acctNo = (String) rec.get("accountNo");
-                if (registeredAcctNos.contains(acctNo)) {
-                    continue; // 이미 등록된 계좌는 스킵
+
+                // 이미 DB에 있는 계좌인지 확인
+                if (existingAccounts.containsKey(acctNo)) {
+                    UserAccount existingAccount = existingAccounts.get(acctNo);
+
+                    // 연결 해제된 계좌라면 다시 연결
+                    if (!existingAccount.getAcctIsConnected()) {
+                        existingAccount.setAcctIsConnected(true);
+                        userAccountRepository.save(existingAccount);
+                        registeredCount++; // 재연결도 등록으로 카운트
+                        log.info("계좌 재연결: {}", acctNo);
+                    }
+                    // 이미 연결된 계좌는 스킵
+                    continue;
                 }
 
                 String bankCode = (String) rec.get("bankCode");
@@ -272,7 +282,7 @@ public class UserAccountService {
             List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
 
             // DB에서 사용자 계좌 조회
-            List<UserAccount> userAccounts = userAccountRepository.findByUser_UserId(userId);
+            List<UserAccount> userAccounts = userAccountRepository.findByUser_UserIdAndAcctIsConnected(userId, true);
 
             // DTO 변환
             List<UserAccountListResponseDTO.AccountResponseDTO> accounts = userAccounts.stream()
@@ -385,7 +395,7 @@ public class UserAccountService {
         String userKey = user.getUserKey();
 
         // 해당 유저가 소유한 계좌인지 확인
-        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserIdAndAcctIsConnected(acctNo, userId, true)
                 .orElseThrow(() -> new IllegalArgumentException("해당 계좌를 찾을 수 없습니다."));
 
         // SSAFY OpenAPI Header 생성
@@ -457,8 +467,8 @@ public class UserAccountService {
     @Transactional
     public UpdateAcctNickResponseDTO updateAcctNick(Long userId, UpdateAcctNickRequestDTO request) {
         // 사용자 소유의 계좌인지 확인
-        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(
-                        request.getAcctNo(), userId)
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserIdAndAcctIsConnected(
+                        request.getAcctNo(), userId, true)
                 .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
 
         // 계좌 별칭 업데이트
@@ -495,7 +505,7 @@ public class UserAccountService {
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 2. 본인 계좌인지 확인
-        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserIdAndAcctIsConnected(acctNo, userId, true)
                 .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
 
         // 3. SSAFY API 호출을 위한 거래 유형 변환
@@ -558,7 +568,7 @@ public class UserAccountService {
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 2. 본인 계좌인지 확인
-        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserId(acctNo, userId)
+        UserAccount userAccount = userAccountRepository.findByAcctNoAndUser_UserIdAndAcctIsConnected(acctNo, userId, true)
                 .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
 
         // 3. SSAFY API 호출
