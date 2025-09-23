@@ -16,7 +16,7 @@ export interface CardProduct {
   cardPrdNm: string;
   cardPrdDscrpt: string | null;
   baselinePerformance: string | null;
-  cardPrdLogoUrl: ImageSourcePropType | null;
+  cardPrdLogoUrl: string | null;
   createAvailability: boolean;
   cardCreateUrl: string | null;
   cardIssuerNmEn: string | null;
@@ -31,8 +31,7 @@ export interface CardProduct {
  */
 export interface CardBenefit {
   benefitCtgId: string;
-  benefitCtgNm: string;
-  benefitDscrpt: string | null;
+  benefitCtgNmEn: string;
   dscntRate: string | null;
 }
 
@@ -43,5 +42,5 @@ export interface CardBenefit {
  */
 export interface CardIssuer {
   cardIssuerNmEn: string;
-  cardIssuerLogoUrl: ImageSourcePropType; // 추후에 수정
+  cardIssuerLogoUrl: string; // 추후에 수정
 }

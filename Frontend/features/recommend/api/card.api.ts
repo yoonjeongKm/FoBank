@@ -8,11 +8,13 @@ import type {
 } from '@/features/recommend/types/card/cardPrd.response.dto';
 import axiosInstance from '@/features/shared/api/axiosInstance';
 
-/** GET /api/cards/products?category=주유&ctg=실적&size=10 카드 상품 목록 조회 (추천) */
+/** GET /api/cards/products?categories=주유&ctg=실적&size=10 카드 상품 목록 조회 (추천) */
 export async function getRecommendCardList(params: GetCardPrdListRequest) {
+  console.log('API 요청 파라미터:', params);
   const { data } = await axiosInstance.get<GetCardPrdListResponse>('/api/cards/products', {
     params,
   });
+  console.log('API 응답 데이터:', data);
   return data.data;
 }
 

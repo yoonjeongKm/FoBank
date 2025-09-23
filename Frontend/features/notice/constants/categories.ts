@@ -6,7 +6,7 @@ interface categoryType {
   borderColor: string; // 테두리색
 }
 
-export const category: categoryType[] = [
+export const categories: categoryType[] = [
   {
     ctgId: undefined,
     ctgNm: 'ALL',
