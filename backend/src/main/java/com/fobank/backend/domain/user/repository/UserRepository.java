@@ -32,4 +32,25 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return Optional<User> - 조회된 유저 객체 (없으면 Optional.empty 반환)
      */
     Optional<User> findByPhoneNo(String phoneNo);
+
+    /**
+     * 이메일이 존재하는지 여부 확인 (자기 자신 제외)
+     *
+     * @param email  확인할 이메일
+     * @param userId 제외할 사용자 ID
+     * @return 중복 존재 여부
+     */
+    boolean existsByEmailAndUserIdNot(String email, Long userId);
+
+    /**
+     * 휴대폰 번호가 존재하는지 여부 확인 (자기 자신 제외)
+     *
+     * @param phoneNo 확인할 휴대폰 번호
+     * @param userId  제외할 사용자 ID
+     * @return 중복 존재 여부
+     */
+    boolean existsByPhoneNoAndUserIdNot(String phoneNo, Long userId);
+
+
+
 }

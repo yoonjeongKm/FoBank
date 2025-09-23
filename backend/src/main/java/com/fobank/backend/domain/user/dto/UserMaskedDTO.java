@@ -46,11 +46,6 @@ public class UserMaskedDTO {
     @JsonProperty("isLocked")
     private Boolean isLocked;
 
-    @Schema(description = "사용자의 주계좌 ID", example = "10001")
-    private Long primaryAcctId;
-
-    @Schema(description = "사용자의 주카드 ID", example = "20002")
-    private Long primaryCardId;
 
     public static UserMaskedDTO from(User user) {
         return new UserMaskedDTO(
@@ -63,9 +58,7 @@ public class UserMaskedDTO {
                 user.getPreferredLang(),
                 user.getIsActive(),
                 user.getAnonymized(),
-                user.getIsLocked(),
-                user.getPrimaryAcctId(),
-                user.getPrimaryCardId()
+                user.getIsLocked()
         );
     }
 
