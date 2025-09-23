@@ -310,4 +310,37 @@ public class UserAccountController {
                 .status(SuccessCode.ACCOUNT_DISCONNECT_SUCCESS.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.ACCOUNT_DISCONNECT_SUCCESS, response));
     }
+
+
+    /**
+     * 계좌 생성 (SSAFY OpenAPI 호출)
+     *
+     * @param user JWT 인증을 통해 SecurityContext에서 주입된 사용자 정보
+     * @param request 계좌 생성 요청 DTO
+     * @return 계좌 생성 응답 DTO
+     */
+    @Operation(
+            summary = "계좌 생성",
+            description = "SSAFY OpenAPI를 통해 새로운 계좌를 생성합니다. 생성된 계좌는 별도의 등록 API를 통해 앱에 연결해야 합니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @PostMapping("/create")
+    public ResponseEntity<ApiResponseDTO<CreateAccountResponseDTO>> createAccount(
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "계좌 생성 요청 정보", required = true)
+            @Valid @RequestBody CreateAccountRequestDTO request) {
+
+        // JWT에서 추출된 userId
+        Long userId = Long.valueOf(user.getUsername());
+
+        // 서비스 호출
+        CreateAccountResponseDTO response = userAccountService.createAccount(userId, request);
+
+        // 성공 응답 반환
+        return ResponseEntity
+                .status(SuccessCode.ACCOUNT_CREATE_SUCCESS.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.ACCOUNT_CREATE_SUCCESS, response));
+    }
+
+
 }

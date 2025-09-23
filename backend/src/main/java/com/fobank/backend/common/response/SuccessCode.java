@@ -43,6 +43,8 @@ public enum SuccessCode {
     TRANSACTION_HISTORY_SUCCESS(200, HttpStatus.OK, "계좌 거래내역 목록 조회 성공"),
     TRANSACTION_DETAIL_SUCCESS(200, HttpStatus.OK, "거래 내역 상세 조회 성공"),
 
+    //계좌 생성 관련
+    ACCOUNT_CREATE_SUCCESS(201, HttpStatus.CREATED, "계좌가 성공적으로 생성되었습니다."),
 
     // 계좌 연동 해제 관련
     ACCOUNT_DISCONNECT_SUCCESS(200, HttpStatus.OK, "계좌 연결 해제 성공"),

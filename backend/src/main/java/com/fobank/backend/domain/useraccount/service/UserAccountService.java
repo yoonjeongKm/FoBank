@@ -59,6 +59,7 @@ public class UserAccountService {
     private static final String INQUIRE_ACCOUNT_LIST_PATH = "/edu/demandDeposit/inquireDemandDepositAccountList";
     private static final String TRANSACTION_HISTORY_PATH = "/edu/demandDeposit/inquireTransactionHistoryList";
     private static final String TRANSACTION_DETAIL_PATH = "/edu/demandDeposit/inquireTransactionHistory";
+    private static final String CREATE_ACCOUNT_PATH = "/edu/demandDeposit/createDemandDepositAccount";
     /**
      * SSAFY OpenAPI에서 조회한 계좌 중
      * 우리 DB에 등록되지 않은 연결 가능한 계좌 목록을 반환합니다.
@@ -1099,5 +1100,72 @@ public class UserAccountService {
                 .acctNick(userAccount.getAcctNick())
                 .disconnectedAt(LocalDateTime.now())
                 .build();
+    }
+
+
+    /**
+     * 계좌 생성 (SSAFY OpenAPI 호출)
+     * 주의: 이 API는 SSAFY에만 계좌를 생성하며, 우리 DB에는 등록되지 않습니다.
+     * 계좌를 앱에 연결하려면 별도의 등록 API를 호출해야 합니다.
+     *
+     * @param userId 사용자 ID (JWT에서 추출)
+     * @param request 계좌 생성 요청 DTO
+     * @return 계좌 생성 응답 DTO
+     */
+    @Transactional
+    public CreateAccountResponseDTO createAccount(Long userId, CreateAccountRequestDTO request) {
+        // 1. 사용자 정보 조회 및 userKey 가져오기
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. SSAFY API 호출
+        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+                "createDemandDepositAccount",
+                ssafyOpenApiConfig,
+                user.getUserKey()
+        );
+
+        Map<String, Object> apiRequest = new HashMap<>();
+        apiRequest.put("Header", header);
+        apiRequest.put("accountTypeUniqueNo", request.getAccountTypeUniqueNo());
+
+        try {
+            Map<String, Object> apiResponse = ssafyWebClient.post()
+                    .uri(CREATE_ACCOUNT_PATH)
+                    .bodyValue(apiRequest)
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .block();
+
+            if (apiResponse == null || apiResponse.get("REC") == null) {
+                throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
+
+            // 3. 응답 데이터 파싱
+            String bankCode = (String) rec.get("bankCode");
+            String accountNo = (String) rec.get("accountNo");
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> currencyMap = (Map<String, Object>) rec.get("currency");
+            String currency = (String) currencyMap.get("currency");
+            String currencyName = (String) currencyMap.get("currencyName");
+
+            // 4. 응답 DTO 생성
+            return CreateAccountResponseDTO.builder()
+                    .bankCode(bankCode)
+                    .accountNo(accountNo)
+                    .currency(CreateAccountResponseDTO.CurrencyInfo.builder()
+                            .currency(currency)
+                            .currencyName(currencyName)
+                            .build())
+                    .build();
+
+        } catch (WebClientResponseException e) {
+            handleSsafyApiError(e, "계좌 생성");
+            return null; // 실제로는 도달하지 않음
+        }
     }
 }
