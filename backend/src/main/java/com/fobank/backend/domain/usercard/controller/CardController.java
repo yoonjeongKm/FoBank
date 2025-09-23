@@ -234,5 +234,31 @@ public class CardController {
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_TXNT_LIST, data));
     }
 
+    @Operation(
+            summary = "내 카드 사용 내역 상세 조회",
+            description = """
+            인증 사용자의 카드번호(cardNo)와 거래고유번호(transactionUniqueNo)에 해당하는 거래 상세를 조회합니다.
+            - path의 {cardNo}는 원본 카드번호입니다.
+            - path의 {transactionUniqueNo}는 거래 고유번호입니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @GetMapping("/{cardNo}/transactions/{transactionUniqueNo}")
+    public ResponseEntity<ApiResponseDTO<CardTransactionDetailResponseDTO>> getMyCardTransactionDetail(
+            @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "카드 번호", required = true, example = "49581235412341234")
+            @PathVariable String cardNo,
+            @Parameter(description = "거래 고유 번호", required = true, example = "33")
+            @PathVariable String transactionUniqueNo
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+        CardTransactionDetailResponseDTO data =
+                cardService.getCardTransactionDetail(userId, cardNo, transactionUniqueNo);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_TXNT_DETAIL.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_TXNT_DETAIL, data));
+    }
+
 
 }
