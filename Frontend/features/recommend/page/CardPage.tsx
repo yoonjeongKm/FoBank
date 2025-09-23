@@ -1,5 +1,6 @@
-import React from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import CategoriesSection from '@/features/recommend/components/layout/CategoriesSection';
 import PrdCardItem from '@/features/recommend/components/PrdCardItem';
@@ -8,49 +9,29 @@ import { cardCategories } from '@/features/recommend/constants/cardPrdCategory';
 import { useCardSearch } from '@/features/recommend/hooks/useCardSearch';
 import { useCardPrdList } from '@/features/recommend/hooks/usePrdCardQuery';
 import FoFoImage from '@/assets/png/FoFoQue.png';
+import { colors } from '@/constants/colors';
 
 const CATEGORIES = cardCategories;
 const CARD_ISSUERS = cardIssuers;
 
 function CardPage() {
   const { params, handleCategorySelect, handleIssuerSelect } = useCardSearch();
-
-  // 디버깅을 위한 로그
-  console.log('CardPage params:', params);
-
   const { data, isLoading, isError } = useCardPrdList(params);
 
-  return (
-    <View className=" flex-1 bg-backGroundColor1">
-      {/* 카드 카테고리 선택 */}
-      <CategoriesSection
-        title="Benefit Categories"
-        categories={CATEGORIES}
-        selectedCategory={
-          params.ctg ? CATEGORIES.find((cat) => cat.engName === params.ctg)?.id : undefined
-        }
-        onSelectCategory={(id) => {
-          const category = CATEGORIES.find((cat) => cat.id === id);
-          const isCurrentlySelected = params.ctg === category?.engName;
-          handleCategorySelect(isCurrentlySelected ? undefined : category?.engName);
-        }}
-      />
+  const [showFilters, setShowFilters] = useState(false);
 
-      {/* 카드 발급사 선택 */}
-      <CategoriesSection
-        title="Card Issuers"
-        categories={CARD_ISSUERS}
-        selectedCategory={
-          params.cardIssuer
-            ? CARD_ISSUERS.find((issuer) => issuer.engName === params.cardIssuer)?.id
-            : undefined
-        }
-        onSelectCategory={(id) => {
-          const issuer = CARD_ISSUERS.find((issuer) => issuer.id === id);
-          const isCurrentlySelected = params.cardIssuer === issuer?.engName;
-          handleIssuerSelect(isCurrentlySelected ? undefined : issuer?.engName);
-        }}
-      />
+  return (
+    <View className="flex-1 bg-backGroundColor1">
+      {/* 옵션 아이콘 */}
+      <Pressable className="items-end px-4 py-2" onPress={() => setShowFilters((prev) => !prev)}>
+        <Ionicons
+          name={showFilters ? 'close-outline' : 'options-outline'}
+          size={24}
+          color={colors.primaryBlue1}
+        />
+      </Pressable>
+
+      {/* 필터 섹션 - 하나로 묶어서 토글 */}
 
       {/* 카드 리스트 */}
       {isLoading ? (
@@ -63,8 +44,41 @@ function CardPage() {
           <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
         </View>
       ) : data && data.cardPrdList.length > 0 ? (
-        <ScrollView className=" bg-white">
-          <View className="mt-4 gap-5 px-4 pb-5">
+        <ScrollView className="bg-white">
+          {showFilters && (
+            <View className="mx-2 mb-2 rounded-2xl border border-gray-200 bg-white">
+              {/* Benefit Categories */}
+              <CategoriesSection
+                title="Benefit Categories"
+                categories={CATEGORIES}
+                selectedCategory={
+                  params.ctg ? CATEGORIES.find((cat) => cat.engName === params.ctg)?.id : undefined
+                }
+                onSelectCategory={(id) => {
+                  const category = CATEGORIES.find((cat) => cat.id === id);
+                  const isCurrentlySelected = params.ctg === category?.engName;
+                  handleCategorySelect(isCurrentlySelected ? undefined : category?.engName);
+                }}
+              />
+
+              {/* Card Issuers */}
+              <CategoriesSection
+                title="Card Issuers"
+                categories={CARD_ISSUERS}
+                selectedCategory={
+                  params.cardIssuer
+                    ? CARD_ISSUERS.find((issuer) => issuer.engName === params.cardIssuer)?.id
+                    : undefined
+                }
+                onSelectCategory={(id) => {
+                  const issuer = CARD_ISSUERS.find((issuer) => issuer.id === id);
+                  const isCurrentlySelected = params.cardIssuer === issuer?.engName;
+                  handleIssuerSelect(isCurrentlySelected ? undefined : issuer?.engName);
+                }}
+              />
+            </View>
+          )}
+          <View className="mt-4 gap-5 px-2 pb-5">
             {data.cardPrdList.map((card) => (
               <PrdCardItem key={card.cardUniqueNo} {...card} />
             ))}
