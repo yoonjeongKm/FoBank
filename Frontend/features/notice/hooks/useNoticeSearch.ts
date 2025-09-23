@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
-import { category } from '@/features/notice/constants/category';
+import { categories } from '@/features/notice/constants/categories';
 import type { NoticeListRequest } from '@/features/notice/types/notice.request.dto';
 
 export function useNoticeSearch(methods: UseFormReturn<NoticeListRequest>) {
-  const initialCtgId = category[0]?.ctgId; // number | undefined
+  const initialCtgId = categories[0]?.ctgId; // number | undefined
 
   const [params, setParams] = useState<{ keyword?: string; ctgId?: number | undefined }>({
     ctgId: initialCtgId,

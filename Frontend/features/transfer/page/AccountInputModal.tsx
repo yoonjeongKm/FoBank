@@ -1,26 +1,27 @@
-// features/transfer/components/AccountInputModal.tsx
+// // features/transfer/components/AccountInputModal.tsx
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, Pressable, Image, ImageSourcePropType } from "react-native";
 import ModalBottom from "@/features/shared/components/layout/modal-bottom/ModalBottom";
 import { Keypad } from "@/features/shared/components/layout/KeyPad";
 import { Entypo } from "@expo/vector-icons";
+import BlurButton from "@/features/shared/components/ui/button/BlurButton";
 
 export type AccountInputBank = {
   id: string;
   name: string;
-  code: string;                              // 은행 코드까지 들고 가기
+  code: string; // 은행 코드까지 들고 가기
   logo?: string | ImageSourcePropType;
 };
 
 type AccountInputModalProps = {
   visible: boolean;
   onClose: () => void;
-  bank: AccountInputBank;                     // 상단에 표시할 은행
-  onConfirm: (payload: {                     // 확인 시 결과 전달
+  bank: AccountInputBank; // 상단에 표시할 은행
+  onConfirm: (payload: {
     bank: AccountInputBank;
     accountNo: string;
-  }) => void;
-  onChangeBank?: () => void;                  // 은행 변경(체인지) 눌렀을 때
+  }) => void; // 확인 시 결과 전달
+  onChangeBank?: () => void; // 은행 변경(체인지) 눌렀을 때
   snapPoints?: string[];
   initialValue?: string;
 };
@@ -65,7 +66,8 @@ export default function AccountInputModal({
 
   return (
     <ModalBottom isVisible={visible} onClose={onClose} title="" snapPoints={snapPoints} showBackdrop>
-      <View className="flex-1 px-1">
+      {/* 버튼 오버레이 높이만큼 패딩을 주고, 오버레이 포지셔닝을 위해 relative */}
+      <View className="relative flex px-1 pb-[140px]">
         {/* 상단: 은행 표시/변경 */}
         <Pressable
           onPress={onChangeBank}
@@ -86,7 +88,7 @@ export default function AccountInputModal({
           {hasInput ? (
             <Text className="title-lg-bold">{display}</Text>
           ) : (
-            <Text className="title-md-bold text-grayText">입금할 계좌번호 입력</Text>
+            <Text className="title-md-bold text-grayText">Enter recipient account number</Text>
           )}
         </View>
 
@@ -103,18 +105,10 @@ export default function AccountInputModal({
           />
         </View>
 
-        {/* 확인 버튼 */}
-        <Pressable
-          onPress={handleConfirm}
-          disabled={!hasInput}
-          className={`mt-2 rounded-2xl py-4 items-center ${
-            hasInput ? "bg-primaryBlue2 active:bg-primaryBlue2" : "bg-primaryBlue2"
-          }`}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !hasInput }}
-        >
+        {/* 하단 고정 Blur 버튼 (오버레이) */}
+        <BlurButton onPress={handleConfirm} disabled={!hasInput}>
           <Text className="body-md-bold text-white">Confirm</Text>
-        </Pressable>
+        </BlurButton>
       </View>
     </ModalBottom>
   );
