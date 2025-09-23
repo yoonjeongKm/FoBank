@@ -4,9 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.ColumnDefault;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -50,8 +50,8 @@ public class Bank {
     private Long bankLogoFilesize;
 
     @NotNull
-    @CreationTimestamp
-    @Column(name = "bank_logo_created_at", nullable = false, updatable = false)
-    private Instant bankLogoCreatedAt;
+    @ColumnDefault("CURRENT_TIMESTAMP")
+    @Column(name = "bank_logo_created_at", nullable = false)
+    private LocalDateTime bankLogoCreatedAt = LocalDateTime.now();
 
 }

@@ -28,6 +28,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -67,7 +68,7 @@ public class CardProductService {
     private CardProductDetailResponseDTO.BenefitDTO toBenefitDTO(Benefit b) {
         return CardProductDetailResponseDTO.BenefitDTO.builder()
                 .benefitCtgId(b.getCtg() != null ? String.valueOf(b.getCtg().getId()) : null)
-                .benefitCtgNmEn(b.getCtg() != null ? b.getCtg().getCtgNm() : null)
+                .benefitCtgNmEn(b.getCtg() != null ? b.getCtg().getCtgNmEn() : null)
                 .dscntRate(toStringNumber(b.getDscntRate()))
                 .build();
     }
@@ -131,7 +132,7 @@ public class CardProductService {
                     .baselinePerformance(Long.parseLong(rec.get("baselinePerformance").toString()))
                     .cardPrdImgUrl(request.getCardPrdImgUrl()) // request에서 img s3로 업로드하여 cloudFront 경로 추출 필요
                     .cardPrdSize(Long.parseLong(request.getCardPrdSize())) // 업로드한 이미지의 size 추출 필요
-                    .createdAt(Instant.now())
+                    .createdAt(LocalDateTime.now())
                     .createAvail(true)
                     .cardCreateUrl(request.getCardCreateUrl())
                     .build();
@@ -256,8 +257,8 @@ public class CardProductService {
         List<CardProductDetailResponseDTO.BenefitDTO> benefitDTOs = (cp.getBenefits() == null ? List.<Benefit>of() : cp.getBenefits())
                 .stream()
                 .sorted((b1, b2) -> {
-                    String n1 = (b1.getCtg() != null ? b1.getCtg().getCtgNm() : "");
-                    String n2 = (b2.getCtg() != null ? b2.getCtg().getCtgNm() : "");
+                    String n1 = (b1.getCtg() != null ? b1.getCtg().getCtgNmEn() : "");
+                    String n2 = (b2.getCtg() != null ? b2.getCtg().getCtgNmEn() : "");
                     return n1.compareToIgnoreCase(n2);
                 })
                 .map(this::toBenefitDTO)

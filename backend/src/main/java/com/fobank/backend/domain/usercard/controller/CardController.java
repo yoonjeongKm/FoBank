@@ -11,12 +11,15 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.validator.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static com.fobank.backend.common.response.SuccessCode.USER_CARD_PAYMENT_CREATED;
 
 @Tag(name = "Card", description = "카드 관련 API")
 @RestController
@@ -25,6 +28,36 @@ import java.util.List;
 public class CardController {
  final CardService cardService;
 
+    @Operation(
+            summary = "내 카드 상세 조회",
+            description = """
+            인증 사용자 소유의 단일 카드 상세를 조회합니다.
+            - path의 {cardNo}는 원본 카드번호입니다.
+            - 응답에는 카드 기본정보, 카드사 정보, 혜택 목록이 포함됩니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @GetMapping("/{cardNo}")
+    public ResponseEntity<ApiResponseDTO<CardDetailResponseDTO>> getMyCardDetail(
+            @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "카드 번호", required = true, example = "49581235412341234")
+            @PathVariable @NotBlank String cardNo
+    ) {
+
+        Long userId = Long.valueOf(user.getUsername());
+
+        CardDetailResponseDTO response = cardService.getCardDetail(userId, cardNo);
+        return ResponseEntity.ok(ApiResponseDTO.success(SuccessCode.USER_CARD_DETAIL, response));
+    }
+
+    @Operation(
+            summary = "보유/신청 가능 카드 목록(SSAFY 기준)",
+            description = """
+            SSAFY OpenAPI로부터 현재 사용자에게 '신청/보유 가능한 카드' 목록을 조회합니다.
+            이미 내 계정에 등록된 카드번호는 제외하여 반환합니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
     @GetMapping("/available")
     public ResponseEntity<ApiResponseDTO<List<AvailableUserCardResponseDTO>>> getAvailableCards(
             @AuthenticationPrincipal UserDetails user) {
@@ -139,6 +172,32 @@ public class CardController {
         return ResponseEntity
                 .status(SuccessCode.USER_CARD_LIST.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_LIST, data));
+    }
+
+    @Operation(
+            summary = "카드 결제",
+            description = """
+            요청 본문으로 카드번호, 가맹점ID, 거래금액, CVC를 받아 결제를 수행합니다.
+            - cardNo: 결제할 카드 번호
+            - mchtId: 가맹점  ID (예: "22")
+            - cardTxntBalance: 거래금액(문자열)
+            - cvc: 카드 CVC
+            응답에는 가맹점명, 거래일시 등의 정보가 포함됩니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @PostMapping("/payments")
+    public ResponseEntity<ApiResponseDTO<CardPaymentResponseDTO>> createPayments(
+            @AuthenticationPrincipal UserDetails user,
+            @Valid @RequestBody CardPaymentRequestDTO request
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+        CardPaymentResponseDTO data = cardService.createPayments(userId, request);
+
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_PAYMENT_CREATED.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_PAYMENT_CREATED, data));
     }
 
 }

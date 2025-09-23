@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * 계좌 이체 상세 정보 Entity
@@ -87,5 +88,5 @@ public class Transfer {
     @Builder.Default
     @NotNull
     @Column(name = "tnsf_datetime", nullable = false)
-    private Instant tnsfDatetime = Instant.now();
+    private LocalDateTime tnsfDatetime = LocalDateTime.now();
 }

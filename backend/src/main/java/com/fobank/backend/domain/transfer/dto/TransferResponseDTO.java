@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 /**
  * 송금 응답 DTO
@@ -42,5 +43,5 @@ public class TransferResponseDTO {
     private String acctHolder;
 
     /** 거래 발생일시 */
-    private Instant acctTxntCreatedAt;
+    private LocalDateTime acctTxntCreatedAt;
 }

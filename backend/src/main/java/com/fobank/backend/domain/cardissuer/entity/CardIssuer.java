@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -40,7 +40,7 @@ public class CardIssuer {
     @NotNull
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "card_logo_created_at", nullable = false)
-    private Instant cardLogoCreatedAt;
+    private LocalDateTime cardLogoCreatedAt;
 
     @Size(max = 50)
     @Column(name = "card_issuer_nm_en", length = 50)

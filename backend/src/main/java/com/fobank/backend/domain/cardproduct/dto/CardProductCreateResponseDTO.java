@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -27,7 +28,7 @@ public class CardProductCreateResponseDTO {
     private Long cardPrdSize;
     private Boolean createAvail;
     private String cardCreateUrl;
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     // 혜택 PK만 반환
     private List<Long> benefitIds;
