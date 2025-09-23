@@ -477,11 +477,12 @@ User user = userRepository.findById(userId)
             // 9) 응답 DTO 구성
             return CardPaymentResponseDTO.builder()
                     .cardNo(userCard.getCardNo())
-                    .mchtNm(category.getCtgNm())
+                    .mchtNm(merchantName)
                     .cardTxntBalance(String.valueOf(saved.getCardTxntBalance()))
                     .cardTxntCreatedAt(saved.getCardTxntCreatedAt().toString())
                     .build();
         }catch (WebClientResponseException e) {
+
             log.error("싸피 OpenAPI 호출 실패 - status: {}, body: {}",
                     e.getStatusCode(),
                     e.getResponseBodyAsString());
