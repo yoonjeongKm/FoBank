@@ -72,6 +72,9 @@ public enum SuccessCode {
     //로그아웃
     USER_LOGOUT_SUCCESS(200, HttpStatus.OK, "로그아웃이 완료되었습니다."),
     USER_ALREADY_LOGGED_OUT(200, HttpStatus.OK, "이미 로그아웃된 사용자입니다."),
+    
+    //회원정보 수정
+    USER_UPDATE_SUCCESS(200, HttpStatus.OK, "회원정보가 성공적으로 수정되었습니다."),
     ;
 
 

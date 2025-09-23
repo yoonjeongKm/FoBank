@@ -187,4 +187,26 @@ public class UserController {
             throw new CustomException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
     }
+
+    @Operation(
+            summary = "회원정보 수정",
+            description = "회원의 휴대폰 번호, 이름, 이메일, 서비스 언어, 대표 계좌, 대표 카드를 수정합니다. " +
+                    "요청 JSON에 포함된 항목만 업데이트됩니다."
+    )
+    @PatchMapping("/profile")
+    public ApiResponseDTO<UpdateUserResponseDTO> updateUserInfo(
+            @Parameter(hidden = true, description = "인증된 사용자 정보")
+            @AuthenticationPrincipal UserDetails user,
+            @RequestBody @Valid UpdateUserRequestDTO request
+    ) {
+        if (user == null) { // 사용자가 없으면 인증되지 않은 사용자 에러 응답
+            throw new CustomException(ErrorCode.USER_NOT_AUTHENTICATED);
+        }
+
+        UpdateUserResponseDTO response = userService.updateUserInfo(Long.valueOf(user.getUsername()), request);
+
+        return ApiResponseDTO.success(SuccessCode.USER_UPDATE_SUCCESS, response);
+    }
+
+
 }
