@@ -1,32 +1,79 @@
 // src/features/home/page/HomeMainPage.tsx
 import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, View, TouchableOpacity, Image, ActivityIndicator, TextInput } from 'react-native';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+  TextInput,
+  Alert,
+} from 'react-native';
 import { router } from 'expo-router';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import MainLogoImage from '@/assets/png/MainLogo.png';
-import { useAuthStore } from '@/features/shared/store/authStore'; // zustand 스토어
-import { loginPin } from '@/features/user/api/auth.api'; // 로그인 API
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { loginPin, logout } from '@/features/user/api/auth.api';
+import { mockVerify } from '@/features/user/api/phone.api';
 
 export default function HomeMainPage() {
-  const { user, isAuthenticated, accessToken } = useAuthStore();
+  const { user, isAuthenticated, accessToken, refreshToken, tempKey, setTempKey } = useAuthStore();
 
-  // 입력 상태 관리
+  const [phone, setPhone] = useState('');
   const [pinCode, setPinCode] = useState('');
-  const [tempKey, setTempKey] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  // 로그인 버튼 클릭 시 실행
-  const handleLogin = async () => {
+  // ------------------- 1. 휴대폰 번호 인증 -------------------
+  const handlePhoneAuth = async () => {
     try {
       setLoading(true);
+      const res = await mockVerify(phone);
+      setTempKey(res.tempKey);
+      console.log('✅ tempKey 발급 완료:', res.tempKey);
+    } catch (err) {
+      console.error('휴대폰 인증 실패:', err);
+      setErrorMessage('휴대폰 인증에 실패했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const body = { pinCode, tempKey }; // 입력값으로 body 구성
+  // ------------------- 2. PIN 로그인 -------------------
+  const handlePinLogin = async () => {
+    try {
+      if (!tempKey) {
+        setErrorMessage('tempKey가 없습니다. 먼저 휴대폰 인증을 진행해주세요.');
+        return;
+      }
+      setLoading(true);
+
+      const body = { pinCode, tempKey };
       const res = await loginPin(body);
 
-      console.log('로그인 성공 응답:', res);
+      console.log('로그인 성공 ✅', res);
+      Alert.alert('로그인 성공', `환영합니다 ${res.data.user?.fullNm ?? '사용자'}님!`);
+    } catch (err: any) {
+      console.error('PIN 로그인 실패 ❌', err);
+      setErrorMessage(err.response?.data?.message || 'PIN 로그인 실패');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ------------------- 3. 로그아웃 -------------------
+  const handleLogout = async () => {
+    const { accessToken } = useAuthStore.getState();
+    console.log('🟢 logout 직전 accessToken:', accessToken);
+    try {
+      setLoading(true);
+      const res = await logout();
+      console.log('로그아웃 성공 ✅', res);
+      Alert.alert('로그아웃 완료', '다시 로그인해주세요.');
     } catch (err) {
-      console.error('로그인 실패:', err);
+      console.error('로그아웃 실패 ❌', err);
+      Alert.alert('로그아웃 실패', '네트워크 오류 또는 이미 로그아웃된 상태입니다.');
     } finally {
       setLoading(false);
     }
@@ -34,69 +81,91 @@ export default function HomeMainPage() {
 
   return (
     <SafeAreaView className="h-full flex-1 bg-gray-50">
-      {/* 메인 헤더 */}
       <MainHeader
         mainTitle={<Image source={MainLogoImage} />}
         onPress={() => router.push('/test/TestPage')}
       />
 
-      {/* 본문 */}
       <View className="h-full flex-1 items-center justify-center space-y-6 px-6">
-        {/* 테스트 페이지 이동 버튼 */}
-        <TouchableOpacity onPress={() => router.push('/test/TestPage')} className="mb-6">
-          <Text className="text-lg font-semibold">테스트 페이지</Text>
-        </TouchableOpacity>
-
-        {/* 로그인 폼 (로그인 안했을 때만 표시) */}
-        {!isAuthenticated && (
+        {/* 단계별 화면 */}
+        {!isAuthenticated && !tempKey && (
+          // 1단계: 휴대폰 번호 인증
           <View className="w-full space-y-4">
-            {/* PIN Code 입력 */}
             <TextInput
-              value={pinCode}
-              onChangeText={setPinCode}
-              placeholder="PIN Code 입력"
-              secureTextEntry
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="휴대폰 번호 입력"
+              keyboardType="number-pad"
+              maxLength={11}
               className="w-full rounded-lg border border-gray-300 px-4 py-2"
             />
-
-            {/* TempKey 입력 */}
-            <TextInput
-              value={tempKey}
-              onChangeText={setTempKey}
-              placeholder="Temp Key 입력"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2"
-            />
-
-            {/* 로그인 버튼 */}
             <TouchableOpacity
-              onPress={handleLogin}
-              className="rounded-lg bg-blue-500 px-4 py-2"
-              disabled={loading}
+              onPress={handlePhoneAuth}
+              className="rounded-lg bg-green-500 px-4 py-2"
+              disabled={loading || phone.length !== 11}
             >
               {loading ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-center font-semibold text-white">로그인하기</Text>
+                <Text className="text-center font-semibold text-white">휴대폰 인증하기</Text>
               )}
             </TouchableOpacity>
+            {errorMessage !== '' && <Text className="text-red-500">{errorMessage}</Text>}
           </View>
         )}
 
-        {/* 로그인 여부 & 사용자 정보 표시 */}
-        {isAuthenticated && user ? (
-          <View className="items-center space-y-2">
+        {!isAuthenticated && tempKey && (
+          // 2단계: PIN 입력
+          <View className="w-full space-y-4">
+            <TextInput
+              value={pinCode}
+              onChangeText={setPinCode}
+              placeholder="PIN 번호 6자리 입력"
+              secureTextEntry
+              keyboardType="number-pad"
+              maxLength={6}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-center"
+            />
+            <TouchableOpacity
+              onPress={handlePinLogin}
+              className="rounded-lg bg-blue-500 px-4 py-2"
+              disabled={loading || pinCode.length !== 6}
+            >
+              {loading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className="text-center font-semibold text-white">PIN 로그인하기</Text>
+              )}
+            </TouchableOpacity>
+            {errorMessage !== '' && <Text className="text-red-500">{errorMessage}</Text>}
+          </View>
+        )}
+
+        {isAuthenticated && user && (
+          // 3단계: 로그인 완료 → 유저 정보 표시 + 로그아웃 버튼
+          <View className="items-center space-y-4">
             <Text className="text-xl font-bold">✅ 로그인 상태</Text>
             <Text>이메일: {user.email}</Text>
             <Text>이름: {user.fullNm}</Text>
             <Text>언어: {user.preferredLang}</Text>
             <Text>주계좌 ID: {user.primaryAcctId ?? '없음'}</Text>
             <Text>주카드 ID: {user.primaryCardId ?? '없음'}</Text>
-            <Text className="mt-2 text-xs text-gray-500">
-              AccessToken: {accessToken?.slice(0, 20)}...
-            </Text>
+            <Text className="mt-2 text-xs text-gray-500">AccessToken: {accessToken}</Text>
+            <Text className="mt-2 text-xs text-gray-500">RefreshToken: {refreshToken}</Text>
+
+            {/* 로그아웃 버튼 */}
+            <TouchableOpacity
+              onPress={handleLogout}
+              className="mt-4 rounded-lg bg-red-500 px-4 py-2"
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className="text-center font-semibold text-white">로그아웃</Text>
+              )}
+            </TouchableOpacity>
           </View>
-        ) : (
-          <Text className="text-red-500">로그인하지 않았습니다 ❌</Text>
         )}
       </View>
     </SafeAreaView>
