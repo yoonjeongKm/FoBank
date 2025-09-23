@@ -84,6 +84,8 @@ public class UserAccountService {
         Map<String, Object> apiRequest = new HashMap<>();
         apiRequest.put("Header", header);
 
+        log.info("생성된 헤더: transmissionDate={}, transmissionTime={}",
+                header.getTransmissionDate(), header.getTransmissionTime());
         try {
             // SSAFY OpenAPI 호출
             Map<String, Object> apiResponse = ssafyWebClient.post()
@@ -266,6 +268,8 @@ public class UserAccountService {
         Map<String, Object> apiRequest = new HashMap<>();
         apiRequest.put("Header", header);
 
+        log.info("생성된 헤더: transmissionDate={}, transmissionTime={}",
+                header.getTransmissionDate(), header.getTransmissionTime());
         try {
             // SSAFY OpenAPI 호출
             Map<String, Object> apiResponse = ssafyWebClient.post()
