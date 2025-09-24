@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Dimensions, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Button } from "@/features/shared/components/ui/button/Button";
 import type { CardInfo } from "../types/card/mycard";
 import { useMyCardList } from "../hooks/useCardQuery";
@@ -15,6 +15,18 @@ export default function CardSelect() {
   const SIDE_PAD = Math.max(0, Math.round((SW - CARD_W) / 2));
   const ITEM_SIZE = CARD_W + GAP;
   const BUTTON_H = 56;
+
+
+  const { mchtUniqueNo, mchtNm, cardTxntBalance } = useLocalSearchParams<{
+    mchtUniqueNo?: string;
+    mchtNm?: string;
+    cardTxntBalance?: string;
+  }>();
+
+  const amount = useMemo(
+  () => (cardTxntBalance ? parseInt(String(cardTxntBalance), 10) || 0 : 0),
+  [cardTxntBalance]
+);
 
   const listRef = useRef<FlatList<CardInfo>>(null);
 
@@ -161,7 +173,7 @@ const cards = useMemo(() => {
           </View>
 
           <View className="items-center px-6 mt-12 mb-8">
-            <Text className="title-xl-bold text-center">멀티캠퍼스 7000원</Text>
+            <Text className="title-xl-bold text-center"> {mchtNm ?? "가맹점"} {amount.toLocaleString("ko-KR")}원</Text>
             <Text className="title-xl-regular mt-2 text-center text-gray-600">Proceed with payment?</Text>
           </View>
         </View>
@@ -188,8 +200,8 @@ const cards = useMemo(() => {
 
               const payload ={
                  cardNo: selected.cardNo,
-                  mchtId: "22",
-                  cardTxntBalance: String(7000),
+                  mchtUniqueNo: String(mchtUniqueNo ?? ""),
+                  cardTxntBalance: String(amount),
                   cvc:selected.cvc,
                   autoPay: "true",
                   cardNick: selected.cardNick,
