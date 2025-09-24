@@ -7,6 +7,8 @@ import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { Entypo } from '@expo/vector-icons';
 import QuickChip from '../components/QuickChip';
 import RecipientMemoModal from './RecipientMemoModal';
+import { SvgUri } from 'react-native-svg';
+import { useCheckAccountHolder } from '../hooks/useCheckAccountHolderQuery';
 
 const formatKRW = (raw?: string) => {
   if (!raw) return '0';
@@ -24,7 +26,6 @@ const formatAcctNo = (raw?: string) => {
 
 type CheckPageParams = {
   amount?: string;
-  toName?: string;
   fromName?: string;        // 필요하면 사용
   toBankName?: string;
   toAcctNo?: string;
@@ -32,13 +33,15 @@ type CheckPageParams = {
   fromLogo?: string;        // 문자열 URI
   fromAcctLabel?: string;
   fromAcctLast4?: string;
+  toBankCode?:string;
+  fromBankCode?:string;
+  fromAcctNo?:string;
 };
 
 export default function TransferCheckScreen() {
   // ✅ 한 번만 구조분해 + 충돌 방지를 위해 별칭 사용(선택)
   const {
     amount: amountParam,
-    toName,
     fromName, // 필요 시 사용
     toBankName,
     toAcctNo,
@@ -46,18 +49,32 @@ export default function TransferCheckScreen() {
     fromLogo,
     fromAcctLabel,
     fromAcctLast4,
+    toBankCode,
+    fromBankCode,
+    fromAcctNo,
   } = useLocalSearchParams<Partial<CheckPageParams>>();
 
   const prettyAmount = useMemo(() => formatKRW(amountParam), [amountParam]);
   const prettyAcct = useMemo(() => formatAcctNo(toAcctNo), [toAcctNo]);
+   
+  const sanitizedAcctNo = typeof toAcctNo === "string" ? toAcctNo.replace(/\D/g, "") : undefined;
+  const bankCodeStr = typeof toBankCode === "string" ? toBankCode : undefined;
 
-  const toLogoSource: ImageSourcePropType | undefined = toLogo ? { uri: toLogo } : undefined;
-  const fromLogoSource: ImageSourcePropType | undefined = fromLogo ? { uri: fromLogo } : undefined;
+  const holderParams = useMemo(
+    () => (bankCodeStr && sanitizedAcctNo ? { bankCode: bankCodeStr, acctNo: sanitizedAcctNo } : undefined),
+    [bankCodeStr, sanitizedAcctNo]
+  );
 
   // 받는 계좌 표기(메모)
   const [memoOpen, setMemoOpen] = useState(false);
   const [receiverMemo, setReceiverMemo] = useState(fromName ?? '');
-
+  
+  const { data: holderData, isLoading: holderLoading, error: holderError } =
+  useCheckAccountHolder(holderParams);
+  // API 응답에서 예금주/은행명
+  const resolvedToName    = holderData?.acctHolder;          // ← 화면에 표시할 이름
+  const resolvedBankName  = toBankName ?? holderData?.bankNmEn ?? ''; // 넘어온 값 없으면 응답의 영문 은행명 사용
+    
   // ↪ 화살표 애니메이션
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -78,19 +95,29 @@ export default function TransferCheckScreen() {
     t.interpolate({ inputRange: [0, 0.33, 0.66, 1], outputRange: [0.3, 0.3, 1, 0.3] }),
   ];
 
+  //로고처리
+  const isSvgUri = (u?: string) =>
+  !!u && u.split("?")[0].toLowerCase().endsWith(".svg");
+  const fromLogoUri = typeof fromLogo === "string" ? fromLogo : undefined;
+  const toLogoUri   = typeof toLogo === "string" ? toLogo   : undefined;
+
   const handleNext = () => {
     const finishParams = {
-    amount:amountParam,          // '10000' 같은 문자열
-    toName,
-    toBankName,
+    acctTxntBalance:Number(amountParam),          // '10000' 같은 문자열
+    toName:resolvedToName ?? '',
+    toBankName:resolvedBankName,
+    fromBankCode,
+    fromAcctNo,
+    toBankCode,
     toAcctNo,
+    acctHolder:receiverMemo,
     fromAcctLabel,
     fromAcctLast4,
     memo: receiverMemo ?? '',  // 받는 계좌 표기 (발신자(sender))
-    feeLabel: '면제',
+    feeLabel: 'No fee',
   };
     router.push( {pathname:`/payment/VerificationPage`,
-        params: {  successRoute: encodeURIComponent('/transfer/TransferFinishPage'),
+        params: {  successRoute: '/transfer/TransferFinishPage',
       successPayload: encodeURIComponent(JSON.stringify(finishParams)),},
     });
   };
@@ -102,9 +129,13 @@ export default function TransferCheckScreen() {
         <View className="mt-20 items-center">
           <View className="flex-row items-center">
             <View className="h-14 w-14 items-center justify-center rounded-full bg-grayBackground">
-              {fromLogoSource ? (
-                <Image source={fromLogoSource} style={{ width: 22, height: 22 }} resizeMode="contain" />
-              ) : null}
+              {fromLogoUri ? (
+                isSvgUri(fromLogoUri) ? (
+                  <SvgUri uri={fromLogoUri} width={22} height={22} />
+                 ) : (
+                  <Image source={{ uri: fromLogoUri }} style={{ width: 22, height: 22 }} resizeMode="contain" />
+                      )
+                    ) : null}
             </View>
 
             <View style={{ width: 56, alignItems: 'center', justifyContent: 'center' }}>
@@ -120,24 +151,35 @@ export default function TransferCheckScreen() {
             </View>
 
             <View className="h-14 w-14 items-center justify-center rounded-full bg-grayBackground">
-              {toLogoSource ? (
-                <Image source={toLogoSource} style={{ width: 22, height: 22 }} resizeMode="contain" />
-              ) : null}
+               {toLogoUri ? (
+                  isSvgUri(toLogoUri) ? (
+                    <SvgUri uri={toLogoUri} width={22} height={22} />
+                  ) : (
+                    <Image source={{ uri: toLogoUri }} style={{ width: 22, height: 22 }} resizeMode="contain" />
+                  )
+                ) : null}
             </View>
           </View>
         </View>
 
         {/* 본문: 금액/수취정보 */}
         <View className="mt-10 items-center px-8">
-          <Text className="title-xl-bold">To {toName ?? 'Recipient'}</Text>
+          <Text className="title-xl-bold">
+            To{' '}
+            {holderLoading
+              ? 'Checking...'
+              : holderError
+              ? 'Recipient'
+              : resolvedToName || 'Recipient'}
+          </Text>
 
           <Text className="mt-2 title-lg-medium">
             Sending <Text className="title-xl-bold">{prettyAmount}</Text> KRW
           </Text>
 
           <View className="mt-3 flex-row items-center">
-            <Text className="body-xs-medium text-grayText">{toBankName ?? ''}</Text>
-            {toBankName ? <Text className="mx-2 text-grayText">·</Text> : null}
+             <Text className="body-xs-medium text-grayText">{resolvedBankName}</Text>
+            {resolvedBankName ? <Text className="mx-2 text-grayText">·</Text> : null}
             <Text className="body-xs-medium text-grayText">{prettyAcct}</Text>
           </View>
 
