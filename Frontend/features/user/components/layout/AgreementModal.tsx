@@ -21,7 +21,7 @@ export default function AgreementModal({
   const [expanded, setExpanded] = useState<number | null>(null);
 
   const allChecked = agreements.every((a) => a.isAgreed);
-  const allRequiredAgreed = agreements.filter((a) => a.required).every((a) => a.isAgreed);
+  const allRequiredAgreed = agreements.filter((a) => a.isRequired).every((a) => a.isAgreed);
 
   const handleComplete = () => {
     console.log('약관 동의 완료:', agreements);

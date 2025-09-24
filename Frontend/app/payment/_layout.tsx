@@ -27,8 +27,8 @@ export default function PaymentLayout() {
       <Stack.Screen
         name="VerificationPage"
         options={{
-          headerShown: false,
-          title: '[id] 화면',
+          headerShown: true,
+          title: '',
         }}
       />
     </Stack>
