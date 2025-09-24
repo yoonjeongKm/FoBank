@@ -77,6 +77,20 @@ public enum SuccessCode {
     
     //회원정보 수정
     USER_UPDATE_SUCCESS(200, HttpStatus.OK, "회원정보가 성공적으로 수정되었습니다."),
+    
+    //pin 재설정
+    USER_PIN_RESET_SUCCESS(200, HttpStatus.OK, "PIN이 성공적으로 재설정되었습니다."),
+    USER_PIN_UNLOCK_AND_RESET_SUCCESS(200, HttpStatus.OK, "계정 잠금이 해제되고 새 PIN이 등록되었습니다."),
+
+    //회원탈퇴
+    USER_DELETE_SUCCESS(200, HttpStatus.OK, "회원탈퇴가 완료되었습니다."),
+
+    // ===================== 약관 관련 =====================
+    AGREEMENT_FETCH_SUCCESS(200, HttpStatus.OK, "약관 목록 조회가 완료되었습니다."),
+    USER_AGREEMENT_SAVE_SUCCESS(200, HttpStatus.OK, "사용자 약관 동의가 저장되었습니다."),
+    USER_AGREEMENT_FETCH_SUCCESS(200, HttpStatus.OK, "사용자 약관 동의 조회가 완료되었습니다."),
+    AGREEMENT_CREATE_SUCCESS(201, HttpStatus.CREATED, "약관이 성공적으로 등록되었습니다."),
+
     ;
 
 
