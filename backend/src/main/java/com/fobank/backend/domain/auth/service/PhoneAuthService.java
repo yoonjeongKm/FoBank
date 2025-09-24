@@ -5,6 +5,7 @@ import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.domain.auth.dto.SmsVerifyResponseDTO;
 import com.fobank.backend.domain.auth.model.PhoneAuthSession;
+import com.fobank.backend.domain.user.repository.UserRepository;
 import com.solapi.sdk.message.exception.SolapiEmptyResponseException;
 import com.solapi.sdk.message.exception.SolapiMessageNotReceivedException;
 import com.solapi.sdk.message.exception.SolapiUnknownException;
@@ -28,6 +29,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PhoneAuthService {
 
+    private final UserRepository userRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final DefaultMessageService defaultMessageService;
     private final SolapiProperties solapiProperties;
@@ -124,10 +126,12 @@ public class PhoneAuthService {
             throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
         }
 
+
         redisTemplate.delete(key); // 재사용 방지 위해 삭제
         return SmsVerifyResponseDTO.builder()
                 .phoneNo(phoneNo)
-                .isCorrect(true)
+                .correct(true)
+                .newUser(!userRepository.existsByPhoneNo(phoneNo))
                 .build();
     }
 
