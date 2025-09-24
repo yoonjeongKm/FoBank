@@ -57,7 +57,7 @@ public enum ErrorCode {
 
     //409 CONFLICT
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
-    AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "필수 약관이 누락되었습니다."),
+    AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "해당 약관을 찾을 수 없습니다."),
     EMAIL_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     // --- 회원가입 외부 API ---
     EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다."),
@@ -96,6 +96,18 @@ public enum ErrorCode {
     ALREADY_SAME_VALUE(409, HttpStatus.CONFLICT, "기존 값과 동일합니다."),
     PHONE_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 전화번호입니다."),
 
+    // 400 BAD REQUEST or 500 INTERNAL SERVER ERROR 중 선택 가능
+    PIN_RESET_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "PIN 재설정에 실패했습니다."),
+
+    //회원 탈퇴
+    USER_ALREADY_DELETED(409, HttpStatus.CONFLICT, "이미 탈퇴된 사용자입니다."),
+
+    // ===================== 약관 관련 =====================
+    USER_AGREEMENT_NOT_FOUND(404, HttpStatus.NOT_FOUND, "사용자의 약관 동의 내역을 찾을 수 없습니다."),
+    USER_AGREEMENT_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 해당 약관에 대한 동의 내역이 존재합니다."),
+    AGREEMENT_TYPE_INVALID(400, HttpStatus.BAD_REQUEST, "유효하지 않은 약관 타입입니다."),
+    AGREEMENT_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 존재하는 약관 코드입니다."),
+    AGREEMENT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "약관 생성에 실패했습니다."),
 
     ;
     private final int code;

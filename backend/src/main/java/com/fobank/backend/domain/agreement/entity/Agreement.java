@@ -18,16 +18,16 @@ public class Agreement {
     private Long agrmId;
 
     @Column(name = "agrm_content", nullable = false, columnDefinition = "TEXT")
-    private String content; // 약관 내용
+    private String agrmContent; // 약관 내용
 
     @Column(name = "is_required", nullable = false)
     private Boolean isRequired; // 필수 여부
 
     @Column(name = "agrm_code", nullable = false, length = 20)
-    private String code; // 약관 코드
+    private String agrmCode; // 약관 코드
 
     @Enumerated(EnumType.STRING) // Enum을 문자열로 매핑 (SERVICE, PRIVACY, MARKETING)
     @Column(name = "agrm_type", nullable = false, length = 20)
-    private AgrmType type; // 약관 타입
+    private AgrmType agrmType; // 약관 타입
 
 }
