@@ -22,6 +22,11 @@ public enum SuccessCode {
     USER_ACCOUNT_LIST(200,HttpStatus.OK, "사용자 계좌 목록 조회 성공"),
     GET_USER_ACCOUNT_DETAIL_SUCCESS(200, HttpStatus.OK,"계좌 상세 조회 성공"),
     USER_CARD_DETAIL(200,HttpStatus.OK,"사용자 카드 상세 조회 성공"),
+    USER_CARD_TXNT_LIST(200,HttpStatus.OK,"사용자 카드 사용 내역 목록 조회 성공"),
+    USER_CARD_TXNT_DETAIL(200,HttpStatus.OK,"사용자 카드 사용 내역 상세 조회 성공"),
+
+    BANK_LIST_RETRIEVED(200, HttpStatus.OK, "은행 목록을 성공적으로 불러왔습니다."),
+    ACCOUNT_PRODUCT_LIST_RETRIEVED(200, HttpStatus.OK, "계좌 상품 목록을 성공적으로 불러왔습니다."),
 
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
@@ -76,6 +81,9 @@ public enum SuccessCode {
     //로그아웃
     USER_LOGOUT_SUCCESS(200, HttpStatus.OK, "로그아웃이 완료되었습니다."),
     USER_ALREADY_LOGGED_OUT(200, HttpStatus.OK, "이미 로그아웃된 사용자입니다."),
+    
+    //회원정보 수정
+    USER_UPDATE_SUCCESS(200, HttpStatus.OK, "회원정보가 성공적으로 수정되었습니다."),
     ;
 
 

@@ -32,6 +32,6 @@ public class Merchant {
 
     @NotNull
     @Column(name = "mcht_unique_no", nullable = false, length = 100)
-    private Long mchtUniqueaNo;
+    private Long mchtUniqueNo;
 
 }

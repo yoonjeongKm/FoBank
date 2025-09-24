@@ -39,9 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -67,6 +65,27 @@ public class CardService {
     private static final String CREATE_CARD_PATH = "/edu/creditCard/createCreditCard";
     private static final String CREATE_CARD_TRANSACTION = "/edu/creditCard/createCreditCardTransaction";
     private final MerchantRepository merchantRepository;
+
+    private LocalDateTime[] resolveRange(String startDate, String endDate) {
+        LocalDateTime startDT = null, endDT = null;
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+        if (startDate != null && !startDate.isBlank()) {
+            LocalDate s = LocalDate.parse(startDate.trim(), f);
+            startDT = s.atStartOfDay();
+        }
+        if (endDate != null && !endDate.isBlank()) {
+            LocalDate e = LocalDate.parse(endDate.trim(), f);
+            endDT = e.atTime(LocalTime.MAX);
+        }
+
+        if (startDT == null && endDT == null) return null;
+
+        if (startDT == null) startDT = LocalDate.of(1970, 1, 1).atStartOfDay();
+        if (endDT == null)   endDT   = LocalDate.now().atTime(LocalTime.MAX);
+
+        return new LocalDateTime[]{ startDT, endDT };
+    }
 
     public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
         User user = userRepository.findById(userId)
@@ -415,7 +434,7 @@ User user = userRepository.findById(userId)
                     userKey
             );
 
-            Merchant merchant = merchantRepository.findById(Long.valueOf(request.getMchtId()))
+            Merchant merchant = merchantRepository.findByMchtUniqueNo(Long.valueOf(request.getMchtUniqueNo()))
                     .orElseThrow(() -> new CustomException(ErrorCode.MERCHANT_NOT_FOUND));
 
 
@@ -424,7 +443,7 @@ User user = userRepository.findById(userId)
             apiRequest.put("Header", header);
             apiRequest.put("cardNo", request.getCardNo());
             apiRequest.put("cvc", request.getCvc());
-            apiRequest.put("merchantId", merchant.getMchtUniqueaNo());
+            apiRequest.put("merchantId", merchant.getMchtUniqueNo());
             apiRequest.put("paymentBalance", request.getCardTxntBalance());
 
 
@@ -491,6 +510,100 @@ User user = userRepository.findById(userId)
         }
 
 
+    }
+
+    private CardTransactionListResponseDTO.CardTransactionSimpleDTO toSimpleDTO(CardTransaction tx) {
+        return CardTransactionListResponseDTO.CardTransactionSimpleDTO.builder()
+                .cardTxntUniqueNo(String.valueOf(tx.getCardTxntUniqueNo()))
+                .cardTxntBalance(String.valueOf(tx.getCardTxntBalance()))
+                .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
+                .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
+                .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardTransactionListResponseDTO getCardTransactionsAll(Long userId, String cardNo,
+                                                                 String startDate, String endDate) {
+        UserCard card = cardRepository.findByUser_UserIdAndCardNo(userId, cardNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+        Pageable pageable = Pageable.unpaged();
+        LocalDateTime[] range = resolveRange(startDate, endDate);
+
+        Page<CardTransaction> pageResult = (range == null)
+                ? cardTransactionRepository.findByCard_IdOrderByCardTxntCreatedAtDesc(card.getId(), pageable)
+                : cardTransactionRepository.findByCard_IdAndCardTxntCreatedAtBetweenOrderByCardTxntCreatedAtDesc(
+                card.getId(), range[0], range[1], pageable);
+
+        var content = pageResult.getContent();
+        long sum = content.stream().mapToLong(CardTransaction::getCardTxntBalance).sum();
+
+        var list = content.stream().map(this::toSimpleDTO).toList();
+
+        return CardTransactionListResponseDTO.builder()
+                .page(0)
+                .size(list.size())
+                .total(pageResult.getTotalElements())
+                .startDate(startDate)
+                .endDate(endDate)
+                .totalCardTxntBalance(String.valueOf(sum))
+                .cardTxntList(list)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardTransactionListResponseDTO getCardTransactionsPaged(Long userId, String cardNo,
+                                                                   int page, int size,
+                                                                   String startDate, String endDate) {
+        UserCard card = cardRepository.findByUser_UserIdAndCardNo(userId, cardNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+        Pageable pageable = PageRequest.of(page, size);
+        LocalDateTime[] range = resolveRange(startDate, endDate);
+
+        Page<CardTransaction> pageResult = (range == null)
+                ? cardTransactionRepository.findByCard_IdOrderByCardTxntCreatedAtDesc(card.getId(), pageable)
+                : cardTransactionRepository.findByCard_IdAndCardTxntCreatedAtBetweenOrderByCardTxntCreatedAtDesc(
+                card.getId(), range[0], range[1], pageable);
+
+        var content = pageResult.getContent();
+        long sum = content.stream().mapToLong(CardTransaction::getCardTxntBalance).sum();
+
+        var list = content.stream().map(this::toSimpleDTO).toList();
+
+        return CardTransactionListResponseDTO.builder()
+                .page(page)
+                .size(size)
+                .total(pageResult.getTotalElements())
+                .startDate(startDate)
+                .endDate(endDate)
+                .totalCardTxntBalance(String.valueOf(sum))
+                .cardTxntList(list)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CardTransactionDetailResponseDTO getCardTransactionDetail(
+            Long userId,
+            String cardNo,
+            String transactionUniqueNo
+    ) {
+        Long txNo = Long.parseLong(transactionUniqueNo);
+
+        CardTransaction tx = cardTransactionRepository
+                .findByCard_User_UserIdAndCard_CardNoAndCardTxntUniqueNo(userId, cardNo, txNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_TXNT_NOT_FOUND));
+
+        return CardTransactionDetailResponseDTO.builder()
+                .cardTxntUniqueNo(String.valueOf(tx.getCardTxntUniqueNo()))
+                .cardTxntBalance(String.valueOf(tx.getCardTxntBalance()))
+                .cardTxntStatus(tx.getCardTxntStatus())
+                .cardBillStatementsStatus(tx.getCardBillStatementsStatus())
+                .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
+                .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
+                .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .build();
     }
 
 
