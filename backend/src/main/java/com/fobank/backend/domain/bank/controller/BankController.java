@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Bank", description = "은행 정보 API")
+@Tag(name = "은행", description = "은행 정보 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/banks")
