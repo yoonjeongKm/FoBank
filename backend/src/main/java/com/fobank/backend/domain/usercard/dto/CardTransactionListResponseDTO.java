@@ -12,6 +12,9 @@ public class CardTransactionListResponseDTO {
     private int page;
     private int size;
     private long total;
+    private String startDate;
+    private String endDate;
+    private String totalCardTxntBalance;
     private List<CardTransactionSimpleDTO> cardTxntList;
 
     @Getter @Setter @Builder

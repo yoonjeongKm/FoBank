@@ -14,7 +14,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "bank")
+@Table(
+        name = "bank",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_bank_code", columnNames = "bank_code")
+        }
+)
 public class Bank {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
