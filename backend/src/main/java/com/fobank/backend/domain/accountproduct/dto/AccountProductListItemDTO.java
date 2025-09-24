@@ -10,6 +10,7 @@ import lombok.*;
 @Builder
 public class AccountProductListItemDTO {
     private Long acctPrdId;
+    private String acctPrdUniqueNo;
     private String acctPrdNm;
     private String basisInterRate;
     private String maxInterRate;
