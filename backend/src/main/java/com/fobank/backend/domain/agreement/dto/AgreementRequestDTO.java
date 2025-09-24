@@ -1,27 +1,26 @@
 package com.fobank.backend.domain.agreement.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fobank.backend.domain.agreement.entity.AgrmType;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
-import java.time.LocalDateTime;
-
-/**
- * 회원가입 시 클라이언트가 보내는 약관 동의 내역 DTO
- */
+// AgreementRequestDTO.java (관리자 등록용)
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class AgreementRequestDTO {
 
-    @Schema(description = "약관 ID", example = "1")
-    private Long agrmId;        // 약관 ID
+    @Schema(description = "약관 코드 (식별용 고유 코드)", example = "TERMS_001", required = true)
+    private String agrmCode;
 
-    @Schema(description = "동의 여부 (true=동의, false=미동의)", example = "true")
-    @JsonProperty("isAgreed")
-    private boolean isAgreed;   // 동의 여부
+    @Schema(description = "약관 내용 (상세 본문)", example = "본 서비스는 FoBank가 제공하는 금융 서비스에 관한 약관입니다.", required = true)
+    private String agrmContent;
 
-    @Schema(description = "동의 시각 (ISO 8601 형식)", example = "2025-09-22T10:15:30")
-    private LocalDateTime agreedAt; // 동의 시각
+    @Schema(description = "약관 타입", example = "SERVICE", allowableValues = {"SERVICE", "PRIVACY", "MARKETING"}, required = true)
+    private AgrmType agrmType;
 
+    @Schema(description = "필수 여부 (true = 필수, false = 선택)", example = "true", required = true)
+    private Boolean isRequired;
 }

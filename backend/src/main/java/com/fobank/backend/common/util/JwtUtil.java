@@ -171,4 +171,14 @@ public class JwtUtil {
         Date now = new Date();
         return parseClaims(token).getExpiration().getTime() - now.getTime();
     }
+
+    /** Access Token 만료 시간(초 단위) */
+    public int getAccessTokenValiditySeconds() {
+        return (int) (accessTokenExpiration / 1000);
+    }
+
+    /** Refresh Token 만료 시간(초 단위) */
+    public int getRefreshTokenValiditySeconds() {
+        return (int) (refreshTokenExpiration / 1000);
+    }
 }

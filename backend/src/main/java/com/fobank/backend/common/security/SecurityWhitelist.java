@@ -14,6 +14,8 @@ public class SecurityWhitelist {
             "/api/accounts/deposit",
             "/api/accounts/withdrawal",
             "/api/user/email",
+            "/api/user/pin/reset",
+            "/api/agreements/search",
             "/api/qr/payment",
             "/api/account-products",
             "/api/account-products/**",
