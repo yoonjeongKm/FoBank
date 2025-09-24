@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { CheckCircle } from '../../qr/components/CheckCircle';
+import { useTransfer } from '../hooks/useTransferQuery';
+import { TransferRequest } from '../types/transfer.request';
 
 const formatKRW = (raw?: string) => {
   if (!raw) return '0';
@@ -25,10 +27,14 @@ const formatAcctNo = (raw?: string) => {
 };
 
 type FinishParams = {
-  amount?: string;
+  acctTxntBalance?: string;
   toName?: string;
   toBankName?: string;
   toAcctNo?: string;
+  fromBankCode?: string;
+  fromAcctNo?:string;
+  toBankCode?:string;
+  acctHolder?:string;
 
   // 하단 정보
   fromAcctLabel?: string;   // '내 국민 계좌' 등
@@ -43,41 +49,78 @@ type FinishParams = {
 export default function TransferFinishScreen() {
   const params = useLocalSearchParams<Partial<FinishParams>>();
 
-  const prettyAmount = useMemo(() => formatKRW(params.amount), [params.amount]);
+  const prettyAmount = useMemo(() => formatKRW(params.acctTxntBalance), [params.acctTxntBalance]);
   const prettyAcct = useMemo(() => formatAcctNo(params.toAcctNo), [params.toAcctNo]);
 
   const toName = params.toName ?? '수취인';
-  const toBankName = params.toBankName ?? '국민은행';
-  const fromAcctLabel = params.fromAcctLabel ?? '내 국민 계좌';
+  const toBankName = params.toBankName ?? '-';
+  const fromAcctLabel = params.fromAcctLabel ?? '내 계좌';
   const fromAcctLast4 = params.fromAcctLast4 ? `(${params.fromAcctLast4})` : '';
   const memo = params.memo ?? '—';
-  const feeLabel = params.feeLabel ?? '면제';
+  const feeLabel = params.feeLabel ?? 'No fee';
+  
+  const amountNum      = useMemo(() => Number(params.acctTxntBalance ?? '0'), [params.acctTxntBalance]);
+  const fromBankCode   = params.fromBankCode ? String(params.fromBankCode) : '';
+  const fromAcctNo     = params.fromAcctNo ? String(params.fromAcctNo).replace(/\D/g, '') : '';
+  const toBankCode     = params.toBankCode ? String(params.toBankCode) : '';
+  const toAcctNo       = params.toAcctNo ? String(params.toAcctNo).replace(/\D/g, '') : '';
+  const acctHolder     = params.acctHolder ? String(params.acctHolder) : '';
+  
+  const req: TransferRequest | null = useMemo(() => {
+    // 필수값 모두 체크
+    if (!amountNum || !fromBankCode || !fromAcctNo || !toBankCode || !toAcctNo || !acctHolder) return null;
+    return {
+      acctTxntBalance: amountNum,
+      fromBankCode,
+      fromAcctNo,
+      toBankCode,
+      toAcctNo,
+      acctHolder,
+    };
+  }, [amountNum, fromBankCode, fromAcctNo, toBankCode, toAcctNo, acctHolder]);
 
+  // ---------- mutation ----------
+  const { mutate: transfer, data, isPending, error, reset } = useTransfer();
+  const firedRef = useRef(false);
+
+  // 인증성공 후 이 페이지에 들어오면 1회 자동 송금
+  useEffect(() => {
+    if (!req) return;               // 요청바디 준비 전
+    if (firedRef.current) return;   // 중복호출 방지
+    firedRef.current = true;
+    transfer(req);
+  }, [req, transfer]);
+  
   const onConfirm = () => {
-    // 성공 후 이동 경로가 오면 거기로, 없으면 홈으로
-    if (params.successRoute) {
-      router.replace(params.successRoute as any);
-    } else {
-      router.replace('/'); // 앱 홈 등 원하는 곳
+    if (error && req) {
+      // 에러 시 재시도
+      reset();
+      firedRef.current = false;
+      firedRef.current = true;
+      transfer(req);
+      return;
     }
+    if (params.successRoute) router.replace(params.successRoute as any);
+    else router.replace('/');
   };
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
-      <DetailLayout buttonText="Confirm" onPress={onConfirm}>
-        {/* 상단 체크 아이콘 */}
+     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
+      <DetailLayout
+        buttonText={error ? 'Retry' : isPending ? 'Processing...' : 'Confirm'}
+        onPress={onConfirm}
+      >
+        {/* 상단 체크/스피너 */}
         <View className="mt-12 items-center">
-          <CheckCircle />
+          {isPending ? <ActivityIndicator /> : error ? null : <CheckCircle />}
         </View>
 
-        {/* 완료 문구 */}
+        {/* 완료 문구/상태 */}
         <View className="mt-8 items-center px-6">
-          <Text className="title-xl-bold">To {toName ?? 'Recipient'}</Text>
+          <Text className="title-xl-bold">To {toName}</Text>
           <Text className="mt-1 title-xl-bold">{prettyAmount} KRW</Text>
-          <Text className="mt-2 title-lg-medium">Transfer completed</Text>
-
-
-          {/* 은행/계좌번호 보조 라인 */}
+          <Text className="mt-2 title-xl-bold">{error ? 'Transfer Failed' : 'Transfer completed'}</Text>
+          
           <View className="mt-4 flex-row items-center">
             <Text className="body-xs-medium text-grayText">{toBankName}</Text>
             <Text className="mx-2 text-grayText">·</Text>
@@ -100,7 +143,6 @@ export default function TransferFinishScreen() {
 function Row({
   label,
   value,
-  isLast,
 }: {
   label: string;
   value: string;

@@ -44,16 +44,77 @@ export default function QrPage() {
       </View>
     );
   }
+  const getCodeFromResult = (res: BarcodeScanningResult): string => {
+  const anyRes = res as any;
+  if (typeof anyRes.data === "string") return anyRes.data;
+  if (Array.isArray(anyRes.data)) {
+    return anyRes.data[0]?.rawValue || anyRes.data[0]?.displayValue || "";
+  }
+  return anyRes.rawValue || anyRes.displayValue || "";
+};
 
-  const onScanned = (result: BarcodeScanningResult) => {
-    if (handlingRef.current) return;
-    handlingRef.current = true;
-    setTimeout(() => {
-      handlingRef.current = false;
-      router.back();
-    }, 300);
-    router.push('/payment/CardSelectPage');
-  };
+// 문자열이 JSON이면 파싱, 아니면 URL/쿼리에서 키값을 추출
+const parsePayload = (raw: string) => {
+  let s = (raw || "").trim();
+  if (!s) return null;
+
+  // 퍼센트 인코딩 된 JSON (%7B...%7D)도 지원
+  if (s.startsWith("%7B") || s.startsWith("%7b")) s = decodeURIComponent(s);
+
+  // 1) JSON 시도
+  try {
+    const obj = JSON.parse(s);
+    return {
+      mchtUniqueNo: obj.mchtUniqueNo,
+      mchtNm: obj.mchtNm,
+      cardTxntBalance: obj.cardTxntBalance,
+    };
+  } catch {}
+
+  // 2) URL/쿼리 스트링 시도 (예: https://x?mchtUniqueNo=A&mchtNm=B&cardTxntBalance=7000)
+  const qs = s.includes("?") ? s.split("?")[1] : s;
+  if (qs.includes("=")) {
+    const params = Object.fromEntries(
+      qs.split("&").map((p) => {
+        const [k, v = ""] = p.split("=");
+        return [decodeURIComponent(k), decodeURIComponent(v)];
+      })
+    );
+    return {
+      mchtUniqueNo: params.mchtUniqueNo,
+      mchtNm: params.mchtNm,
+      cardTxntBalance: params.cardTxntBalance,
+    };
+  }
+
+  return null;
+};
+
+const onScanned = (res: BarcodeScanningResult) => {
+  if (handlingRef.current) return;
+  handlingRef.current = true;
+
+  const code = getCodeFromResult(res);
+  const payload = parsePayload(code);
+
+  // 필수 키 검증
+  if (!payload?.mchtUniqueNo || !payload?.mchtNm || payload.cardTxntBalance == null) {
+    handlingRef.current = false;
+    // 필요하면 안내:
+    // Alert.alert("스캔 실패", "유효한 QR이 아닙니다.");
+    return;
+  }
+
+  // 스캐너로 돌아오지 않게 replace 사용 (push 써도 OK)
+  router.replace({
+    pathname: "/payment/CardSelectPage",
+    params: {
+      mchtUniqueNo: String(payload.mchtUniqueNo),
+      mchtNm: String(payload.mchtNm),
+      cardTxntBalance: String(payload.cardTxntBalance),
+    },
+  });
+};
 
   // 가운데만 구멍나는 오버레이
   const overlayPath = `
