@@ -16,6 +16,9 @@ public class SmsVerifyResponseDTO {
     private String phoneNo;
 
     @Schema(description = "인증번호 일치 여부", example = "true")
-    private boolean isCorrect;
+    private boolean correct;
+
+    @Schema(description = "신규 사용자 여부", example = "true")
+    private boolean newUser;
 
 }
