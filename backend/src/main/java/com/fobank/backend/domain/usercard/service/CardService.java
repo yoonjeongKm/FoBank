@@ -583,6 +583,29 @@ User user = userRepository.findById(userId)
                 .build();
     }
 
+    @Transactional(readOnly = true)
+    public CardTransactionDetailResponseDTO getCardTransactionDetail(
+            Long userId,
+            String cardNo,
+            String transactionUniqueNo
+    ) {
+        Long txNo = Long.parseLong(transactionUniqueNo);
+
+        CardTransaction tx = cardTransactionRepository
+                .findByCard_User_UserIdAndCard_CardNoAndCardTxntUniqueNo(userId, cardNo, txNo)
+                .orElseThrow(() -> new CustomException(ErrorCode.CARD_TXNT_NOT_FOUND));
+
+        return CardTransactionDetailResponseDTO.builder()
+                .cardTxntUniqueNo(String.valueOf(tx.getCardTxntUniqueNo()))
+                .cardTxntBalance(String.valueOf(tx.getCardTxntBalance()))
+                .cardTxntStatus(tx.getCardTxntStatus())
+                .cardBillStatementsStatus(tx.getCardBillStatementsStatus())
+                .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
+                .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
+                .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .build();
+    }
+
 
 }
 
