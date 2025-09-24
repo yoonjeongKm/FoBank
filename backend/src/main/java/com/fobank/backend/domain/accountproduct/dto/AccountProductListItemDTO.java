@@ -1,0 +1,17 @@
+package com.fobank.backend.domain.accountproduct.dto;
+
+import com.fobank.backend.domain.bank.dto.BankListItemDTO;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AccountProductListItemDTO {
+    private String acctPrdId;
+    private String acctPrdNm;
+    private String basisInterRate;
+    private String maxInterRate;
+    private BankListItemDTO bank;
+}
