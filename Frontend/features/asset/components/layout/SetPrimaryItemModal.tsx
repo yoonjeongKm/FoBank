@@ -27,7 +27,7 @@ interface SetPrimaryItemModalProps {
   /** 확인 핸들러 (추가 확장 가능성 위해 남겨둠) */
   onConfirm?: (id: number | null | undefined) => void;
   /** ✅ 직접 넘겨주는 acctId */
-  acctId: number;
+  acctId?: number;
 }
 
 /**
@@ -47,7 +47,7 @@ export default function SetPrimaryItemModal({
   const title = type === 'ACCOUNT' ? 'Set Primary Account' : 'Set Primary Card';
   const confirmText = 'Set Primary';
 
-  const updatePrimaryAccount = useUpdatePrimaryAccount(acctId);
+  const updatePrimaryAccount = useUpdatePrimaryAccount(acctId ?? -1);
 
   // ✅ 상태 관리: 성공/실패 메시지 모달용
   const [resultStatus, setResultStatus] = useState<'idle' | 'success' | 'error'>('idle');

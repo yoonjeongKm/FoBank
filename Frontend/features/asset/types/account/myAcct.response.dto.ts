@@ -120,8 +120,12 @@ export interface DisconnectAccountResponse {
  * - acctNick: 계좌 별칭
  */
 export interface AccountNickPatchResponse {
-  acctNo: string;
-  acctNick: string;
+  status: number;
+  message: string;
+  data: {
+    acctNo: string;
+    acctNick: string;
+  };
 }
 
 /**

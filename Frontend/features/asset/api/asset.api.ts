@@ -70,14 +70,16 @@ export async function deleteMyAccount(req: DisconnectAccountRequest) {
   return data.data;
 }
 
-/** PATCH /api/users/me/accounts/{acctNo}  (계좌 별칭 수정) */
-export async function updateMyAccountNickname({ acctNo, acctNick }: AccountNickPatchRequest) {
-  const { data } = await axiosInstance.patch<{
-    status: number;
-    message: string;
-    data: AccountNickPatchResponse;
-  }>(`/api/users/me/accounts/${acctNo}`, { acctNick });
-  return data.data; // AccountNickPatchResponse
+/** PATCH /api/users/me/accounts/nickname  (계좌 별칭 수정) */
+export async function updateMyAccountNickname({
+  acctNo,
+  acctNick,
+}: AccountNickPatchRequest): Promise<AccountNickPatchResponse> {
+  const { data } = await axiosInstance.patch<AccountNickPatchResponse>(
+    '/api/users/me/accounts/nickname',
+    { acctNo, acctNick }, // body로 전송
+  );
+  return data;
 }
 
 /** GET /api/users/me/accounts/available */

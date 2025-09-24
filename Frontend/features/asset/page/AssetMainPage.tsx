@@ -83,7 +83,7 @@ export default function AssetMainPage() {
                 >
                   <MyAssetItem
                     image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
-                    title={account.acctPrdNmEn}
+                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
                     amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
                   />
                 </Pressable>

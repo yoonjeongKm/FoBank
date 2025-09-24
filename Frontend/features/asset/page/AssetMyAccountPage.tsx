@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import React, { useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
@@ -10,7 +10,6 @@ import SettingModal from '@/features/shared/components/layout/SettingModal';
 import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 
@@ -75,7 +74,7 @@ export default function AssetMyAccountPage() {
                 >
                   <MyAssetItem
                     image={<BankLogo url={account.bank?.bankLogoUrl} size={50} />}
-                    title={account.acctPrdNmEn}
+                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
                     amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
                   />
                 </Pressable>
