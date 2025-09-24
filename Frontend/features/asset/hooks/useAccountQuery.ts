@@ -1,6 +1,6 @@
-// src/features/asset/hooks/useAccountQuery.ts
-import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
 import {
   deleteMyAccount,
   getAvailableAccountList,
@@ -10,12 +10,10 @@ import {
   getMyAccountTransactionList,
   linkingAccount,
   updateMainAccount,
-  updateMyAccountNickname,
 } from '@/features/asset/api/asset.api';
 import { getMyCardList } from '@/features/asset/api/card.api';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import type {
-  AccountNickPatchRequest,
   GetMyAccountDetailRequest,
   GetMyAccountListRequest,
   GetMyAccountTransactionDetailRequest,
@@ -155,6 +153,18 @@ export function useLinkingAccount() {
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
       queryClient.invalidateQueries({ queryKey: ['available-accounts'] });
+    },
+  });
+}
+
+export function useUpdatePrimaryAccount(acctId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => updateMainAccount(acctId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },
   });
 }

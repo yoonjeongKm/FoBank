@@ -11,24 +11,24 @@ import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirm
 import EditAccountAliasModal from '@/features/asset/components/layout/EditAccountAliasModal';
 import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
+import BankLogo from '@/features/asset/components/ui/BankLogo';
+import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import {
   useMyAccountList,
   useMyAccountTransactionDetail,
   useMyAccountTxAndDetail,
 } from '@/features/asset/hooks/useAccountQuery';
+import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
 import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
+import queryClient from '@/features/shared/providers/QueryProvider';
+import { useAuthStore } from '@/features/shared/store/authStore';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
-import BankLogo from '@/features/asset/components/ui/BankLogo';
-import { useAuthStore } from '@/features/shared/store/authStore';
-import queryClient from '@/features/shared/providers/QueryProvider';
-import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
-import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 
 interface MyAccountDetailPageProps {
   acctNo: string;
@@ -54,13 +54,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
     (account) => account.acctId === mainAccountId,
   );
 
-  // ✅ 주계좌 설정 모달 열릴 때 로그 찍기
-  useEffect(() => {
-    if (activeModal === 'PRIMARY') {
-      console.log('🔑 Main mainAccount:', mainAccount);
-      console.log('🔑 Current mainAccount:', currentAccount);
-    }
-  }, [activeModal, mainAccount]);
+  const currentAccountId = currentAccount?.acctId;
 
   const { selectedMonth } = useCardHeaderNavigation({
     onPressMenu: () => setActiveModal('SETTING'),
@@ -258,6 +252,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
 
       {/* 주계좌 설정 모달 */}
       <SetPrimaryItemModal
+        acctId={currentAccountId}
         isVisible={activeModal === 'PRIMARY'}
         type="ACCOUNT"
         currentPrimary={{
