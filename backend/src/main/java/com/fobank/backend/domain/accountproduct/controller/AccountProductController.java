@@ -4,14 +4,14 @@ import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateResponseDTO;
+import com.fobank.backend.domain.accountproduct.dto.AccountProductDetailResponseDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDTO;
 import com.fobank.backend.domain.accountproduct.service.AccountProductService;
 import io.swagger.v3.oas.annotations.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -75,15 +75,26 @@ public class AccountProductController {
     )
     @GetMapping
     public ResponseEntity<ApiResponseDTO<AccountProductListResponseDTO>> list(
-            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) String rate
     ){
-        Long userId = Long.valueOf(user.getUsername());
-
-        AccountProductListResponseDTO data = accountProductService.getAccountProductList(userId, page, size, rate);
+        AccountProductListResponseDTO data = accountProductService.getAccountProductList(page, size, rate);
         ApiResponseDTO<AccountProductListResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_LIST_RETRIEVED, data);
+        return ResponseEntity.status(body.httpStatus()).body(body);
+    }
+
+    @Operation(
+            summary = "계좌 상품 상세 조회",
+            description = "특정 계좌 상품의 상세 정보를 조회합니다."
+    )
+    @GetMapping("/{acctPrdId}")
+    public ResponseEntity<ApiResponseDTO<AccountProductDetailResponseDTO>> detail(
+            @PathVariable Long acctPrdId
+    ){
+
+        AccountProductDetailResponseDTO data = accountProductService.getAccountProductDetail(acctPrdId);
+        ApiResponseDTO<AccountProductDetailResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_DETAIL_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }
 }

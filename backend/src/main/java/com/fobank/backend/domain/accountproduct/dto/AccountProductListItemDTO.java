@@ -9,7 +9,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class AccountProductListItemDTO {
-    private String acctPrdId;
+    private Long acctPrdId;
     private String acctPrdNm;
     private String basisInterRate;
     private String maxInterRate;
