@@ -25,6 +25,9 @@ public enum SuccessCode {
     USER_CARD_TXNT_LIST(200,HttpStatus.OK,"사용자 카드 사용 내역 목록 조회 성공"),
     USER_CARD_TXNT_DETAIL(200,HttpStatus.OK,"사용자 카드 사용 내역 상세 조회 성공"),
 
+    BANK_LIST_RETRIEVED(200, HttpStatus.OK, "은행 목록을 성공적으로 불러왔습니다."),
+    ACCOUNT_PRODUCT_LIST_RETRIEVED(200, HttpStatus.OK, "계좌 상품 목록을 성공적으로 불러왔습니다."),
+
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
     SMS_SENT(200, HttpStatus.OK, "인증 문자가 성공적으로 발송되었습니다."),
