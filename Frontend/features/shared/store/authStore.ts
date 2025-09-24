@@ -34,16 +34,21 @@ interface AuthState {
   /** tempKey (휴대폰 인증 후 발급되는 키) */
   tempKey: string | null;
 
-  // 상태 변경 메서드
+  // 유저 정보 변경 메서드
   setAuth: (
     accessToken: string,
     refreshToken: string,
     expiredIn: number,
     user: User | null,
-  ) => Promise<void>; // async로 변경
+  ) => Promise<void>;
+
+  /*
+  * 로그아웃할 때 쓰는 메서드.
+    저장된 accessToken, refreshToken, user 정보를 전부 초기화.
+    역시 비동기 동작(Promise<void>).*/
   clearAuth: () => Promise<void>;
 
-  /** 🆕 tempKey 저장 */
+  /** 휴대폰 인증 tempKey 저장 */
   setTempKey: (key: string) => void;
 }
 
