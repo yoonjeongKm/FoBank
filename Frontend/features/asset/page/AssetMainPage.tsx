@@ -10,7 +10,6 @@ import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyAssetList } from '@/features/asset/hooks/useAccountQuery';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
-import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
@@ -26,8 +25,8 @@ export default function AssetMainPage() {
   const { data, isLoading, isError } = useMyAssetList({}, {});
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <ScrollView>
+    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
+      <ScrollView className="flex-1">
         {/* 헤더 */}
         <MainHeader
           mainTitle={<Text className="title-xl-bold">Assets</Text>}
@@ -39,111 +38,124 @@ export default function AssetMainPage() {
           onPress={() => router.push('/test/TestPage')}
         />
 
-        {/* 자산 개요 */}
-        <Section title="My Overview">
-          <Text className="text-customGray1 body-md-bold">Net Assets of Hong Gil-dong</Text>
-          <Text className="text-primaryBlue1 title-xl-bold">{totalBalance} KRW</Text>
-        </Section>
+        <View className="gap-4 px-3 pb-6">
+          {/* 자산 개요 카드 */}
+          <View
+            className="rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 2,
+            }}
+          >
+            <Text className="mb-2 text-gray-500 body-md-bold">Net Assets of Hong Gil-dong</Text>
+            <Text className="text-primaryBlue1 title-xl-bold">{totalBalance} KRW</Text>
+          </View>
 
-        {/* Account Section */}
-        <Section
-          title="Account"
-          titleStyleClassName="text-customGray1 body-md-bold border-b border-customGray1 py-1"
-          titleTextClassName="text-customGray1 body-md-bold"
-          rightIcon={
-            <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
-              <AntDesign name="right" />
-            </Pressable>
-          }
-          className="pt-2"
-        >
-          {isLoading ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <ActivityIndicator size="large" color="#007AFF" />
+          {/* Account Section 카드 */}
+          <View
+            className="rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 2,
+            }}
+          >
+            <View className="mb-3 flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-gray-900">Accounts</Text>
+              <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
+                <AntDesign name="right" />
+              </Pressable>
             </View>
-          ) : isError ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="mt-4 text-customGray1">Failed to load accounts</Text>
-            </View>
-          ) : data?.accounts.accounts.length ? (
-            <View className="flex gap-2 py-3">
-              {data.accounts.accounts.slice(0, 5).map((account: Accounts) => (
-                <Pressable
-                  key={account.acctNo}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/asset/my-account-detail/[id]',
-                      params: { id: account.acctNo.toString() },
-                    })
-                  }
-                >
-                  <MyAssetItem
-                    image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
-                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
-                    amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
-                  />
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <View className="flex-1 items-center justify-center py-6">
-              <Text className="text-customGray1">No accounts available</Text>
-            </View>
-          )}
-        </Section>
 
-        {/* Card Section */}
-        <Section
-          title="Card"
-          titleStyleClassName="text-customGray1 body-md-bold border-b border-customGray1 py-1"
-          titleTextClassName="text-customGray1 body-md-bold"
-          rightIcon={
-            <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
-              <AntDesign name="right" />
-            </Pressable>
-          }
-          className="pt-2"
-        >
-          {isLoading ? (
-            <IsLoading />
-          ) : isError ? (
-            <IsError />
-          ) : data?.cards.cardList.length ? (
-            <View className="flex gap-2 py-3">
-              {data.cards.cardList.slice(0, 5).map((card) => (
-                <Pressable
-                  key={card.cardNo}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/asset/my-card-detail/[id]',
-                      params: { id: card.cardNo.toString() },
-                    })
-                  }
-                >
-                  <MyAssetItem
-                    image={
-                      <Image
-                        source={{ uri: card.cardPrdImgUrl! }}
-                        style={{ width: 40, height: 80, resizeMode: 'contain' }}
-                      />
+            {isLoading ? (
+              <View className="items-center justify-center py-6">
+                <ActivityIndicator size="large" color="#007AFF" />
+              </View>
+            ) : isError ? (
+              <IsError />
+            ) : data?.accounts.accounts.length ? (
+              <View className="gap-3">
+                {data.accounts.accounts.slice(0, 5).map((account: Accounts) => (
+                  <Pressable
+                    key={account.acctNo}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/asset/my-account-detail/[id]',
+                        params: { id: account.acctNo.toString() },
+                      })
                     }
-                    title={card.cardNick}
-                    amount={card.wthdDate}
-                    className="ml-2"
-                  />
-                </Pressable>
-              ))}
+                  >
+                    <MyAssetItem
+                      image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
+                      title={account.acctNick || account.acctPrdNmEn}
+                      amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
+                    />
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
+              <Text className="py-6 text-center text-gray-500">No accounts available</Text>
+            )}
+          </View>
+
+          {/* Card Section 카드 */}
+          <View
+            className="rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 2,
+            }}
+          >
+            <View className="mb-3 flex-row items-center justify-between">
+              <Text className="text-lg font-bold text-gray-900">Cards</Text>
+              <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
+                <AntDesign name="right" />
+              </Pressable>
             </View>
-          ) : (
-            <View className="flex-1 items-center justify-center py-6">
-              <Text className="text-customGray1">No cards available</Text>
-            </View>
-          )}
-        </Section>
+
+            {isLoading ? (
+              <IsLoading />
+            ) : isError ? (
+              <IsError />
+            ) : data?.cards.cardList.length ? (
+              <View className="gap-3">
+                {data.cards.cardList.slice(0, 5).map((card) => (
+                  <Pressable
+                    key={card.cardNo}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/asset/my-card-detail/[id]',
+                        params: { id: card.cardNo.toString() },
+                      })
+                    }
+                  >
+                    <MyAssetItem
+                      image={
+                        <Image
+                          source={{ uri: card.cardPrdImgUrl! }}
+                          style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                        />
+                      }
+                      title={card.cardNick}
+                      amount={card.wthdDate}
+                      className="ml-2"
+                    />
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
+              <Text className="py-6 text-center text-gray-500">No cards available</Text>
+            )}
+          </View>
+        </View>
       </ScrollView>
 
       {/* 자산 연결 모달 */}
