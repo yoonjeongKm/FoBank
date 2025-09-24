@@ -10,12 +10,17 @@ import com.fobank.backend.domain.agreement.entity.Agreement;
 import com.fobank.backend.domain.agreement.entity.UserAgreement;
 import com.fobank.backend.domain.agreement.repository.AgreementRepository;
 import com.fobank.backend.domain.auth.service.PhoneAuthService;
-import com.fobank.backend.domain.user.dto.PinAuthResponseDTO;
-import com.fobank.backend.domain.user.dto.SignupRequestDTO;
-import com.fobank.backend.domain.user.dto.SsafySignupResponseDTO;
+import com.fobank.backend.domain.user.dto.*;
 import com.fobank.backend.domain.user.entity.User;
+import com.fobank.backend.domain.user.entity.UserHistory;
+import com.fobank.backend.domain.user.repository.UserHistoryRepository;
 import com.fobank.backend.domain.user.repository.UserRepository;
+import com.fobank.backend.domain.useraccount.entity.UserAccount;
+import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
+import com.fobank.backend.domain.usercard.entity.UserCard;
+import com.fobank.backend.domain.usercard.repository.CardRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -27,10 +32,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +50,9 @@ public class UserService {
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
     private final JwtUtil jwtUtil;
     private final RedisService redisService;
+    private final UserAccountRepository userAccountRepository;
+    private final CardRepository cardRepository;
+    private final UserHistoryRepository userHistoryRepository;
 
     @Qualifier("ssafyWebClient")
     private final WebClient ssafyWebClient;
@@ -260,5 +268,193 @@ public class UserService {
         // 존재하지 않으면 true (사용 가능), 존재하면 false (중복)
         return !exists;
     }
+
+    /**
+     * 회원정보 수정 서비스
+     * - 요청 DTO에 포함된 값만 업데이트
+     * - 기존 값과 동일할 경우 ALREADY_SAME_VALUE 예외 발생
+     * - 이메일, 휴대폰 번호는 DB 중복 체크 수행 (본인 제외)
+     * - 변경된 항목들은 UserHistory 테이블에 이력으로 저장
+     * - 응답 DTO에는 실제로 변경된 항목만 반환
+     */
+    @Transactional
+    public UpdateUserResponseDTO updateUserInfo(Long userId, UpdateUserRequestDTO request) {
+
+        // 1. 사용자 조회 (없으면 USER_NOT_FOUND 예외 발생)
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. 변경된 필드들을 담을 Map (응답 DTO용)
+        Map<String, Object> updatedFields = new HashMap<>();
+
+        // (1) 휴대폰 번호 변경
+        String newPhone = normalize(request.getPhoneNo());
+        if (newPhone != null) {
+            if (userRepository.existsByPhoneNoAndUserIdNot(newPhone, userId)) {
+                throw new CustomException(ErrorCode.PHONE_ALREADY_EXISTS);
+            }
+            String oldPhone = user.getPhoneNo();
+            if (Objects.equals(newPhone, oldPhone)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setPhoneNo(newPhone);
+            updatedFields.put("phoneNo", newPhone);
+            saveUserHistory(user.getUserId(), "phone_no", oldPhone, newPhone, String.valueOf(user.getRole()));
+        }
+
+        // (2) 이름 변경 (First, Middle, Last 개별 확인)
+        boolean nameChanged = false;
+
+        String newFirstNm = normalize(request.getFirstNm());
+        if (newFirstNm != null) {
+            String oldFirstNm = user.getFirstNm();
+            if (Objects.equals(newFirstNm, oldFirstNm)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setFirstNm(newFirstNm);
+            updatedFields.put("firstNm", newFirstNm);
+            saveUserHistory(user.getUserId(), "first_nm", oldFirstNm, newFirstNm, String.valueOf(user.getRole()));
+            nameChanged = true;
+        }
+
+        String newMiddleNm = normalize(request.getMiddleNm());
+        if (newMiddleNm != null) {
+            String oldMiddleNm = user.getMiddleNm();
+            if (Objects.equals(newMiddleNm, oldMiddleNm)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setMiddleNm(newMiddleNm);
+            updatedFields.put("middleNm", newMiddleNm);
+            saveUserHistory(user.getUserId(), "middle_nm", oldMiddleNm, newMiddleNm, String.valueOf(user.getRole()));
+            nameChanged = true;
+        }
+
+        String newLastNm = normalize(request.getLastNm());
+        if (newLastNm != null) {
+            String oldLastNm = user.getLastNm();
+            if (Objects.equals(newLastNm, oldLastNm)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setLastNm(newLastNm);
+            updatedFields.put("lastNm", newLastNm);
+            saveUserHistory(user.getUserId(), "last_nm", oldLastNm, newLastNm, String.valueOf(user.getRole()));
+            nameChanged = true;
+        }
+
+        // Full Name 응답용
+        if (nameChanged) {
+            String newFullName = Stream.of(user.getFirstNm(), user.getMiddleNm(), user.getLastNm())
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(" "));
+            updatedFields.put("fullName", newFullName);
+        }
+
+        // (3) 이메일 변경
+        String newEmail = normalize(request.getEmail());
+        if (newEmail != null) {
+            if (userRepository.existsByEmailAndUserIdNot(newEmail, userId)) {
+                throw new CustomException(ErrorCode.EMAIL_ALREADY_EXISTS);
+            }
+            String oldEmail = user.getEmail();
+            if (Objects.equals(newEmail, oldEmail)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setEmail(newEmail);
+            updatedFields.put("email", newEmail);
+            saveUserHistory(user.getUserId(), "email", oldEmail, newEmail, String.valueOf(user.getRole()));
+        }
+
+        // (4) 서비스 언어 변경
+        String newLang = normalize(request.getPreferredLang());
+        if (newLang != null) {
+            String oldLang = user.getPreferredLang();
+            if (Objects.equals(newLang, oldLang)) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setPreferredLang(newLang);
+            updatedFields.put("preferredLang", newLang);
+            saveUserHistory(user.getUserId(), "preferred_lang", oldLang, newLang, String.valueOf(user.getRole()));
+        }
+
+        // (5) 대표 계좌 변경
+        if (request.getPrimaryAcctId() != null) {
+            UserAccount account = userAccountRepository.findById(request.getPrimaryAcctId())
+                    .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+            Long oldAccount = user.getPrimaryAcctId();
+            if (oldAccount != null && Objects.equals(oldAccount, account.getId())) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setPrimaryAcctId(account.getId());
+            updatedFields.put("newPrimaryAccount", Map.of("acctId", account.getId()));
+            saveUserHistory(user.getUserId(),
+                    "primary_acct_id",
+                    oldAccount != null ? oldAccount.toString() : null,
+                    account.getId().toString(),
+                    String.valueOf(user.getRole()));
+        }
+
+        // (6) 대표 카드 변경
+        if (request.getPrimaryCardId() != null) {
+            UserCard card = cardRepository.findById(request.getPrimaryCardId())
+                    .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+
+            Long oldCard = user.getPrimaryCardId();
+            if (oldCard != null && Objects.equals(oldCard, card.getId())) {
+                throw new CustomException(ErrorCode.ALREADY_SAME_VALUE);
+            }
+            user.setPrimaryCardId(card.getId());
+            updatedFields.put("newPrimaryCard", Map.of("cardId", card.getId()));
+            saveUserHistory(user.getUserId(),
+                    "primary_card_id",
+                    oldCard != null ? oldCard.toString() : null,
+                    card.getId().toString(),
+                    String.valueOf(user.getRole()));
+        }
+
+        // 3. 사용자 정보 최종 저장
+        userRepository.save(user);
+
+        // 4. 응답 DTO 반환 (실제 변경된 항목만 포함)
+        return UpdateUserResponseDTO.builder()
+                .updatedAt(LocalDateTime.now().toString())
+                .updatedFields(updatedFields)
+                .build();
+    }
+
+
+    /**
+     * UserHistory 엔티티를 생성하고 DB에 저장하는 헬퍼 메서드
+     *
+     * @param userId    변경한 사용자 ID
+     * @param fieldNm   변경된 필드명 (DB 컬럼명과 일치)
+     * @param oldValue  변경 전 값
+     * @param newValue  변경 후 값
+     * @param changedBy 변경 주체 (USER / ADMIN)
+     */
+    private void saveUserHistory(Long userId, String fieldNm,
+                                 String oldValue, String newValue,
+                                 String changedBy) {
+        UserHistory history = UserHistory.builder()
+                .userId(userId)
+                .fieldNm(fieldNm)
+                .oldValue(oldValue)
+                .newValue(newValue)
+                .changedBy(changedBy)
+                .changedAt(LocalDateTime.now())
+                .build();
+
+        userHistoryRepository.save(history);
+    }
+
+    /**
+     * 문자열 "null" 방어 처리 유틸
+     * - 실제 null 또는 "null"(문자열) → null 반환
+     * - 그 외는 trim() 적용 후 반환
+     */
+    private String normalize(String value) {
+        return (value == null || "null".equalsIgnoreCase(value.trim())) ? null : value.trim();
+    }
+
 }
 

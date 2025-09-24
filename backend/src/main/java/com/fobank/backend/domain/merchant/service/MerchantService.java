@@ -102,7 +102,7 @@ public class MerchantService {
             Merchant m = new Merchant();
             m.setCtg(ctg);
             m.setMchtNm(merchantName);
-            m.setMchtUniqueaNo(Long.parseLong(merchantUniqueNo));
+            m.setMchtUniqueNo(Long.parseLong(merchantUniqueNo));
 
             toSave.add(m);
         }

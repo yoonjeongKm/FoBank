@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     //400 BAD REQUEST
     BAD_REQUEST(400, HttpStatus.BAD_REQUEST, "잘못된 접근입니다."),
+    INVALID_PAGINATION(400, HttpStatus.BAD_REQUEST, "잘못된 페이지네이션 값입니다."),
+    INVALID_RATE_FORMAT(400, HttpStatus.BAD_REQUEST, "잘못된 금리 필터 형식입니다."),
+    RATE_INDEX_OUT_OF_RANGE(400, HttpStatus.BAD_REQUEST, "금리 필터 인덱스는 0~4 사이여야 합니다."),
 
     // 401 UNAUTHORIZED
     USER_NOT_AUTHENTICATED(401, HttpStatus.UNAUTHORIZED, "인증되지 않은 사용자입니다."),
@@ -35,6 +38,7 @@ public enum ErrorCode {
     CARD_ISSUER_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카드사를 찾을 수 없습니다."),
     CATEGORY_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카테고리를 찾을 수 없습니다."),
     MERCHANT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"가맹점을 찾을 수 없습니다."),
+    CARD_TXNT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"거래 내역을 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
@@ -86,6 +90,12 @@ public enum ErrorCode {
 
     // 500 INTERNAL SERVER ERROR
     QR_GENERATION_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "QR 코드 생성 중 오류가 발생했습니다."),
+
+    // 회원정보 수정
+    ALREADY_SAME_VALUE(409, HttpStatus.CONFLICT, "기존 값과 동일합니다."),
+    PHONE_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 전화번호입니다."),
+
+
     ;
     private final int code;
     private final HttpStatus httpStatus;

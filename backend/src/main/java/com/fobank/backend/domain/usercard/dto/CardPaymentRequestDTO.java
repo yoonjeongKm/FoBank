@@ -13,7 +13,7 @@ public class CardPaymentRequestDTO {
 
     @Schema(description = "가맹점 ID", example = "001", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank
-    private String mchtId;
+    private String mchtUniqueNo;
 
     @Schema(description = "거래금액(문자열)", example = "70000", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank

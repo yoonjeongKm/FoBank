@@ -1,14 +1,21 @@
 package com.fobank.backend.domain.accountproduct.repository;
 
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * 계좌 상품 Repository
  */
-public interface AccountProductRepository extends JpaRepository<AccountProduct, Long> {
+public interface AccountProductRepository extends JpaRepository<AccountProduct, Long>, JpaSpecificationExecutor<AccountProduct> {
     /**
      * 은행 ID와 계좌 상품명(한글명)으로 계좌 상품을 조회합니다.
      *
@@ -17,4 +24,11 @@ public interface AccountProductRepository extends JpaRepository<AccountProduct, 
      * @return 해당 은행의 계좌 상품 (Optional)
      */
     Optional<AccountProduct> findByBank_IdAndAcctPrdNm(Long bankId, String acctPrdNm);
+
+    @Override
+    @EntityGraph(attributePaths = {"bank"})
+    Page<AccountProduct> findAll(Specification<AccountProduct> spec, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"bank"})
+    List<AccountProduct> findAll(Specification<AccountProduct> spec, Sort sort);
 }

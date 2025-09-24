@@ -179,7 +179,7 @@ public class CardController {
             description = """
             요청 본문으로 카드번호, 가맹점ID, 거래금액, CVC를 받아 결제를 수행합니다.
             - cardNo: 결제할 카드 번호
-            - mchtId: 가맹점  ID (예: "22")
+            - mchtUniqueNo: 가맹점  고유번호  (예: "13453")
             - cardTxntBalance: 거래금액(문자열)
             - cvc: 카드 CVC
             응답에는 가맹점명, 거래일시 등의 정보가 포함됩니다.
@@ -199,5 +199,71 @@ public class CardController {
                 .status(SuccessCode.USER_CARD_PAYMENT_CREATED.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_PAYMENT_CREATED, data));
     }
+
+
+    @Operation(
+            summary = "내 카드 사용 내역 목록 조회",
+            description = """
+        인증 사용자의 카드번호(cardNo)에 대한 거래내역을 조회합니다.
+        - path의 {cardNo}는 원본 카드번호입니다.
+        - page/size 둘 다 미지정 시 전체 조회
+        - startDate/endDate(YYYYMMDD)로 기간 필터 가능 (둘 중 하나만 줘도 동작)
+        - 응답: page/size/total, 기간(startDate,endDate), 합계(totalCardTxntBalance), 거래 간단 목록
+        """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @GetMapping("/{cardNo}/transactions")
+    public ResponseEntity<ApiResponseDTO<CardTransactionListResponseDTO>> getMyCardTransactions(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable String cardNo,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @Parameter(description = "조회 시작일(YYYYMMDD)", example = "20250901")
+            @RequestParam(required = false) String startDate,
+            @Parameter(description = "조회 종료일(YYYYMMDD, 당일 포함)", example = "20250915")
+            @RequestParam(required = false) String endDate
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+
+        CardTransactionListResponseDTO data;
+        if (page == null && size == null) {
+            data = cardService.getCardTransactionsAll(userId, cardNo, startDate, endDate);
+        } else {
+            int pageNo = (page == null || page < 0) ? 0 : page;
+            int sizeNo = (size == null || size <= 0) ? 10 : size;
+            data = cardService.getCardTransactionsPaged(userId, cardNo, pageNo, sizeNo, startDate, endDate);
+        }
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_TXNT_LIST.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_TXNT_LIST, data));
+    }
+
+    @Operation(
+            summary = "내 카드 사용 내역 상세 조회",
+            description = """
+            인증 사용자의 카드번호(cardNo)와 거래고유번호(transactionUniqueNo)에 해당하는 거래 상세를 조회합니다.
+            - path의 {cardNo}는 원본 카드번호입니다.
+            - path의 {transactionUniqueNo}는 거래 고유번호입니다.
+            """,
+            security = { @SecurityRequirement(name = "bearerAuth") }
+    )
+    @GetMapping("/{cardNo}/transactions/{transactionUniqueNo}")
+    public ResponseEntity<ApiResponseDTO<CardTransactionDetailResponseDTO>> getMyCardTransactionDetail(
+            @AuthenticationPrincipal UserDetails user,
+            @Parameter(description = "카드 번호", required = true, example = "49581235412341234")
+            @PathVariable String cardNo,
+            @Parameter(description = "거래 고유 번호", required = true, example = "33")
+            @PathVariable String transactionUniqueNo
+    ) {
+        Long userId = Long.valueOf(user.getUsername());
+        CardTransactionDetailResponseDTO data =
+                cardService.getCardTransactionDetail(userId, cardNo, transactionUniqueNo);
+
+        return ResponseEntity
+                .status(SuccessCode.USER_CARD_TXNT_DETAIL.getHttpStatus())
+                .body(ApiResponseDTO.success(SuccessCode.USER_CARD_TXNT_DETAIL, data));
+    }
+
 
 }

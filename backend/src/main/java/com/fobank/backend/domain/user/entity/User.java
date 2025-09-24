@@ -1,6 +1,8 @@
 package com.fobank.backend.domain.user.entity;
 
 import com.fobank.backend.domain.agreement.entity.UserAgreement;
+import com.fobank.backend.domain.useraccount.entity.UserAccount;
+import com.fobank.backend.domain.usercard.entity.UserCard;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -11,9 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
-//TODO: JPA Auditing 활성화
 @Entity
 @Table(name = "user")
 @Getter
@@ -29,18 +29,12 @@ public class User {
     @Column(name = "user_id")
     private Long userId; // 유저 id
 
-    /*
-    * @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "primary_acct_id", referencedColumnName = "acct_id")
-    * */
-    @Column(name = "primary_acct_id")
-    private Long primaryAcctId; // 주계좌 id
 
-    /*
-    * @ManyToOne(fetch = FetchType.LAZY)
-      @JoinColumn(name = "primary_card_id", referencedColumnName = "card_id")*/
+    @Column(name = "primary_acct_id")
+    private Long primaryAcctId; // 주 계좌 
+
     @Column(name = "primary_card_id")
-    private Long primaryCardId; // 주카드 id
+    private Long primaryCardId; // 주카드
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
