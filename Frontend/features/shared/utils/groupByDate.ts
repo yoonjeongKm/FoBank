@@ -14,7 +14,7 @@ export function groupByDate<T extends Record<string, any>>(
 ) {
   const grouped = billList.reduce(
     (acc, bill) => {
-      const date = String(bill[dateField]).split(' ')[0]; // "2025-09-01"
+      const date = dayjs(bill[dateField]).format('YYYY-MM-DD');
       if (!acc[date]) acc[date] = [];
       acc[date].push(bill);
       return acc;

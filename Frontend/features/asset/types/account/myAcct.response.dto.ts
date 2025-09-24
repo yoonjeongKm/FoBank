@@ -123,3 +123,37 @@ export interface AccountNickPatchResponse {
   acctNo: string;
   acctNick: string;
 }
+
+/**
+ * 주계좌 변경
+ */
+export interface PrimaryAccountPatchResponse {
+  status: number;
+  message: string;
+  data: {
+    updatedAt: string;
+    updatedFields: {
+      acctId: number;
+    };
+  };
+}
+
+export interface AvailableAccountList {
+  status: number;
+  message: string;
+  data: [
+    {
+      acctNo: string;
+      acctPrdNmEn: string;
+      bankLogoUrl: string;
+    },
+  ];
+}
+
+export interface LinkingAccountResponse {
+  status: number;
+  message: string;
+  data: {
+    registerUserAcctCnt: number;
+  };
+}

@@ -38,7 +38,7 @@ function TransactionHistory<T extends TransactionItem>({
       const cardBill = bill as CardTransactionItem;
       return cardBill.merchant?.[0]?.mchtNm || '';
     }
-    return (bill as AccountTransactionItem).txntCounterpartyNm || '';
+    return (bill as AccountTransactionItem).displayName || '';
   };
 
   return (
@@ -50,11 +50,11 @@ function TransactionHistory<T extends TransactionItem>({
             <View className="flex flex-row items-center">
               <View className="mr-2 items-center">
                 <View
-                  className={`w-[1.4px] flex-1 ${groupIdx === 0 ? 'bg-white' : 'bg-gray-300'}`}
+                  className={`w-[1.2px] flex-1 ${groupIdx === 0 ? 'bg-white' : 'bg-gray-300'}`}
                 />
                 <View className="h-3 w-3 rounded-full border-2 border-gray-400 bg-white" />
                 {groupIdx !== groupedBills.length - 1 && (
-                  <View className="w-[1.4px] flex-1 bg-gray-300" />
+                  <View className="w-[1.2px] flex-1 bg-gray-300" />
                 )}
               </View>
               <Text className="title-md-bold text-gray-600">{formatDateTime(group.date).day}</Text>
@@ -65,12 +65,12 @@ function TransactionHistory<T extends TransactionItem>({
               <Pressable
                 key={getTransactionId(bill)}
                 className="mb-[3px] ml-[5.2px] flex-row"
-                onPress={() => onPressItem?.(bill as T)} // ✅ 제네릭 적용
+                onPress={() => onPressItem?.(bill as T)}
               >
                 {/* 세로줄 */}
                 <View className="items-center">
                   {billIdx !== 0 && <View className="w-[1.4px] flex-1 bg-gray-300" />}
-                  {billIdx !== group.list.length - 1 && (
+                  {billIdx !== group.list.length && (
                     <View className="w-[1.4px] flex-1 bg-gray-300" />
                   )}
                 </View>

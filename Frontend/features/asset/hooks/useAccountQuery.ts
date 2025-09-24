@@ -1,11 +1,15 @@
+// src/features/asset/hooks/useAccountQuery.ts
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
 import {
-  deleteMyAccountNickname,
+  deleteMyAccount,
+  getAvailableAccountList,
   getMyAccountDetail,
   getMyAccountList,
   getMyAccountTransactionDetail,
   getMyAccountTransactionList,
+  linkingAccount,
+  updateMainAccount,
   updateMyAccountNickname,
 } from '@/features/asset/api/asset.api';
 import { getMyCardList } from '@/features/asset/api/card.api';
@@ -18,7 +22,6 @@ import type {
   GetMyAccountTransactionListRequest,
 } from '@/features/asset/types/account/myAcct.request.dto';
 import type {
-  AccountNickPatchResponse,
   GetMyAccountDetailResponse,
   GetMyAccountListResponse,
   GetMyAccountTransactionDetailResponse,
@@ -26,42 +29,48 @@ import type {
 } from '@/features/asset/types/account/myAcct.response.dto';
 import type { GetMyCardListRequest } from '@/features/asset/types/card/myCard.request.dto';
 
-/**
- * 자산 리스트 한번에 캐싱 (계좌 + 카드)
- */
+/** 자산(계좌+카드) 한번에 가져오면서 개별 키에도 캐시 저장 */
 export function useMyAssetList(
   accountParams: GetMyAccountListRequest,
   cardParams: GetMyCardListRequest,
 ) {
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
     queryKey: [...ASSET_QUERY_KEYS.MY_ASSET_LIST, accountParams, cardParams],
     queryFn: async () => {
       const [accountRes, cardRes] = await Promise.all([
         getMyAccountList(accountParams),
         getMyCardList(cardParams),
       ]);
-
-      return {
-        accounts: accountRes,
-        cards: cardRes,
-      };
+      return { accounts: accountRes, cards: cardRes };
     },
   });
+
+  useEffect(() => {
+    if (!query.data) return;
+    // 계좌 리스트를 단일 키에도 저장 (파라미터 없는 단일 키 정책)
+    queryClient.setQueryData<GetMyAccountListResponse['data']>(
+      [...ASSET_QUERY_KEYS.ACCOUNT.LIST],
+      query.data.accounts,
+    );
+    // 카드 리스트도 동일
+    queryClient.setQueryData([...ASSET_QUERY_KEYS.CARD.LIST], query.data.cards);
+  }, [query.data, queryClient]);
+
+  return query;
 }
 
-/**
- * 내 계좌 리스트 캐싱
- */
-export function useMyAccountList(params: GetMyAccountListRequest) {
+/** 내 계좌 리스트 */
+export function useMyAccountList(_params: GetMyAccountListRequest) {
+  // params 없이 단일 키 정책 (위의 setQueryData와 동일 키)
   return useQuery<GetMyAccountListResponse['data']>({
-    queryKey: [...ASSET_QUERY_KEYS.ACCOUNT.LIST, params],
-    queryFn: () => getMyAccountList(params),
+    queryKey: [...ASSET_QUERY_KEYS.ACCOUNT.LIST],
+    queryFn: () => getMyAccountList(_params),
   });
 }
 
-/**
- * 내 계좌 상세 정보 캐싱
- */
+/** 내 계좌 상세 */
 export function useMyAccountDetail(params: GetMyAccountDetailRequest) {
   return useQuery<GetMyAccountDetailResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.ACCOUNT.DETAIL(params.acctNo),
@@ -69,9 +78,7 @@ export function useMyAccountDetail(params: GetMyAccountDetailRequest) {
   });
 }
 
-/**
- * 계좌 거래 목록 캐싱
- */
+/** 계좌 거래 목록 */
 export function useMyAccountTransactionList(params: GetMyAccountTransactionListRequest) {
   return useQuery<GetMyAccountTransactionListResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.ACCOUNT.TRANSACTIONS(params.acctNo),
@@ -79,92 +86,75 @@ export function useMyAccountTransactionList(params: GetMyAccountTransactionListR
   });
 }
 
-/**
- * 계좌 detail, 거래 정보 한번에 가져오는 query
- * @param detailParams
- * @param transactionListParms
- */
+/** 계좌 상세 + 거래 목록 */
 export function useMyAccountTxAndDetail(
   detailParams: GetMyAccountDetailRequest,
   transactionListParms: GetMyAccountTransactionListRequest,
 ) {
   return useQuery({
     queryKey: [
-      ASSET_QUERY_KEYS.ACCOUNT.DETAIL(detailParams.acctNo),
-      ASSET_QUERY_KEYS.ACCOUNT.TRANSACTIONS(transactionListParms.acctNo),
+      'my-account-tx-and-detail',
+      detailParams.acctNo,
+      transactionListParms.startDate,
+      transactionListParms.endDate,
+      transactionListParms.type,
     ],
     queryFn: async () => {
       const [detailRes, transactionListRes] = await Promise.all([
         getMyAccountDetail(detailParams),
         getMyAccountTransactionList(transactionListParms),
       ]);
-
-      return {
-        detail: detailRes,
-        transactionList: transactionListRes,
-      };
+      return { detail: detailRes, transactionList: transactionListRes };
     },
   });
 }
 
-/**
- * 계좌 거래 상세 정보 캐싱
- */
-export function useMyAccountTransactionDetail(params: GetMyAccountTransactionDetailRequest) {
+/** 계좌 거래 상세 – enabled 옵션 반영 */
+export function useMyAccountTransactionDetail(
+  params: GetMyAccountTransactionDetailRequest,
+  options?: { enabled?: boolean },
+) {
   return useQuery<GetMyAccountTransactionDetailResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.ACCOUNT.TRANSACTION_DETAIL(params.acctNo, params.acctTxntUniqueNo),
     queryFn: () => getMyAccountTransactionDetail(params),
+    enabled: options?.enabled ?? true,
   });
 }
 
-/**
- * 계좌 연결 해지 쿼리 최신화
- * - 성공 시: 계좌 목록 + 상세 + 전체 자산 목록 캐시 무효화
- */
-export function useDeleteMyAccountNickname() {
+/** 연결 가능한 계좌 */
+export function useAvailableAccountList() {
+  return useQuery({
+    queryKey: ['available-accounts'],
+    queryFn: () => getAvailableAccountList(),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** 계좌 연결 해지 */
+export function useDeleteMyAccount() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: (acctNo: string) => deleteMyAccountNickname({ acctNo }),
+  return useMutation<unknown, Error, string>({
+    mutationFn: (acctNo: string) => deleteMyAccount({ acctNo }),
     onSuccess: (_data, acctNo) => {
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
-
-      queryClient.invalidateQueries({
-        queryKey: ASSET_QUERY_KEYS.ACCOUNT.DETAIL(acctNo),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST,
-      });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.DETAIL(acctNo) });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },
   });
 }
 
-/**
- * 계좌 별칭 수정
- * - 성공 시: 계좌 목록, 상세, 전체 자산 캐시 무효화
- */
-export function useUpdateMyAccountNickname() {
+/** 계좌 연동 */
+export function useLinkingAccount() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    AccountNickPatchResponse, // 성공 타입
-    Error, // 에러 타입
-    AccountNickPatchRequest // 변수 타입
-  >({
-    mutationFn: ({ acctNo, acctNick }: AccountNickPatchRequest) =>
-      updateMyAccountNickname({ acctNo, acctNick }),
-
-    onSuccess: (_data, { acctNo }) => {
+  return useMutation({
+    mutationFn: () => linkingAccount(),
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
-
-      queryClient.invalidateQueries({
-        queryKey: ASSET_QUERY_KEYS.ACCOUNT.DETAIL(acctNo),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST,
-      });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
+      queryClient.invalidateQueries({ queryKey: ['available-accounts'] });
     },
   });
 }
