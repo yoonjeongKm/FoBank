@@ -5,10 +5,7 @@ import com.fobank.backend.common.dto.SsafyOpenApiHeader;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.response.ErrorCode;
 import com.fobank.backend.common.util.SsafyOpenApiUtil;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestDTO;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateResponseDTO;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductListItemDTO;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDTO;
+import com.fobank.backend.domain.accountproduct.dto.*;
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
 import com.fobank.backend.domain.accountproduct.repository.AccountProductRepository;
 import com.fobank.backend.domain.bank.dto.BankListItemDTO;
@@ -136,28 +133,25 @@ public class AccountProductService {
         }
     }
 
-   public AccountProductListResponseDTO getAccountProductList(Long userId, Integer page, Integer size, String rateParam){
-        // 1) 사용자 검증
-        userRepository.findById(userId)
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+   public AccountProductListResponseDTO getAccountProductList(Integer page, Integer size, String rateParam){
 
-        // 2) 페이지네이션 파라미터 검증
+        // 1) 페이지네이션 파라미터 검증
         if(page!= null && page < 1) throw new CustomException(ErrorCode.INVALID_PAGINATION, "페이지는 1 이상의 값이어야 합니다.");
         if(size!= null && size < 1) throw new CustomException(ErrorCode.INVALID_PAGINATION, "사이즈는 1 이상의 값이어야 합니다.");
 
-        // 3) 정렬 (maxInterRate 내림차순, id 오름차순)
+        // 2) 정렬 (maxInterRate 내림차순, id 오름차순)
         Sort sort = Sort.by(Sort.Order.desc("maxInterRate"), Sort.Order.asc("id"));
 
-       // 4) rate 범위 파싱 (예: "0,4" → min=0, max=4)
+       // 3) rate 범위 파싱 (예: "0,4" → min=0, max=4)
        AccountProductSpecs.RateRange rateRange = parseRateRangeStrict(rateParam);
 
-        // 5) 스펙 조립
+        // 4) 스펙 조립
         Specification<AccountProduct> spec = Specification.allOf(
                 AccountProductSpecs.createAvailTrue(),
                 AccountProductSpecs.rateIndexRangeFilter(rateRange)
         );
 
-        // 6) 페이징/전체 조회
+        // 5) 페이징/전체 조회
        final Page<AccountProduct> pageData;
        if(page == null || size == null){
            List<AccountProduct> all = accountProductRepository.findAll(spec, sort);
@@ -167,10 +161,10 @@ public class AccountProductService {
            pageData = accountProductRepository.findAll(spec, pageable);
        }
 
-       // 7) DTO 변환
+       // 6) DTO 변환
        List<AccountProductListItemDTO> items = pageData.getContent().stream()
                 .map(ap -> AccountProductListItemDTO.builder()
-                        .acctPrdId(ap.getId().toString())
+                        .acctPrdId(ap.getId())
                         .acctPrdNm(ap.getAcctPrdNm())
                         .basisInterRate(pct(ap.getBasisInterRate()))
                         .maxInterRate(pct(ap.getMaxInterRate()))
@@ -183,7 +177,7 @@ public class AccountProductService {
                         .build())
                 .toList();
 
-       // 8) 응답 DTO 조립
+       // 7) 응답 DTO 조립
        int currentPage = (page == null || size == null) ? 1 : pageData.getNumber() + 1;
        int pageSize = (page == null || size == null) ? items.size() : pageData.getSize();
 
@@ -194,6 +188,29 @@ public class AccountProductService {
                .acctPrdList(items)
                .build();
    }
+
+    public AccountProductDetailResponseDTO getAccountProductDetail(Long acctPrdId) {
+        // 1) 상품 조회
+       AccountProduct ap = accountProductRepository.findById(acctPrdId)
+               .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_PRODUCT_NOT_FOUND));
+
+         // 2) DTO 변환 및 반환
+       return AccountProductDetailResponseDTO.builder()
+               .acctPrdId(ap.getId())
+               .acctNm(ap.getAcctPrdNm())
+               .basisInterRate(pct(ap.getBasisInterRate()))
+               .maxInterRate(pct(ap.getMaxInterRate()))
+               .acctPrdInterRateDscrpt(ap.getAcctPrdInterRateDscrpt())
+               .eligibilityCriteria(ap.getEligibilityCriteria())
+               .acctCreateUrl(ap.getAcctCreateUrl())
+               .bank(BankListItemDTO.builder()
+                       .bankCode(ap.getBank().getBankCode())
+                       .bankNm(ap.getBank().getBankNm())
+                       .bankNmEn(ap.getBank().getBankNmEn())
+                       .bankLogoUrl(ap.getBank().getBankLogoUrl())
+                       .build())
+               .build();
+    }
 
     public static String pct(BigDecimal v) {
         if (v == null) return null;
