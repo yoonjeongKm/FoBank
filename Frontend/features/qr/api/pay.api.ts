@@ -7,7 +7,7 @@ export async function requestPay(
     body : PayRequest,
 ): Promise<PayResponse['data']>{
     const {data} =await axiosInstance.post<PayResponse>(`/api/users/me/cards/payments`,
-    body );
+    body);
     return data.data;
 }
 
