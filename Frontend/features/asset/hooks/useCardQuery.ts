@@ -25,7 +25,7 @@ import type {
  */
 export function useMyCardList(params: GetMyCardListRequest) {
   return useQuery<GetMyCardListResponse['data']>({
-    queryKey: [...ASSET_QUERY_KEYS.CARD.LIST, params],
+    queryKey: [...ASSET_QUERY_KEYS.CARD.LIST],
     queryFn: () => getMyCardList(params),
   });
 }

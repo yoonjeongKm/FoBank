@@ -11,12 +11,18 @@ type MyAccountItemProps = {
 export default function MyAssetItem({ image, title, amount, className }: MyAccountItemProps) {
   return (
     <View className={`flex flex-row items-center justify-between px-1 ${className ?? ''}`}>
-      <View className={'flex flex-row items-center gap-4'}>
+      <View className="flex flex-row items-center gap-4">
         <View>{image}</View>
-        <Text className={'text-black body-sm-bold'}>{title}</Text>
+        <Text
+          className="max-w-[150px] text-black body-sm-bold"
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
+          {title}
+        </Text>
       </View>
       <View>
-        <Text className={'text-black body-sm-bold'}>{amount}</Text>
+        <Text className="text-black body-sm-bold">{amount}</Text>
       </View>
     </View>
   );

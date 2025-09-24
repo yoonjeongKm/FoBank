@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import React, { useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
@@ -10,7 +10,8 @@ import SettingModal from '@/features/shared/components/layout/SettingModal';
 import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 export default function AssetMyAccountPage() {
   const navigation = useNavigation();
@@ -45,26 +46,11 @@ export default function AssetMyAccountPage() {
         {/* Account List Section */}
         <Section title="Accounts & Cash Balance" titleTextClassName="body-sm-regular">
           {isLoading ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <ActivityIndicator size="large" color="#007AFF" />
-              <Text className="mt-4 text-customGray1">Loading accounts...</Text>
-            </View>
+            <IsLoading />
           ) : isError ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="mt-4 text-customGray1">Failed to load account data.</Text>
-            </View>
+            <IsError />
           ) : !accountSortList || accountSortList.length === 0 ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="mt-4 text-customGray1">No accounts available.</Text>
-            </View>
+            <IsError />
           ) : (
             <View className="flex gap-3">
               {/* Total Balance */}
@@ -88,7 +74,7 @@ export default function AssetMyAccountPage() {
                 >
                   <MyAssetItem
                     image={<BankLogo url={account.bank?.bankLogoUrl} size={50} />}
-                    title={account.acctPrdNmEn}
+                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
                     amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
                   />
                 </Pressable>

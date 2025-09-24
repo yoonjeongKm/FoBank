@@ -43,8 +43,8 @@ interface AuthState {
   ) => Promise<void>; // async로 변경
   clearAuth: () => Promise<void>;
 
-  /** 🆕 tempKey 저장 */
-  setTempKey: (key: string) => void;
+  /** TODO null 임시 허용  */
+  setTempKey: (key: string | null) => void;
 }
 
 // ===============================
