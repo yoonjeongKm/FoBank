@@ -14,17 +14,12 @@ import AlertModal from '@/features/shared/components/layout/alert-modal/AlertMod
 
 export default function AssetMyAccountLinkPage() {
   const { data, isLoading, isError } = useAvailableAccountList();
-
-  // 더보기 상태 관리 (기본은 5개만 표시)
   const [showAll, setShowAll] = useState(false);
-
   const [isSuccessModal, setIsSuccessModal] = useState(false);
 
-  // 표시할 계좌 데이터 (5개 또는 전체)
   const displayedAccounts = showAll ? data : data?.slice(0, 5);
   const linkingAccountMutation = useLinkingAccount();
 
-  // 버튼 텍스트 & 액션 분기
   const isEmptyOrError = isError || (data?.length ?? 0) === 0;
   const buttonText = isEmptyOrError ? 'Go Back' : 'Link Account';
   const buttonAction = isEmptyOrError
@@ -33,20 +28,29 @@ export default function AssetMyAccountLinkPage() {
         linkingAccountMutation.mutate(undefined, {
           onSuccess: (res) => {
             console.log('✅ 계좌 연결 성공', res);
-            setIsSuccessModal(true); // ✅ 성공 모달 열기
+            setIsSuccessModal(true);
           },
           onError: (err) => console.error('❌ 계좌 연결 실패', err),
         });
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-gray-50">
       <DetailLayout buttonText={buttonText} onPress={buttonAction}>
-        <ScrollView className="flex">
+        <ScrollView className="flex gap-6 p-4">
           {/* 계좌 목록 섹션 */}
-          <Section className="px-6">
-            <Text className="mb-4 text-black title-xl-bold">Available Accounts</Text>
+          <View
+            className="flex-1 rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.08,
+              shadowRadius: 6,
+              elevation: 2,
+            }}
+          >
+            <Text className="mb-4 text-gray-900 title-lg-bold">Available Accounts</Text>
 
-            <View className="flex gap-2">
+            <View className="flex gap-3">
               {isLoading ? (
                 <IsLoading />
               ) : isError ? (
@@ -63,18 +67,19 @@ export default function AssetMyAccountLinkPage() {
                       image={<BankLogo url={account.bankLogoUrl} size={50} />}
                       title={account.acctPrdNmEn}
                       amount={account.acctNo}
+                      className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
                     />
                   </Pressable>
                 ))
               )}
             </View>
 
-            {/* 더보기 / 접기 버튼 */}
+            {/* 더보기 버튼 */}
             {Array.isArray(data) && data.length > 5 && (
-              <View className="mt-4 flex items-center">
+              <View className="mt-4 items-center">
                 <Pressable
                   onPress={() => setShowAll((prev) => !prev)}
-                  className="flex w-3/5 items-center justify-center rounded-md border border-primaryBlue1 px-4 py-2"
+                  className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
                 >
                   <Text className="body-xss-medium text-primaryBlue1">
                     {showAll ? 'Show Less ▲' : 'Show More ▼'}
@@ -82,16 +87,23 @@ export default function AssetMyAccountLinkPage() {
                 </Pressable>
               </View>
             )}
-          </Section>
+          </View>
 
           {/* 계좌 연동 안내 섹션 */}
-          <Section className="px-6">
-            <View className="mb-6">
-              <Text className="text-black body-md-bold">Link Your Bank Account</Text>
-              <Text className="mt-2 text-base text-customGray1">
-                Import your bank accounts under your name and manage them all in one place.
-              </Text>
-            </View>
+          <View
+            className="mt-4 flex-1 rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.05,
+              shadowRadius: 6,
+              elevation: 2,
+            }}
+          >
+            <Text className="mb-3 text-gray-900 title-lg-bold">Link Your Bank Account</Text>
+            <Text className="mb-6 text-customGray1 body-sm-regular">
+              Import your bank accounts under your name and manage them all in one place.
+            </Text>
 
             <View className="mb-6 rounded-xl bg-customGray3 px-5 py-6">
               <Text className="mb-3 text-black body-sm-bold">What you can do after linking</Text>
@@ -101,16 +113,15 @@ export default function AssetMyAccountLinkPage() {
               </Text>
             </View>
 
-            <View className="mb-6">
-              <Text className="leading-6 text-customGray1 body-xs-regular">
-                Your account information will never be collected without your consent.{'\n'}
-                All data is securely encrypted and protected.
-              </Text>
-            </View>
-          </Section>
+            <Text className="leading-6 text-customGray1 body-xs-regular">
+              Your account information will never be collected without your consent.{'\n'}
+              All data is securely encrypted and protected.
+            </Text>
+          </View>
         </ScrollView>
       </DetailLayout>
 
+      {/* 성공 모달 */}
       <AlertModal
         isVisible={isSuccessModal}
         onClose={() => setIsSuccessModal(false)}

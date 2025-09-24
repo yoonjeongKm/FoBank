@@ -1,5 +1,4 @@
 import 'dayjs/locale/ko';
-
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -19,7 +18,6 @@ import {
   useMyAccountTxAndDetail,
 } from '@/features/asset/hooks/useAccountQuery';
 import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
-import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
@@ -27,7 +25,6 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
-
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
 
 interface MyAccountDetailPageProps {
@@ -49,11 +46,9 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const currentAccount = useMyAccountList({}).data?.accounts.find(
     (account) => account.acctNo === acctNo,
   );
-
   const mainAccount = cachedAccountList?.accounts.find(
     (account) => account.acctId === mainAccountId,
   );
-
   const currentAccountId = currentAccount?.acctId;
 
   const { selectedMonth } = useCardHeaderNavigation({
@@ -69,7 +64,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
     { acctNo, startDate, endDate, type },
   );
 
-  // 선택된 거래 상세 쿼리 (모달이 열렸을 때만 실행)
+  // 선택된 거래 상세
   const {
     data: txDetail,
     isLoading: isTxDetailLoading,
@@ -79,7 +74,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
     { enabled: activeModal === 'DETAIL' && !!selectedTxId },
   );
 
-  // 상세 쿼리 값이 바뀔 때마다 state 업데이트
   useEffect(() => {
     if (txDetail) {
       setSelectedTxDetail(txDetail);
@@ -90,9 +84,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const txList = data?.transactionList.acctTxntList ?? [];
   const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
 
-  // =============================
-  // 분기 처리
-  // =============================
   if (!detailValue) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-white">
@@ -102,81 +93,92 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
     );
   }
 
-  // =============================
-  // 거래 클릭 핸들러
-  // =============================
   const handlePressItem = (tx: any) => {
     setSelectedTxId(tx.acctTxntUniqueNo);
     setActiveModal('DETAIL');
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
-      {/* 계좌 기본 정보 */}
-      <Section childrenClassName="px-2 pb-2">
-        <View className="flex flex-row items-center justify-between">
-          <View>
-            <View className="flex flex-row items-center gap-1">
-              <Text
-                className="max-w-[200px] body-md-regular"
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {detailValue.acctNick ?? detailValue.acctPrdNmEn}
+    <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
+      <ScrollView className="flex-1 p-4">
+        {/* 계좌 기본 정보 카드 */}
+        <View
+          className="mb-4 rounded-3xl bg-white p-6"
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.08,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+        >
+          <View className="flex flex-row items-start justify-between">
+            <View className="flex-1">
+              <View className="flex flex-row items-center gap-1">
+                <Text className="max-w-[200px] body-md-regular" numberOfLines={1}>
+                  {detailValue.acctNick ?? detailValue.acctPrdNmEn}
+                </Text>
+                <Pressable onPress={() => setActiveModal('ALIAS')}>
+                  <Ionicons name="create-outline" size={20} />
+                </Pressable>
+              </View>
+              <Text className="mt-1 text-gray-900 title-xl-bold">
+                {Number(detailValue.acctBalance).toLocaleString()} KRW
               </Text>
-              <Pressable onPress={() => setActiveModal('ALIAS')}>
-                <Ionicons name="create-outline" size={22} />
-              </Pressable>
+              <View className="mt-1 flex flex-row items-center gap-1">
+                <BankLogo url={detailValue.bank?.bankLogoUrl} size={20} />
+                <Text className="text-gray-600 body-sm-regular">
+                  {detailValue.bank.bankNmEn} ({detailValue.acctNo})
+                </Text>
+              </View>
             </View>
-
-            <Text className="title-xl-bold">
-              {Number(detailValue.acctBalance).toLocaleString()} KRW
-            </Text>
-            <View className={'flex flex-row items-center gap-1'}>
-              <BankLogo url={detailValue?.bank?.bankLogoUrl} size={20} />
-              <Text className="body-sm-regular">
-                {detailValue.bank.bankNmEn} ({detailValue.acctNo})
-              </Text>
-            </View>
-          </View>
-          <Pressable onPress={() => {}}>
-            <View className="rounded-md bg-primaryBlue1 px-4 py-3">
-              <Text className="text-white body-sm-medium">송금</Text>
-            </View>
-          </Pressable>
-        </View>
-        <View className="mt-4 flex flex-row rounded-md bg-customGray3 px-4 py-3">
-          <Text>Interest rate</Text>
-          <Text className="ml-20">{detailValue.appliedInterRate}%</Text>
-        </View>
-      </Section>
-
-      {/* 거래 내역 */}
-      <ScrollView className="flex-1">
-        <View className="ml-4 mt-4 flex-row gap-2">
-          {['ALL', 'DEPOSIT', 'WITHDRAWAL'].map((t) => (
-            <Pressable key={t} onPress={() => setType(t)}>
-              <View
-                className={`rounded-full px-4 py-2 ${
-                  type === t ? 'bg-primaryBlue1' : 'bg-customGray3'
-                }`}
-              >
-                <Text className={type === t ? 'text-white' : 'text-black'}>{t}</Text>
+            <Pressable onPress={() => {}}>
+              <View className="rounded-md bg-primaryBlue1 px-4 py-2">
+                <Text className="text-white body-sm-medium">송금</Text>
               </View>
             </Pressable>
-          ))}
+          </View>
+
+          {/* 금리 정보 */}
+          <View className="mt-4 flex-row justify-between rounded-lg bg-gray-50 px-4 py-3">
+            <Text className="text-gray-500">Interest Rate</Text>
+            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}%</Text>
+          </View>
         </View>
-        <Section title="" className="flex-1 px-4 pt-2">
+
+        {/* 거래 내역 카드 */}
+        <View
+          className="rounded-3xl bg-white p-6"
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.08,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+        >
+          {/* 필터 버튼 */}
+          <View className="mb-4 flex-row gap-2">
+            {['ALL', 'DEPOSIT', 'WITHDRAWAL'].map((t) => (
+              <Pressable key={t} onPress={() => setType(t)}>
+                <View
+                  className={`rounded-full px-4 py-2 ${
+                    type === t ? 'bg-primaryBlue1' : 'bg-gray-200'
+                  }`}
+                >
+                  <Text className={type === t ? 'text-white' : 'text-gray-700'}>{t}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+
           {isLoading ? (
             <IsLoading />
           ) : isError ? (
             <IsError />
           ) : groupedBills.length === 0 ? (
-            <View className="flex-1 items-center justify-center">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
+            <View className="items-center justify-center py-10">
+              <Image source={FoFoImage} style={{ width: 150, height: 150 }} />
               <Text className="mt-4 text-customGray1">No transactions found</Text>
             </View>
           ) : (
@@ -186,10 +188,10 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
               onPressItem={handlePressItem}
             />
           )}
-        </Section>
+        </View>
       </ScrollView>
 
-      {/* 거래 상세 모달 */}
+      {/* 모달들 */}
       <TransactionDetailModal
         isVisible={activeModal === 'DETAIL'}
         onClose={() => setActiveModal('NONE')}
@@ -199,7 +201,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         isError={isTxDetailError}
       />
 
-      {/* 계좌 별칭 수정 모달 */}
       <EditAccountAliasModal
         isVisible={activeModal === 'ALIAS'}
         onClose={() => setActiveModal('NONE')}
@@ -207,7 +208,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         acctNick={detailValue.acctNick ?? detailValue.acctPrdNmEn}
       />
 
-      {/* 메뉴 모달 */}
       <SettingModal
         isVisible={activeModal === 'SETTING'}
         onClose={() => setActiveModal('NONE')}
@@ -241,7 +241,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         </Pressable>
       </SettingModal>
 
-      {/* 해지 모달 */}
       <DeleteConfirmModal
         isVisible={activeModal === 'DELETE'}
         type="ACCOUNT"
@@ -250,7 +249,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         onClose={() => setActiveModal('NONE')}
       />
 
-      {/* 주계좌 설정 모달 */}
       <SetPrimaryItemModal
         acctId={currentAccountId ?? -1}
         isVisible={activeModal === 'PRIMARY'}
