@@ -43,7 +43,7 @@ public class AccountProductService {
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
     private final UserRepository userRepository;
 
-    private static final String CREATE_PRODUCT_PATH = "/demandDeposit/createDemandDeposit";
+    private static final String CREATE_PRODUCT_PATH = "/edu/demandDeposit/createDemandDeposit";
 
     /**
      * 계좌 상품 등록

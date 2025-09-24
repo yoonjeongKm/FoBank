@@ -14,6 +14,8 @@ public class SecurityWhitelist {
             "/api/accounts/deposit",
             "/api/accounts/withdrawal",
             "/api/user/email",
+            "/api/qr/payment",
+            "/api/account-products",
             // "/api/user/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
 
             // Swagger & Health Check
