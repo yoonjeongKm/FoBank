@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,26 +11,34 @@ export default function AssetMyCardLinkPage() {
   // 더미 카드 데이터
   const cardMockData = dummyCardList.cardList;
 
-  // 더보기 상태 관리 (기본은 5개만 표시)
+  // 더보기 상태 관리 (기본 5개만 표시)
   const [showAll, setShowAll] = useState(false);
 
-  // 표시할 카드 데이터 (5개 또는 전체)
+  // 표시할 카드 데이터
   const displayedCards = showAll ? cardMockData : cardMockData.slice(0, 5);
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
-      {/* 전체 페이지 레이아웃 (하단 버튼 포함) */}
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-gray-50">
+      {/* 전체 레이아웃 (하단 버튼 포함) */}
       <DetailLayout buttonText={'Link Card'} onPress={() => console.log('카드 연동하기')}>
-        <ScrollView className="flex">
+        <ScrollView className="flex gap-6 p-4">
           {/* 카드 목록 섹션 */}
-          <Section className="px-6">
-            <Text className="mb-4 text-black title-xl-bold">Available Cards</Text>
+          <View
+            className="flex-1 rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.08,
+              shadowRadius: 6,
+              elevation: 2,
+            }}
+          >
+            <Text className="mb-4 text-gray-900 title-lg-bold">Available Cards</Text>
 
-            <View className="flex gap-2">
-              {/* 카드 리스트 출력 */}
+            <View className="flex gap-3">
               {displayedCards.map((card) => (
                 <Pressable key={card.cardNo} onPress={() => console.log('✅ 선택:', card.cardNo)}>
-                  <View className="flex-row items-center justify-between border-b border-gray-200 py-3">
+                  <View className="flex-row items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
                     {/* 카드 로고 + 이름 */}
                     <View className="flex-row items-center gap-3">
                       {card.cardPrdImgUrl && (
@@ -51,12 +60,12 @@ export default function AssetMyCardLinkPage() {
               ))}
             </View>
 
-            {/* 더보기 / 접기 버튼 */}
+            {/* 더보기 버튼 */}
             {cardMockData.length > 5 && (
-              <View className="mt-4 flex items-center">
+              <View className="mt-4 items-center">
                 <Pressable
                   onPress={() => setShowAll((prev) => !prev)}
-                  className="flex w-3/5 items-center justify-center rounded-md border border-primaryBlue1 px-4 py-2"
+                  className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
                 >
                   <Text className="body-xss-medium text-primaryBlue1">
                     {showAll ? 'Show Less ▲' : 'Show More ▼'}
@@ -64,19 +73,26 @@ export default function AssetMyCardLinkPage() {
                 </Pressable>
               </View>
             )}
-          </Section>
+          </View>
 
           {/* 카드 연동 안내 섹션 */}
-          <Section className="px-6">
-            {/* 제목 및 설명 */}
-            <View className="mb-6">
-              <Text className="text-black body-md-bold">Link Your Card</Text>
-              <Text className="mt-2 text-base text-customGray1">
-                Import your own cards to check usage history and benefits.
-              </Text>
-            </View>
+          <View
+            className="mt-6 flex-1 rounded-3xl bg-white p-6"
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.05,
+              shadowRadius: 6,
+              elevation: 2,
+            }}
+          >
+            {/* 제목 + 설명 */}
+            <Text className="mb-3 text-gray-900 title-lg-bold">Link Your Card</Text>
+            <Text className="mb-6 text-customGray1 body-sm-regular">
+              Import your own cards to check usage history and benefits.
+            </Text>
 
-            {/* 연동 시 제공 기능 */}
+            {/* 연동 후 제공 기능 */}
             <View className="mb-6 rounded-xl bg-customGray3 px-5 py-6">
               <Text className="mb-3 text-black body-sm-bold">What you can do after linking</Text>
               <Text className="leading-6 text-customGray1 body-xs-regular">
@@ -85,14 +101,12 @@ export default function AssetMyCardLinkPage() {
               </Text>
             </View>
 
-            {/* 보안 안내 문구 */}
-            <View className="mb-6">
-              <Text className="leading-6 text-customGray1 body-xs-regular">
-                All card information is securely encrypted.{'\n'}
-                No data will be shared without your consent.
-              </Text>
-            </View>
-          </Section>
+            {/* 보안 안내 */}
+            <Text className="leading-6 text-customGray1 body-xs-regular">
+              All card information is securely encrypted.{'\n'}
+              No data will be shared without your consent.
+            </Text>
+          </View>
         </ScrollView>
       </DetailLayout>
     </SafeAreaView>
