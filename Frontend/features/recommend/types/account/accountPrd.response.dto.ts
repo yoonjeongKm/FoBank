@@ -36,12 +36,16 @@ export interface GetAccountPrdDetailResponse {
   data: {
     acctPrdId: number;
     acctNm: string;
-    acctPrdDscrpt: string;
     basisInterRate: string;
-    maxInterRate: string | null;
-    acctPrdInterRateDscprt: string;
-    eligibilityCriteria: string | null;
-    acctCreateUrl: string | null;
-    bank: Bank;
+    maxInterRate: string;
+    acctPrdInterRateDscrpt: string;
+    eligibilityCriteria: string;
+    acctCreateUrl: string;
+    bank: {
+      bankNm: string;
+      bankNmEn: string;
+      bankLogoUrl: string | null;
+      bankCode: string;
+    };
   };
 }

@@ -5,7 +5,7 @@
  * - rate : 이율 필터링
  */
 export interface GetAccountPrdListRequest {
-  page: number;
-  size: number;
-  rate: string | null;
+  page?: number;
+  size?: number;
+  rate?: string;
 }
