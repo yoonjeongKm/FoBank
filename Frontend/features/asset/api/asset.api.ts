@@ -95,10 +95,16 @@ export async function linkingAccount() {
 }
 
 /** PATCH /api/user/profile (주계좌 변경) */
-export async function updateMainAccount(reqBody: PrimaryAccountPatchRequest) {
-  const { data } = await axiosInstance.patch<PrimaryAccountPatchResponse>(
-    '/api/user/profile',
-    reqBody,
-  );
+export async function updateMainAccount(acctId: number) {
+  const { data } = await axiosInstance.patch<PrimaryAccountPatchResponse>('/api/user/profile', {
+    phoneNo: null,
+    firstNm: null,
+    middleNm: null,
+    lastNm: null,
+    email: null,
+    preferredLang: null,
+    primaryAcctId: acctId,
+    primaryCardId: null,
+  });
   return data.data;
 }
