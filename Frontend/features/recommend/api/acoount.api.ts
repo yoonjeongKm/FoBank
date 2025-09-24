@@ -7,7 +7,7 @@ import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** Get /api/my-account/products?page=1&size=10&rate=1-2,2-3,3- 계좌 상품 목록 조회 (추천용) */
 export async function getPrdAccountList(params: GetAccountPrdListRequest) {
-  const { data } = await axiosInstance.get<GetAccountPrdListResponse>('/api/account/products', {
+  const { data } = await axiosInstance.get<GetAccountPrdListResponse>('/api/account-products', {
     params,
   });
 
@@ -15,9 +15,9 @@ export async function getPrdAccountList(params: GetAccountPrdListRequest) {
 }
 
 /** GET /api/my-account/products/{accountProductCode} 계좌 상품 상세 조회 (추천용) */
-export async function getPrdAccountDetail(accountProductCode: string) {
+export async function getPrdAccountDetail(acctPrdId: number) {
   const { data } = await axiosInstance.get<GetAccountPrdDetailResponse>(
-    `/api/cards/products/${accountProductCode}`,
+    `/api/account-products/${acctPrdId}`,
   );
   return data.data;
 }
