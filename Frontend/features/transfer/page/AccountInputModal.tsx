@@ -5,6 +5,7 @@ import ModalBottom from "@/features/shared/components/layout/modal-bottom/ModalB
 import { Keypad } from "@/features/shared/components/layout/KeyPad";
 import { Entypo } from "@expo/vector-icons";
 import BlurButton from "@/features/shared/components/ui/button/BlurButton";
+import { SvgUri } from "react-native-svg";
 
 export type AccountInputBank = {
   id: string;
@@ -61,6 +62,8 @@ export default function AccountInputModal({
     onConfirm({ bank, accountNo: raw });
   }, [hasInput, onConfirm, bank, raw]);
 
+  const logoUrl = typeof bank.logo === "string" ? bank.logo : undefined;
+  const isSvg = !!logoUrl && /\.svg(\?.*)?$/i.test(logoUrl);    // ✅ svg 여부
   const imgSource =
     typeof bank.logo === "string" ? { uri: bank.logo } : (bank.logo as ImageSourcePropType | undefined);
 
@@ -74,8 +77,12 @@ export default function AccountInputModal({
           className="flex-row items-center mb-4"
           accessibilityRole={onChangeBank ? "button" : undefined}
         >
-          {imgSource ? (
-            <Image source={imgSource} style={{ width: 24, height: 24 }} resizeMode="contain" />
+          {logoUrl ? (
+            isSvg ? (
+              <SvgUri uri={logoUrl} width={24} height={24} />   
+            ) : (
+              <Image source={imgSource!} style={{ width: 24, height: 24 }} resizeMode="contain" />
+            )
           ) : (
             <View style={{ width: 24, height: 24 }} />
           )}

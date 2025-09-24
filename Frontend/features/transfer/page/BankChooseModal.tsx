@@ -6,7 +6,7 @@ import BankTile from "@/features/transfer/components/BankTile";
 
 export type BankItem = {
   id: string;
-  name: string;
+  name:string;
   logo?: string | ImageSourcePropType;   // URL 또는 require(...)
   code:string;
 };
@@ -46,9 +46,7 @@ export default function BankChooseModal({
         data={data}
         keyExtractor={(item) => item.id}
         numColumns={numColumns}
-        // 가로 간격
         columnWrapperStyle={{ gap: 12 }}
-        // 세로 간격은 아이템 래퍼의 mb로 처리
         renderItem={({ item }) => (
           <View className="flex-1 mb-3">
             <BankTile

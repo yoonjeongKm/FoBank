@@ -9,6 +9,9 @@ import QuickChip from '../components/QuickChip';
 import AccountsSheet from './AccountSheet';
 import BankChooseModal, { BankItem } from './BankChooseModal';
 import AccountInputModal, { AccountInputBank } from './AccountInputModal';
+import { useMyAccountDetail, useMyAccountList } from '../hooks/useMyAccountQuery';
+import { useBankList } from '../hooks/useBankQuery';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 /** ---------- 금액 포맷 ---------- */
 const formatKRW = (raw: string) => {
@@ -29,80 +32,35 @@ export type TransferAccountItem = {
   bankCode: string;
 };
 
-/** ---------- 목업 데이터 ---------- */
-export const MOCK_ACCOUNTS: TransferAccountItem[] = [
-  {
-    id: '1',
-    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
-    acctNick: '생활비 계좌',
-    acctNo: '0016 1746 4838 792',
-    logoSize: 30,
-    bankCode: '030',
-    bankName: '한국은행'
-  },
-  {
-    id: '2',
-    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
-    acctNick: '월급통장',
-    acctNo: '0023 4567 8912 345',
-    logoSize: 30,
-    bankCode: '039',
-    bankName: '국민은행'
-  },
-  {
-    id: '3',
-    bankLogoUrl: require('../../../assets/png/mockAccountImage.png'),
-    acctNick: '적금통장',
-    acctNo: '0039 8765 4321 000',
-    logoSize: 30,
-    bankCode: '034',
-    bankName: '농협은행'
-  },
-];
 
-const BANKS: BankItem[] = [
-  {
-    id: 'kb',
-    name: 'KyongNam',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '001',
-  },
-  {
-    id: 'nh',
-    name: 'NH농협',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '002',
-  },
-  {
-    id: 'sb',
-    name: '저축은행',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '003',
-  },
-  {
-    id: 'wr',
-    name: '우리은행',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '001',
-  },
-  {
-    id: 'sh',
-    name: '신한은행',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '002',
-  },
-  {
-    id: 'hn',
-    name: '하나은행',
-    logo: require('../../../assets/png/mockAccountImage.png'),
-    code: '003',
-  },
-];
-
-/** ---------- 화면 ---------- */
 export default function TransferScreen() {
-  // 금액
-  const [balance] = useState<number>(2_450_000);
+
+  const asImgSource = (src?: string | ImageSourcePropType) =>
+  typeof src === "string" ? { uri: src } : src;
+  const loginUser = useAuthStore.getState().user?.fullNm;
+  const acctNoFixed ="0347158494830152"; //이전화면에서 받아오는 params로 변경
+  const { data: acct, isLoading: isAcctLoading, error: acctError } = useMyAccountDetail(acctNoFixed);
+  const balance = useMemo(() => Number(acct?.acctBalance ?? 0), [acct?.acctBalance]);
+  const fromLabel = useMemo(
+  () => acct?.acctNick ?? acct?.acctPrdNmEn ?? acct?.bank?.bankNmEn ?? "My Account",
+  [acct]
+);
+  const fromBackNum = acct?.acctNo ? acct.acctNo.slice(-4) : undefined;
+  const fromLogoSrc = asImgSource(acct?.bank?.bankLogoUrl);
+  
+  const { data} = useMyAccountList(); //내 계좌 불러오기
+  const { data: bankList,} = useBankList(); //은행목록 불러오기
+  const bankItems: BankItem[] = useMemo(
+  () =>
+    (bankList ?? []).map((b) => ({
+      id: b.bankCode,                      
+      name: b.bankNmEn || b.bankNm,        
+      logo: b.bankLogoUrl,                 
+      code: b.bankCode,
+    })),
+  [bankList]
+);
+  
   const [amountRaw, setAmountRaw] = useState('');
   const amountDisplay = useMemo(() => formatKRW(amountRaw), [amountRaw]);
   const amountNum = useMemo(() => Number(amountRaw || '0'), [amountRaw]);
@@ -145,6 +103,7 @@ export default function TransferScreen() {
       setAcctOpen(false);
       setRecipient({
         id: `manual-${bank.id}-${accountNo}`,
+        bankName:bank.name,
         bankLogoUrl: bank.logo,
         acctNick: bank.name,
         acctNo: accountNo,
@@ -154,6 +113,8 @@ export default function TransferScreen() {
     },
     [],
   );
+
+ 
 
   // 키패드
   const MAX_LEN = 9;
@@ -179,21 +140,23 @@ export default function TransferScreen() {
   if (isAmountEmpty || !recipient || exceeds) return;
 
   // from / to 로고를 문자열 URI로 변환
-  const fromLogo = toUri(require('../../../assets/png/mockAccountImage.png'));
+  const fromLogo = toUri(fromLogoSrc);
   const toLogo   = toUri(recipient.bankLogoUrl);
 
   router.push({
-    pathname: '/transfer/TransferCheckPage', // 파일이 app/transfer/TransferCheckPage.tsx에 있어야 이 경로가 맞습니다!
+    pathname: '/transfer/TransferCheckPage', 
     params: {
       amount: amountRaw,
-      toName: '김도현',
-      fromName:'권주현', //보내는 사람(from)
+      fromName:loginUser, //보내는 사람(from)
       toBankName: recipient.bankName,
       toAcctNo: recipient.acctNo,
       toLogo,           // 문자열 URI만 전달
       fromLogo,         // (선택) 출금 계좌 로고도 같이 넘기면 상단 원 두 개 모두 표시 가능
-      fromAcctLabel: '내 국민 계좌', //보내는 사람 계좌 acctNick
-      fromAcctLast4: '0464',  //보내는 사람 계좌번호 끝 4자리
+      fromAcctLabel: fromLabel, //보내는 사람 계좌 acctNick
+      fromAcctLast4: fromBackNum ,  //보내는 사람 계좌번호 끝 4자리
+      toBankCode: recipient.bankCode,
+      fromBankCode: acct?.bank.bankCode,
+      fromAcctNo:acct?.acctNo,
     },
   });
 }, [isAmountEmpty, recipient, exceeds, amountRaw]);
@@ -206,9 +169,9 @@ export default function TransferScreen() {
           <View className="flex-row items-center justify-between">
             <Text className="body-xxs-medium">From</Text>
             <QuickChip
-              logo={require('../../../assets/png/mockAccountImage.png')}
-              label="Checking Account"
-              backNum="0645"
+              logo={fromLogoSrc}
+              label={fromLabel}
+              backNum={fromBackNum}
               className="bg-grayBackground"
             />
           </View>
@@ -236,7 +199,11 @@ export default function TransferScreen() {
             </Text>
           )}
           <Text className="mt-3 text-grayText body-xs-medium">
-            Balance: {formatKRW(String(balance))} KRW
+            {isAcctLoading
+              ? "Balance: Loading..."
+                : acctError
+              ? "Balance: -"
+                : `Balance: ${formatKRW(String(balance))} KRW`}
           </Text>
           {exceeds && (
             <Text className="mt-2 text-errorColor body-xs-medium">
@@ -292,8 +259,15 @@ export default function TransferScreen() {
         visible={recipientOpen}
         onClose={closeRecipient}
         title="My Accounts"
-        data={MOCK_ACCOUNTS}
-        snapPoints={['75%']}
+        data={(data?.accounts ?? []).map(a => ({
+            id: String(a.acctId),
+            bankLogoUrl: a.bank.bankLogoUrl,
+            bankName: a.bank.bankNmEn,
+            acctNick: a.acctNick ?? a.acctPrdNmEn,
+            acctNo: a.acctNo,
+            logoSize: 30,
+            bankCode: a.bank.bankCode,
+          }))}
         onSelect={handleSelect}
         footer={
           <Pressable
@@ -311,7 +285,7 @@ export default function TransferScreen() {
         visible={bankOpen}
         onClose={closeBank}
         title="Select financial institution"
-        data={BANKS}
+        data={bankItems}
         onSelect={handlePickBank}
         snapPoints={['75%']}
       />

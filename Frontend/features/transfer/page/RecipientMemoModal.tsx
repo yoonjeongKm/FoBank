@@ -1,5 +1,5 @@
 // features/transfer/components/RecipientMemoModal.tsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Entypo } from '@expo/vector-icons';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
@@ -22,11 +22,15 @@ export default function RecipientMemoModal({
   onDone,
 }: Props) {
   const [value, setValue] = useState(initialValue);
+  const inputRef = useRef<TextInput>(null);
 
-  // 모달이 열릴 때마다 초기값 동기화 (외부에서 값이 바뀌었을 수도 있으니)
+  //모달이 열릴 때마다 초기값 동기화 (외부에서 값이 바뀌었을 수도 있으니)
   useEffect(() => {
     if (visible) setValue(initialValue);
   }, [visible, initialValue]);
+
+  
+   
 
   const count = useMemo(() => value.length, [value]);
   const canDone = count > 0;
@@ -53,11 +57,12 @@ export default function RecipientMemoModal({
 <View className="rounded-2xl border border-neutral-200 bg-white px-4">
   <View className="flex-row items-center h-11"> 
     <TextInput
+      ref={inputRef}
       value={value}
       onChangeText={(t) => setValue(t.slice(0, maxLength))}
       placeholder="Display name (max 10)"
       maxLength={maxLength}
-      className="flex-1 body-md text-neutral-900"
+      className="flex-1 body-md "
       autoFocus
       // 안드로이드에서 세로 중앙 정렬
       {...(Platform.OS === 'android' ? { textAlignVertical: 'center' as const } : {})}
