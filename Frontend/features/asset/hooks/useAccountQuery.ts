@@ -10,16 +10,19 @@ import {
   getMyAccountTransactionList,
   linkingAccount,
   updateMainAccount,
+  updateMyAccountNickname,
 } from '@/features/asset/api/asset.api';
 import { getMyCardList } from '@/features/asset/api/card.api';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import type {
+  AccountNickPatchRequest,
   GetMyAccountDetailRequest,
   GetMyAccountListRequest,
   GetMyAccountTransactionDetailRequest,
   GetMyAccountTransactionListRequest,
 } from '@/features/asset/types/account/myAcct.request.dto';
 import type {
+  AccountNickPatchResponse,
   GetMyAccountDetailResponse,
   GetMyAccountListResponse,
   GetMyAccountTransactionDetailResponse,
@@ -165,6 +168,38 @@ export function useUpdatePrimaryAccount(acctId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
+    },
+  });
+}
+
+/** 계좌 별칭 수정 */
+/** Update account nickname */
+export function useUpdateMyAccountNickname() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AccountNickPatchResponse, Error, AccountNickPatchRequest>({
+    mutationFn: ({ acctNo, acctNick }) => updateMyAccountNickname({ acctNo, acctNick }),
+    onSuccess: (_data, variables) => {
+      const acctNo = variables.acctNo;
+
+      // ✅ Account list, asset list
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
+
+      // ✅ Account detail
+      queryClient.invalidateQueries({
+        queryKey: ASSET_QUERY_KEYS.ACCOUNT.DETAIL(acctNo),
+      });
+
+      // ✅ Account transactions
+      queryClient.invalidateQueries({
+        queryKey: ASSET_QUERY_KEYS.ACCOUNT.TRANSACTIONS(acctNo),
+      });
+
+      // ✅ Combined detail + transactions query
+      queryClient.invalidateQueries({
+        queryKey: ['my-account-tx-and-detail', acctNo],
+      });
     },
   });
 }

@@ -44,9 +44,3 @@ export interface PrimaryAccountPatchRequest {
   primaryAcctId: number;
   primaryCardId: null;
 }
-
-export interface updatePrimaryAccountResponse {
-  status: number;
-  message: string;
-  data: { updatedAt: string; updatedFields: { newPrimaryAccount: { acctId: number } } };
-}

@@ -252,7 +252,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
 
       {/* 주계좌 설정 모달 */}
       <SetPrimaryItemModal
-        acctId={currentAccountId}
+        acctId={currentAccountId ?? -1}
         isVisible={activeModal === 'PRIMARY'}
         type="ACCOUNT"
         currentPrimary={{
