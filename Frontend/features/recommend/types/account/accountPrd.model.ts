@@ -10,6 +10,7 @@ import type { ImageSourcePropType } from 'react-native';
  */
 export interface AcctProduct {
   acctPrdId: number;
+  acctPrdUniqueNo: string;
   acctPrdNm: string;
   basisInterRate: string;
   maxInterRate: string | null;
@@ -27,5 +28,5 @@ export interface Bank {
   bankCode: string;
   bankNm: string;
   bankNmEn: string;
-  bankLogoUrl: ImageSourcePropType | null; // 추후에 수정
+  bankLogoUrl: string | null; // 추후에 수정
 }
