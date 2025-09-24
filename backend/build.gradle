@@ -70,6 +70,10 @@ dependencies {
 	implementation 'com.solapi:sdk:1.0.3'
 
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // QR 코드 생성을 위한 ZXing 라이브러리
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.google.zxing:javase:3.5.3'
 }
 
 tasks.named('test') {

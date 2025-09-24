@@ -77,6 +77,15 @@ public enum ErrorCode {
 
     ACCOUNT_TYPE_NOT_FOUND(400, HttpStatus.BAD_REQUEST, "존재하지 않는 계좌 상품입니다."),
     ACCOUNT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "계좌 생성에 실패했습니다."),
+
+    // QR 코드 생성 관련 에러 코드
+    // 400 BAD REQUEST
+    INVALID_MERCHANT_ID(400, HttpStatus.BAD_REQUEST, "가맹점 고유번호가 유효하지 않습니다."),
+    INVALID_MERCHANT_NAME(400, HttpStatus.BAD_REQUEST, "가맹점명이 유효하지 않습니다."),
+    INVALID_TRANSACTION_AMOUNT(400, HttpStatus.BAD_REQUEST, "거래 금액이 유효하지 않습니다."),
+
+    // 500 INTERNAL SERVER ERROR
+    QR_GENERATION_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "QR 코드 생성 중 오류가 발생했습니다."),
     ;
     private final int code;
     private final HttpStatus httpStatus;
