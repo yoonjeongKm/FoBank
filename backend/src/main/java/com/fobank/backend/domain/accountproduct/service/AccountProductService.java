@@ -11,7 +11,6 @@ import com.fobank.backend.domain.accountproduct.repository.AccountProductReposit
 import com.fobank.backend.domain.bank.dto.BankListItemDTO;
 import com.fobank.backend.domain.bank.entity.Bank;
 import com.fobank.backend.domain.bank.repository.BankRepository;
-import com.fobank.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
@@ -38,7 +37,6 @@ public class AccountProductService {
     private final BankRepository bankRepository;
     private final WebClient ssafyWebClient;
     private final SsafyOpenApiConfig ssafyOpenApiConfig;
-    private final UserRepository userRepository;
 
     private static final String CREATE_PRODUCT_PATH = "/edu/demandDeposit/createDemandDeposit";
 
@@ -168,6 +166,7 @@ public class AccountProductService {
                         .acctPrdNm(ap.getAcctPrdNm())
                         .basisInterRate(pct(ap.getBasisInterRate()))
                         .maxInterRate(pct(ap.getMaxInterRate()))
+                        .acctPrdUniqueNo(ap.getAcctPrdUniqueNo())
                         .bank(BankListItemDTO.builder()
                                 .bankCode(ap.getBank().getBankCode())
                                 .bankNm(ap.getBank().getBankNm())
