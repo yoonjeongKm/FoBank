@@ -141,26 +141,33 @@ public class AccountProductService {
         userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 2) 정렬 (basisInterRate 내림차순, id 오름차순)
-        Sort sort = Sort.by(Sort.Order.desc("basisInterRate"), Sort.Order.asc("id"));
+        // 2) 페이지네이션 파라미터 검증
+        if(page!= null && page < 1) throw new CustomException(ErrorCode.INVALID_PAGINATION, "페이지는 1 이상의 값이어야 합니다.");
+        if(size!= null && size < 1) throw new CustomException(ErrorCode.INVALID_PAGINATION, "사이즈는 1 이상의 값이어야 합니다.");
 
-        // 3) 스펙 조립
+        // 3) 정렬 (maxInterRate 내림차순, id 오름차순)
+        Sort sort = Sort.by(Sort.Order.desc("maxInterRate"), Sort.Order.asc("id"));
+
+       // 4) rate 범위 파싱 (예: "0,4" → min=0, max=4)
+       AccountProductSpecs.RateRange rateRange = parseRateRangeStrict(rateParam);
+
+        // 5) 스펙 조립
         Specification<AccountProduct> spec = Specification.allOf(
                 AccountProductSpecs.createAvailTrue(),
-                AccountProductSpecs.rateIndexFilter(rateParam)
+                AccountProductSpecs.rateIndexRangeFilter(rateRange)
         );
 
-        // 4) 페이징/전체 조회
+        // 6) 페이징/전체 조회
        final Page<AccountProduct> pageData;
        if(page == null || size == null){
            List<AccountProduct> all = accountProductRepository.findAll(spec, sort);
-              pageData = new PageImpl<>(all, PageRequest.of(0, all.size(), sort), all.size());
+           pageData = new PageImpl<>(all, Pageable.unpaged(), all.size());
        } else {
-           Pageable pageable = PageRequest.of(Math.max(1, page) - 1, Math.max(1, size), sort);
+           Pageable pageable = PageRequest.of(page - 1, size, sort);
            pageData = accountProductRepository.findAll(spec, pageable);
        }
 
-       // 5) DTO 변환
+       // 7) DTO 변환
        List<AccountProductListItemDTO> items = pageData.getContent().stream()
                 .map(ap -> AccountProductListItemDTO.builder()
                         .acctPrdId(ap.getId().toString())
@@ -176,7 +183,7 @@ public class AccountProductService {
                         .build())
                 .toList();
 
-       // 6) 응답 DTO 조립
+       // 8) 응답 DTO 조립
        int currentPage = (page == null || size == null) ? 1 : pageData.getNumber() + 1;
        int pageSize = (page == null || size == null) ? items.size() : pageData.getSize();
 
@@ -191,6 +198,35 @@ public class AccountProductService {
     public static String pct(BigDecimal v) {
         if (v == null) return null;
         return v.stripTrailingZeros().toPlainString() + "%";
+    }
+
+    /** rate= "minIdx,maxIdx" → 범위 파싱 (연속 구간) */
+    private AccountProductSpecs.RateRange parseRateRangeStrict(String rateParam) {
+        if (rateParam == null || rateParam.isBlank()) {
+            return null; // 파라미터 자체가 없으면 필터 미적용 (전체)
+        }
+
+        // 공백 제거
+        String s = rateParam.trim();
+
+        // 반드시 "숫자,숫자" 형태여야 함 (양끝 공백 허용, 중간 공백 허용 X)
+        // 예: "0,4" OK / "0 , 4" NG / "0" NG / "0,4,5" NG
+        String[] parts = s.split(",", -1);
+        if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+            throw new CustomException(ErrorCode.INVALID_RATE_FORMAT, "금리는 'n,m' 형식이어야 합니다.");
+        }
+
+        try {
+            int min = Integer.parseInt(parts[0]);
+            int max = Integer.parseInt(parts[1]);
+
+            if (min < 0 || max > 4 || min > max) {
+                throw new CustomException(ErrorCode.RATE_INDEX_OUT_OF_RANGE, "금리는 0~4 사이의 숫자로 'n,m' n<=m 이어야합니다.");
+            }
+            return new AccountProductSpecs.RateRange(min, max);
+        } catch (NumberFormatException e) {
+            throw new CustomException(ErrorCode.INVALID_RATE_FORMAT, "금리는 정수여야합니다");
+        }
     }
 
 }
