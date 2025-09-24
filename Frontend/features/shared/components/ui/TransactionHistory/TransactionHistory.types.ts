@@ -21,6 +21,7 @@ export interface AccountTransactionItem {
   acctTxntMemo: string;
   txntCtgNm: string;
   balanceAfter?: string;
+  displayName: string;
 }
 
 export type TransactionItem = CardTransactionItem | AccountTransactionItem;

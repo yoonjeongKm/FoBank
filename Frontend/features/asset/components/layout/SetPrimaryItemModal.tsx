@@ -6,7 +6,8 @@ import AlertModal from '@/features/shared/components/layout/alert-modal/AlertMod
 type PrimaryType = 'ACCOUNT' | 'CARD';
 
 interface ItemInfo {
-  id: string;
+  id?: number | null;
+  acctNo?: string | null;
   nick?: string | null;
   name?: string;
 }
@@ -23,7 +24,7 @@ interface SetPrimaryItemModalProps {
   /** 모달 닫기 핸들러 */
   onClose: () => void;
   /** 확인 핸들러 */
-  onConfirm: (id: string) => void;
+  onConfirm: (id: number | null | undefined) => void;
 }
 
 /**
@@ -55,7 +56,7 @@ export default function SetPrimaryItemModal({
       <View className="mb-4 rounded-md bg-customGray3 px-3 py-2">
         <Text className="body-sm-bold">Current Primary</Text>
         <Text className="text-customGray1">
-          {currentPrimary.nick ?? currentPrimary.name} ({currentPrimary.id})
+          {currentPrimary.nick ?? currentPrimary.name} ({currentPrimary.acctNo})
         </Text>
       </View>
 
@@ -65,7 +66,7 @@ export default function SetPrimaryItemModal({
           Selected {type === 'ACCOUNT' ? 'Account' : 'Card'}
         </Text>
         <Text className="mt-1 text-customGray1">
-          {targetItem.nick ?? targetItem.name} ({targetItem.id})
+          {targetItem.nick ?? targetItem.name} ({targetItem.acctNo})
         </Text>
       </View>
 

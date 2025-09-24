@@ -56,7 +56,7 @@ export default function AlertModal({
       case 'single-confirm-btn': // 빨강 1개
         return (
           <View className="mt-6">
-            <Pressable className="w-full rounded bg-errorColor py-3" onPress={onConfirm}>
+            <Pressable className="w-full rounded bg-primaryBlue1 py-3" onPress={onConfirm}>
               <Text className="text-center text-white">{confirmText}</Text>
             </Pressable>
           </View>
