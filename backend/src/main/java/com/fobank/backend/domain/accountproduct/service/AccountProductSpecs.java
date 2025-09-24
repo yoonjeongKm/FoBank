@@ -16,54 +16,44 @@ public final class AccountProductSpecs {
                 -> criteriaBuilder.isTrue(root.get("createAvail"));
     }
 
-    public static Specification<AccountProduct> rateIndexFilter(String rateParam){
-        if(rateParam == null || rateParam.isEmpty()){
-            return null;
-        }
+    /**
+     * rate 인덱스 범위 필터: 0~4 (연속)
+     * 0:[0,1) 1:[1,2) 2:[2,3) 3:==3.000 4:(3, +∞)
+     * 기준 이율: COALESCE(max_inter_rate, basis_inter_rate)
+     */
+    public static Specification<AccountProduct> rateIndexRangeFilter(RateRange range) {
+        if (range == null) return null;
 
-        Set<Integer> idxSet = new LinkedHashSet<>();
-        for(String token : rateParam.split(",")){
-            try{
-                int v = Integer.parseInt(token.trim());
-                if(v >= 0 && v <= 4) idxSet.add(v);
-            } catch (NumberFormatException ignored){}
-        }
-        System.out.println("idxSet = " + idxSet);
-        if(idxSet.isEmpty()){
-            return null;
-        }
-
-        return (root, query, criteriaBuilder) -> {
-            Expression<BigDecimal> effectiveRate = criteriaBuilder.<BigDecimal>selectCase()
-                    .when(criteriaBuilder.isNotNull(root.get("maxInterRate")), root.get("maxInterRate"))
+        return (root, query, cb) -> {
+            Expression<BigDecimal> effective = cb.<BigDecimal>selectCase()
+                    .when(cb.isNotNull(root.get("maxInterRate")), root.get("maxInterRate"))
                     .otherwise(root.get("basisInterRate"));
 
-            List<Predicate> orPredicates = new ArrayList<>();
-
-            for(Integer idx : idxSet){
-                switch (idx){
-                    case 0 -> orPredicates.add(criteriaBuilder.and(
-                            criteriaBuilder.greaterThanOrEqualTo(effectiveRate, bd("0.000")),
-                            criteriaBuilder.lessThan(effectiveRate, bd("1.000"))
+            List<Predicate> orPreds = new ArrayList<>();
+            for (int idx = range.min(); idx <= range.max(); idx++) {
+                switch (idx) {
+                    case 0 -> orPreds.add(cb.and(
+                            cb.greaterThanOrEqualTo(effective, bd("0.000")),
+                            cb.lessThan(effective, bd("1.000"))
                     ));
-                    case 1 -> orPredicates.add(criteriaBuilder.and(
-                            criteriaBuilder.greaterThanOrEqualTo(effectiveRate, bd("1.000")),
-                            criteriaBuilder.lessThan(effectiveRate, bd("2.000"))
+                    case 1 -> orPreds.add(cb.and(
+                            cb.greaterThanOrEqualTo(effective, bd("1.000")),
+                            cb.lessThan(effective, bd("2.000"))
                     ));
-                    case 2 -> orPredicates.add(criteriaBuilder.and(
-                            criteriaBuilder.greaterThanOrEqualTo(effectiveRate, bd("2.000")),
-                            criteriaBuilder.lessThan(effectiveRate, bd("3.000"))
+                    case 2 -> orPreds.add(cb.and(
+                            cb.greaterThanOrEqualTo(effective, bd("2.000")),
+                            cb.lessThan(effective, bd("3.000"))
                     ));
-                    case 3 -> orPredicates.add(criteriaBuilder.equal(effectiveRate, bd("3.000")));
-                    case 4 -> orPredicates.add(criteriaBuilder.greaterThan(effectiveRate, bd("3.000")));
+                    case 3 -> orPreds.add(cb.equal(effective, bd("3.000")));
+                    case 4 -> orPreds.add(cb.greaterThan(effective, bd("3.000")));
                 }
             }
-
-            return criteriaBuilder.or(orPredicates.toArray(new Predicate[0]));
+            return cb.or(orPreds.toArray(new Predicate[0]));
         };
     }
 
-    private static BigDecimal bd(String str){
-        return new BigDecimal(str);
-    }
+    public record RateRange(int min, int max) {}
+
+    private static BigDecimal bd(String s) { return new BigDecimal(s); }
+
 }

@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     //400 BAD REQUEST
     BAD_REQUEST(400, HttpStatus.BAD_REQUEST, "잘못된 접근입니다."),
+    INVALID_PAGINATION(400, HttpStatus.BAD_REQUEST, "잘못된 페이지네이션 값입니다."),
+    INVALID_RATE_FORMAT(400, HttpStatus.BAD_REQUEST, "잘못된 금리 필터 형식입니다."),
+    RATE_INDEX_OUT_OF_RANGE(400, HttpStatus.BAD_REQUEST, "금리 필터 인덱스는 0~4 사이여야 합니다."),
 
     // 401 UNAUTHORIZED
     USER_NOT_AUTHENTICATED(401, HttpStatus.UNAUTHORIZED, "인증되지 않은 사용자입니다."),
