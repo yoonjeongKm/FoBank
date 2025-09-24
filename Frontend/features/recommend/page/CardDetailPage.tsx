@@ -1,11 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, Dimensions, Image, Linking, Text, View } from 'react-native';
+import { Dimensions, Image, Linking, Text, View } from 'react-native';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
 import BenefitItem from '@/features/recommend/components/ui/BenefitItem';
 import InfoRow from '@/features/recommend/components/ui/InfoRow';
 import { useCardPrdDetail } from '@/features/recommend/hooks/usePrdCardQuery';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 interface CardDetailPageProps {
   cardUniqueNo: string;
@@ -18,7 +19,7 @@ export default function CardDetailPage({ cardUniqueNo }: CardDetailPageProps) {
   if (isLoading) {
     return (
       <DetailLayout buttonText="Loading..." onPress={() => {}}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <IsLoading />
       </DetailLayout>
     );
   }
@@ -26,10 +27,7 @@ export default function CardDetailPage({ cardUniqueNo }: CardDetailPageProps) {
   if (isError || !data) {
     return (
       <DetailLayout buttonText="Retry" onPress={() => {}}>
-        <View className="flex-1 items-center justify-center">
-          <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
-          <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
-        </View>
+        <IsError />
       </DetailLayout>
     );
   }

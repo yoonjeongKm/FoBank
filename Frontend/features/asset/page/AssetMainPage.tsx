@@ -9,10 +9,12 @@ import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyAssetList } from '@/features/asset/hooks/useAccountQuery';
-import type { Accounts } from '@/features/asset/types/account/myAcct.model';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import Section from '@/features/shared/components/layout/section/Section';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+import { Accounts } from '@/features/asset/types/account/myAcct.model';
 
 // 더미 데이터 총액
 const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
@@ -81,7 +83,7 @@ export default function AssetMainPage() {
                 >
                   <MyAssetItem
                     image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
-                    title={account.acctPrdNmEn}
+                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
                     amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
                   />
                 </Pressable>
@@ -107,17 +109,9 @@ export default function AssetMainPage() {
           className="pt-2"
         >
           {isLoading ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <ActivityIndicator size="large" color="#007AFF" />
-            </View>
+            <IsLoading />
           ) : isError ? (
-            <View className="flex-1 items-center justify-center py-6">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="mt-4 text-customGray1">Failed to load cards</Text>
-            </View>
+            <IsError />
           ) : data?.cards.cardList.length ? (
             <View className="flex gap-2 py-3">
               {data.cards.cardList.slice(0, 5).map((card) => (

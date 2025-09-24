@@ -133,11 +133,11 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         isVisible={activeModal === 'PRIMARY'}
         type="CARD"
         currentPrimary={{
-          id: '9876-5432-1111-2222',
+          acctNo: '9876-5432-1111-2222',
           nick: 'Travel Card',
         }}
         targetItem={{
-          id: data.cardNo,
+          acctNo: data.cardNo,
           nick: data.cardNick,
         }}
         onClose={() => setActiveModal('NONE')}
