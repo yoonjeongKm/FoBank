@@ -3,7 +3,9 @@ package com.fobank.backend.domain.user.service;
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.exception.CustomException;
 import com.fobank.backend.common.redis.RedisService;
+import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.ErrorCode;
+import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.common.util.EncryptionUtil;
 import com.fobank.backend.common.util.JwtUtil;
 import com.fobank.backend.domain.agreement.entity.Agreement;
@@ -158,6 +160,7 @@ public class UserService {
      * - JWT 있을 때: JWT 기반으로 사용자 조회
      * - PIN 검증 실패 시: 실패 횟수 증가 및 5회 초과 시 계정 잠금
      * - PIN 검증 성공 시: 실패 횟수 초기화
+     * - 계정 잠금 시: 강제 로그아웃 처리 (AccessToken 블랙리스트 + RefreshToken 삭제)
      */
     public User loginPin(String pinCode, String authorization, String tempKey) {
 
@@ -168,7 +171,7 @@ public class UserService {
             // JWT 기반 조회
             String token = jwtUtil.resolveToken(authorization); // 토큰 반환
 
-            // 블랙리스트 검증 추가
+            // 블랙리스트 검증
             String jti = jwtUtil.getJti(token);
             if (redisService.isBlacklisted(jti)) {
                 throw new CustomException(ErrorCode.INVALID_TOKEN);
@@ -211,50 +214,25 @@ public class UserService {
 
         // 3. PIN 검증
         if (!passwordEncoder.matches(pinCode, user.getPinHash())) {
-            user.increasePinFailCount(); // pin 틀릴때마다 실패 횟수 +1
+            user.increasePinFailCount(); // pin 틀릴 때마다 실패 횟수 +1
             userRepository.save(user);   // DB 반영
 
             if (user.getIsLocked()) {    // 5회 이상이면 계정 잠금
+                // 계정 잠금 시 → 강제 로그아웃 처리
+                if (authorization != null) {
+                    //authorization 헤더가 존재하면 AccessToken 추출하여 로그아웃 처리
+                    String token = jwtUtil.resolveToken(authorization);
+                    forceLogout(user.getUserId(), token);
+                } // 헤더가 존재하지 않으면 바로 잠겼다는 에러 코드 응답
                 throw new CustomException(ErrorCode.USER_LOCKED);
             }
+
             throw new CustomException(ErrorCode.INVALID_PIN);
         }
 
         // 4. 성공 → 실패 횟수 초기화 후 DB 반영
         user.resetPinFailCount();
         return userRepository.save(user);
-    }
-
-    /**
-     * 로그아웃 처리
-     * - AccessToken을 블랙리스트에 등록하여 남은 만료 시간 동안 무효화
-     * - Redis에 저장된 RefreshToken을 삭제하여 재발급 방지
-     *
-     * @param accessToken 현재 사용 중인 AccessToken
-     * @param userId      로그아웃할 사용자 ID
-     */
-    public void logout(String accessToken, Long userId) {
-        // 1. AccessToken에서 jti(토큰 고유 식별자) 추출
-        //    - jti는 JWT의 고유 ID 값으로, 특정 토큰을 식별하는 데 사용됨
-        String jti = jwtUtil.getJti(accessToken);
-
-        // 2. AccessToken의 남은 만료 시간(ms) 계산
-        //    - 블랙리스트에 등록할 때 TTL(Time To Live)로 사용됨
-        long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
-
-        // 3. AccessToken을 블랙리스트에 등록
-        //    - Redis에 "blacklist:{jti}" 형태로 저장
-        //    - 남은 만료 시간만큼만 유지 → 만료되면 자동 삭제됨
-        redisService.blacklistToken(jti, remaining);
-        log.info("[LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
-
-        // 4. RefreshToken 삭제
-        //    - Redis에 "refresh:{userId}" 형태로 저장된 토큰 제거
-        //    - 이후 동일 사용자에 대한 RefreshToken 재사용 불가
-        redisService.deleteRefreshToken(userId);
-
-        // 5. 로그 기록
-        log.info("[LOGOUT] userId={} 로그아웃 완료 (jti={}, TTL={}ms)", userId, jti, remaining);
     }
 
     /**
@@ -422,6 +400,49 @@ public class UserService {
                 .build();
     }
 
+    // 유저 탈퇴
+    @Transactional
+    public ApiResponseDTO<DeleteUserResponseDTO> deleteUser(Long userId, DeleteUserRequestDTO request, String authorization) {
+        // 1. 사용자 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. 이미 탈퇴된 계정인지 확인
+        if (!user.getIsActive()) {
+            throw new CustomException(ErrorCode.USER_ALREADY_DELETED);
+        }
+
+        // 3. PIN 검증
+        if (!passwordEncoder.matches(request.getPinCode(), user.getPinHash())) {
+            throw new CustomException(ErrorCode.INVALID_PIN);
+        }
+
+        // 4. 기존 세션 무효화 (AccessToken 블랙리스트 등록 + RefreshToken 삭제)
+        if (authorization != null) {
+            String token = jwtUtil.resolveToken(authorization);
+            forceLogout(user.getUserId(), token);
+        }
+
+        // 5. 탈퇴 처리 (Soft Delete + 더미값 치환)
+        user.setIsActive(false);
+        user.setAnonymized(true); // 익명화
+        user.setDeletedAt(LocalDateTime.now());
+        user.setEmail("deleted_" + user.getUserId() + "@example.com");
+        user.setPhoneNo("deleted_" + user.getUserId());
+        user.setFirstNm("탈퇴");
+        user.setMiddleNm(null);
+        user.setLastNm("회원");
+
+        userRepository.save(user);
+
+        // 6. 탈퇴 이력 저장
+        saveUserHistory(user.getUserId(), "account_status", "active", "deleted", String.valueOf(user.getRole()));
+
+        // 7. 응답 생성
+        DeleteUserResponseDTO response = DeleteUserResponseDTO.of(user.getDeletedAt(), UserMaskedDTO.from(user));
+        return ApiResponseDTO.success(SuccessCode.USER_DELETE_SUCCESS, response);
+    }
+
 
     /**
      * UserHistory 엔티티를 생성하고 DB에 저장하는 헬퍼 메서드
@@ -456,5 +477,81 @@ public class UserService {
         return (value == null || "null".equalsIgnoreCase(value.trim())) ? null : value.trim();
     }
 
-}
+    /**
+     * 강제 로그아웃 처리
+     * - AccessToken → 블랙리스트 등록
+     * - RefreshToken → Redis에서 삭제
+     * @param userId      로그아웃할 사용자 ID
+     * @param accessToken 현재 사용 중인 AccessToken
+     */
+    public void forceLogout(Long userId, String accessToken) {
+        // 1. 토큰이 없거나 유효하지 않으면 무시
+        if (accessToken == null || !jwtUtil.isValid(accessToken)) {
+            return;
+        }
+
+        // 2. JTI 추출 (JWT 고유 식별자)
+        String jti = jwtUtil.getJti(accessToken);
+
+        // 3. 남은 만료시간(ms) 계산 → TTL로 설정
+        long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
+
+        // 4. AccessToken 블랙리스트 등록
+        redisService.blacklistToken(jti, remaining);
+        log.info("[FORCE LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
+
+        // 5. RefreshToken 삭제
+        redisService.deleteRefreshToken(userId);
+        log.info("[FORCE LOGOUT] RefreshToken 삭제: userId={}", userId);
+    }
+
+    /**
+     * PIN 재설정 처리
+     */
+    public ApiResponseDTO<ResetPinResponseDTO> resetPin(ResetPinRequestDTO request, String authorization) {
+        try {
+            // 1. 사용자 조회
+            User user = userRepository.findByPhoneNo(request.getPhoneNo())
+                    .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+            // 2. 요청에 토큰이 있다면 기존 세션 무효화
+            if (authorization != null) {
+                String token = jwtUtil.resolveToken(authorization);
+                forceLogout(user.getUserId(), token);
+            }
+
+            // 3. PIN 재설정 로직 (해시 저장 + 잠금 해제 등)
+            String encodedPin = passwordEncoder.encode(request.getNewPinCode());
+            user.setPinHash(encodedPin);
+
+            boolean wasLocked = false;
+            if (user.getIsLocked()) {
+                user.unlockAccount();
+                wasLocked = true;
+            }
+            userRepository.save(user);
+
+            // 4. 새 토큰 발급
+            String accessToken = jwtUtil.generateAccessToken(user);
+            String refreshToken = jwtUtil.generateRefreshToken(user);
+            int expiredIn = jwtUtil.getAccessTokenValiditySeconds();
+
+            ResetPinResponseDTO response =
+                    ResetPinResponseDTO.of(accessToken, refreshToken, expiredIn, UserMaskedDTO.from(user));
+
+            // 5. 응답
+            return wasLocked
+                    ? ApiResponseDTO.success(SuccessCode.USER_PIN_UNLOCK_AND_RESET_SUCCESS, response)
+                    : ApiResponseDTO.success(SuccessCode.USER_PIN_RESET_SUCCESS, response);
+
+        } catch (CustomException e) {
+            // 비즈니스 예외(USER_NOT_FOUND 등)는 그대로 던짐
+            throw e;
+        } catch (Exception e) {
+            // 나머지 모든 예외는 PIN_RESET_FAILED로 래핑
+            log.error("[PIN RESET FAILED] 예기치 못한 오류", e);
+            throw new CustomException(ErrorCode.PIN_RESET_FAILED);
+        }
+    }
+    }
 

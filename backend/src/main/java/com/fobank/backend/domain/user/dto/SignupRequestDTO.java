@@ -1,6 +1,6 @@
 package com.fobank.backend.domain.user.dto;
 
-import com.fobank.backend.domain.agreement.dto.AgreementRequestDTO;
+import com.fobank.backend.domain.agreement.dto.AgreementSignUpRequestDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -73,5 +73,5 @@ public class SignupRequestDTO {
     private Long primaryCardId;
 
     @Schema(description = "약관 동의 내역 리스트")
-    private List<AgreementRequestDTO> agreements;
+    private List<AgreementSignUpRequestDTO> agreements;
 }

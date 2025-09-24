@@ -126,12 +126,12 @@ public class UserController {
     @Operation(
             summary = "로그아웃",
             description = "AccessToken을 블랙리스트에 등록하고, Redis에 저장된 RefreshToken을 삭제하여 세션을 종료합니다.",
-            security = @SecurityRequirement(name = "bearerAuth") // ✅ Swagger에도 JWT 인증 표시
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @PostMapping("/logout")
     public ApiResponseDTO<?> logout(
             @Parameter(hidden = true) @AuthenticationPrincipal UserDetails user,
-            HttpServletRequest request // 헤더 직접 읽기 위해 추가
+            HttpServletRequest request
     ) {
         // 1. UserDetails에서 userId 추출
         Long userId = Long.valueOf(user.getUsername());
@@ -150,16 +150,10 @@ public class UserController {
             return ApiResponseDTO.success(SuccessCode.USER_ALREADY_LOGGED_OUT, null);
         }
 
-        // 4. AccessToken 블랙리스트 등록
-        String jti = jwtUtil.getJti(accessToken);
-        long remaining = jwtUtil.getRemainingExpirationTime(accessToken);
-        redisService.blacklistToken(jti, remaining);
-        log.info("[LOGOUT] blacklist 등록: key=blacklist:{}, TTL={}ms", jti, remaining);
+        // 4. 강제 로그아웃 처리 (공용 메서드 호출)
+        userService.forceLogout(userId, accessToken);
 
-        // 5. RefreshToken 삭제
-        redisService.deleteRefreshToken(userId);
-
-        // 6. 성공 응답 반환
+        // 5. 성공 응답 반환
         return ApiResponseDTO.success(SuccessCode.USER_LOGOUT_SUCCESS, null);
     }
 
@@ -208,5 +202,37 @@ public class UserController {
         return ApiResponseDTO.success(SuccessCode.USER_UPDATE_SUCCESS, response);
     }
 
+    @Operation(
+            summary = "PIN 재설정",
+            description = "새로운 PIN으로 계정 PIN을 재설정합니다. " +
+                    "비밀번호를 5번 이상 틀려서 계정이 잠긴 경우(토큰 없음), " +
+                    "또는 로그인 상태에서 PIN 변경 시(토큰 있음) 사용합니다."
+    )
+    @PostMapping("/pin/reset")
+    public ApiResponseDTO<ResetPinResponseDTO> resetPin(
+            @RequestBody ResetPinRequestDTO request,
+            HttpServletRequest httpRequest
+    ) {
+        // Authorization 헤더 추출
+        String authHeader = httpRequest.getHeader("Authorization");
+        return userService.resetPin(request, authHeader);
+    }
 
+    @Operation(
+            summary = "회원탈퇴",
+            description = "PIN 검증 후 회원을 탈퇴 처리합니다. Soft Delete 방식으로 isActive=false, deletedAt 기록, " +
+                    "email/phoneNo는 더미값으로 치환되며, 기존 토큰은 무효화됩니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @PostMapping("/delete")
+    public ApiResponseDTO<DeleteUserResponseDTO> deleteUser(
+            @Parameter(hidden = true) @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody @Valid DeleteUserRequestDTO request,
+            HttpServletRequest httpRequest
+    ) {
+        Long userId = Long.valueOf(userDetails.getUsername()); // 유저 아이디
+        String authorization = httpRequest.getHeader("Authorization");
+
+        return userService.deleteUser(userId, request, authorization);
+    }
 }

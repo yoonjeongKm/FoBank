@@ -3,6 +3,8 @@ package com.fobank.backend.domain.agreement.entity;
 import com.fobank.backend.domain.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EntityListeners(AuditingEntityListener.class)
 public class UserAgreement {
 
     @Id
@@ -32,5 +35,5 @@ public class UserAgreement {
     private Boolean isAgreed; // 동의 여부
 
     @Column(name = "agreed_at", nullable = false)
-    private LocalDateTime agreedAt; // 동의 일자
+    private LocalDateTime agreedAt; // 동의 일자 (매번 갱신 가능)
 }
