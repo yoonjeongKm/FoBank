@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
-@Tag(name = "File", description = "S3 파일 관련 API ")
+@Tag(name = "S3 파일", description = "S3 파일 관련 API ")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/files")

@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     //400 BAD REQUEST
     BAD_REQUEST(400, HttpStatus.BAD_REQUEST, "잘못된 접근입니다."),
+    INVALID_PAGINATION(400, HttpStatus.BAD_REQUEST, "잘못된 페이지네이션 값입니다."),
+    INVALID_RATE_FORMAT(400, HttpStatus.BAD_REQUEST, "잘못된 금리 필터 형식입니다."),
+    RATE_INDEX_OUT_OF_RANGE(400, HttpStatus.BAD_REQUEST, "금리 필터 인덱스는 0~4 사이여야 합니다."),
 
     // 401 UNAUTHORIZED
     USER_NOT_AUTHENTICATED(401, HttpStatus.UNAUTHORIZED, "인증되지 않은 사용자입니다."),
@@ -36,6 +39,7 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(404,HttpStatus.NOT_FOUND,"카테고리를 찾을 수 없습니다."),
     MERCHANT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"가맹점을 찾을 수 없습니다."),
     CARD_TXNT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"거래 내역을 찾을 수 없습니다."),
+    ACCOUNT_PRODUCT_NOT_FOUND(404, HttpStatus.NOT_FOUND, "계좌 상품을 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
@@ -79,6 +83,15 @@ public enum ErrorCode {
     ACCOUNT_TYPE_NOT_FOUND(400, HttpStatus.BAD_REQUEST, "존재하지 않는 계좌 상품입니다."),
     ACCOUNT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "계좌 생성에 실패했습니다."),
 
+    // QR 코드 생성 관련 에러 코드
+    // 400 BAD REQUEST
+    INVALID_MERCHANT_ID(400, HttpStatus.BAD_REQUEST, "가맹점 고유번호가 유효하지 않습니다."),
+    INVALID_MERCHANT_NAME(400, HttpStatus.BAD_REQUEST, "가맹점명이 유효하지 않습니다."),
+    INVALID_TRANSACTION_AMOUNT(400, HttpStatus.BAD_REQUEST, "거래 금액이 유효하지 않습니다."),
+
+    // 500 INTERNAL SERVER ERROR
+    QR_GENERATION_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "QR 코드 생성 중 오류가 발생했습니다."),
+
     // 회원정보 수정
     ALREADY_SAME_VALUE(409, HttpStatus.CONFLICT, "기존 값과 동일합니다."),
     PHONE_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 전화번호입니다."),
@@ -95,6 +108,7 @@ public enum ErrorCode {
     AGREEMENT_TYPE_INVALID(400, HttpStatus.BAD_REQUEST, "유효하지 않은 약관 타입입니다."),
     AGREEMENT_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 존재하는 약관 코드입니다."),
     AGREEMENT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "약관 생성에 실패했습니다."),
+
     ;
     private final int code;
     private final HttpStatus httpStatus;

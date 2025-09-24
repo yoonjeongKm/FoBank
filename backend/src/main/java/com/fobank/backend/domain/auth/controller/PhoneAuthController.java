@@ -21,7 +21,7 @@ import java.util.Map;
  * - 핸드폰 인증 API 성공 시 이 컨트롤러를 통해 Redis에 저장
  * - 회원가입 시점에 tempKey로 인증 결과 확인
  */
-@Tag(name = "PhoneAuth", description = "핸드폰 인증 API")
+@Tag(name = "핸드폰 인증", description = "핸드폰 인증 API")
 @RestController
 @RequestMapping("api/auth/otp")
 @RequiredArgsConstructor

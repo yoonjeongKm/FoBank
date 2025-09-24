@@ -24,6 +24,10 @@ public enum SuccessCode {
     USER_CARD_DETAIL(200,HttpStatus.OK,"사용자 카드 상세 조회 성공"),
     USER_CARD_TXNT_LIST(200,HttpStatus.OK,"사용자 카드 사용 내역 목록 조회 성공"),
     USER_CARD_TXNT_DETAIL(200,HttpStatus.OK,"사용자 카드 사용 내역 상세 조회 성공"),
+    ACCOUNT_PRODUCT_DETAIL_RETRIEVED(200, HttpStatus.OK, "계좌 상품 상세 정보를 성공적으로 불러왔습니다."),
+
+    BANK_LIST_RETRIEVED(200, HttpStatus.OK, "은행 목록을 성공적으로 불러왔습니다."),
+    ACCOUNT_PRODUCT_LIST_RETRIEVED(200, HttpStatus.OK, "계좌 상품 목록을 성공적으로 불러왔습니다."),
 
     TRANSFER_SUCCESS(200, HttpStatus.OK, "송금이 완료되었습니다."),
 
@@ -51,6 +55,9 @@ public enum SuccessCode {
     // 계좌 연동 해제 관련
     ACCOUNT_DISCONNECT_SUCCESS(200, HttpStatus.OK, "계좌 연결 해제 성공"),
 
+    // QR 코드 생성 관련
+    QR_GENERATION_SUCCESS(200, HttpStatus.OK, "결제용 QR 코드가 성공적으로 생성되었습니다."),
+
     //201 CREATED
     UPLOAD_URL_CREATED(201,HttpStatus.CREATED , "업로드 경로가 생성되었습니다."),
     ACCOUNT_PRODUCT_CREATED(201, HttpStatus.CREATED , "계좌 상품이 성공적으로 등록되었습니다."),
@@ -58,6 +65,7 @@ public enum SuccessCode {
     USER_CARD_REGISTERED(201,HttpStatus.CREATED,"유저 카드가 성공적으로 등록되었습니다."),
     USER_CARD_CREATED(201,HttpStatus.CREATED,"유저 카드가 성공적으로 생성되었습니다."),
     USER_CARD_PAYMENT_CREATED(201,HttpStatus.CREATED,"유저 카드 결제가 성공적으로 생성되었습니다."),
+
 
     // 회원가입 관련
     USER_SIGNUP_SUCCESS(201, HttpStatus.CREATED, "회원가입이 완료되었습니다."),

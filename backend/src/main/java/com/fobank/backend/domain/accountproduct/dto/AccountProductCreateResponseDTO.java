@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
-public class AccountProductResponseDTO {
+public class AccountProductCreateResponseDTO {
 
     private String acctPrdUniqueNo;
     private String bankCode;
