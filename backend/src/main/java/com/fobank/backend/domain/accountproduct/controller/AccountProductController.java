@@ -4,20 +4,9 @@ import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.SuccessCode;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateResponseDTO;
-import com.fobank.backend.domain.accountproduct.dto.AccountProductListItemDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDTO;
-import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
 import com.fobank.backend.domain.accountproduct.service.AccountProductService;
-import com.fobank.backend.domain.bank.dto.BankListItemDTO;
-import com.fobank.backend.domain.notice.dto.NoticeListResponseDTO;
 import io.swagger.v3.oas.annotations.*;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +14,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 /**
  * 계좌 상품 관련 컨트롤러
