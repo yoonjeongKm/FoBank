@@ -8,6 +8,7 @@ import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
+import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 
@@ -171,13 +172,7 @@ export default function AssetMyAccountPage() {
         <Pressable
           onPress={() => {
             setIsModalVisible(false);
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-account-link/MyAccountLinkPage',
-                from: 'assets',
-              },
-            });
+            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">

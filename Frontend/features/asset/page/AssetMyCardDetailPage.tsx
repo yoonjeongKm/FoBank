@@ -23,6 +23,7 @@ import type {
 } from '@/features/shared/components/ui/TransactionHistory/TransactionHistory.types';
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
+import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 interface MyCardDetailPageProps {
@@ -226,13 +227,7 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
         <Pressable
           onPress={() => {
             setActiveModal('NONE');
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-card-link/MyCardLinkPage',
-                from: 'assets',
-              },
-            });
+            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">
