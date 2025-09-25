@@ -45,7 +45,7 @@ export default function TabsBottomLayout() {
             <View
               className={`
                 flex h-[60px] w-[60px]
-                items-center justify-center rounded-full shadow shadow-lg
+                items-center justify-center rounded-full
               `}
               style={{
                 backgroundColor: focused ? colors.primaryBlue2 : colors.primaryBlue1,

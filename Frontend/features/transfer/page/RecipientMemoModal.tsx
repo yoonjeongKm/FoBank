@@ -8,7 +8,7 @@ type Props = {
   visible: boolean;
   title?: string;
   initialValue?: string;
-  maxLength?: number; // 기본 10
+  maxLength?: number; 
   onClose: () => void;
   onDone: (value: string) => void;
 };
@@ -17,7 +17,7 @@ export default function RecipientMemoModal({
   visible,
   title = '받는 계좌에 표시',
   initialValue = '',
-  maxLength = 10,
+  maxLength = 50,
   onClose,
   onDone,
 }: Props) {
@@ -60,7 +60,7 @@ export default function RecipientMemoModal({
       ref={inputRef}
       value={value}
       onChangeText={(t) => setValue(t.slice(0, maxLength))}
-      placeholder="Display name (max 10)"
+      placeholder="Display name (max 50)"
       maxLength={maxLength}
       className="flex-1 body-md "
       autoFocus
