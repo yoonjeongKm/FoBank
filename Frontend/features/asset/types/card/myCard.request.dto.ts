@@ -43,3 +43,10 @@ export interface GetCardTransactionDetailRequest {
   cardNo: string;
   transactionUniqueNo: string;
 }
+
+export interface PostCardLinkRequest {
+  cardList: {
+    cardNo: string;
+    cardNick: string;
+  }[];
+}

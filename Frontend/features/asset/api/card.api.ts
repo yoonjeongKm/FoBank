@@ -1,14 +1,17 @@
-import type {
+import {
   GetCardTransactionDetailRequest,
   GetCardTransactionListRequest,
   GetMyCardDetailRequest,
   GetMyCardListRequest,
+  PostCardLinkRequest,
 } from '@/features/asset/types/card/myCard.request.dto';
-import type {
+import {
+  GetAvailableLinkCardListResponse,
   GetCardTransactionDetailResponse,
   GetCardTransactionListResponse,
   GetMyCardDetailResponse,
   GetMyCardListResponse,
+  PostCardLinkResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
 import axiosInstance from '@/features/shared/api/axiosInstance';
 
@@ -29,7 +32,11 @@ export async function getMyCardDetail({ cardNo }: GetMyCardDetailRequest) {
 }
 
 /** Get /api/users/me/cards/{cardNo}/transactions 카드 사용 내역 목록 조회 */
-export async function getMyCardTransactionList({ cardNo, startDate, endDate }: GetCardTransactionListRequest) {
+export async function getMyCardTransactionList({
+  cardNo,
+  startDate,
+  endDate,
+}: GetCardTransactionListRequest) {
   const { data } = await axiosInstance.get<GetCardTransactionListResponse>(
     `/api/users/me/cards/${cardNo}/transactions`,
     {
@@ -50,5 +57,17 @@ export async function getMyCardTransactionDetail({
   const { data } = await axiosInstance.get<GetCardTransactionDetailResponse>(
     `/api/users/me/cards/${cardNo}/transactions/${transactionUniqueNo}`,
   );
+  return data.data;
+}
+
+export async function getAvailableLinkCardList() {
+  const { data } = await axiosInstance.get<GetAvailableLinkCardListResponse>(
+    '/api/users/me/cards/available',
+  );
+  return data.data;
+}
+
+export async function LinkCard(cardList: PostCardLinkRequest) {
+  const { data } = await axiosInstance.post<PostCardLinkResponse>('/api/users/me/cards', cardList);
   return data.data;
 }

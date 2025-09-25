@@ -81,3 +81,37 @@ export interface GetCardTransactionDetailResponse {
     merchant: merchant[];
   };
 }
+
+export interface GetAvailableLinkCardListResponse {
+  status: number;
+  message: string;
+  data: {
+    cardNo: string;
+    cvc: string;
+    cardUniqueNo: string;
+    cardIssuerCode: string;
+    cardIssuerName: string;
+    cardName: string;
+    baselinePerformance: string;
+    maxBenefitLimit: string;
+    cardDescription: string;
+    cardExpiryDate: string;
+    withdrawalAccountNo: string;
+    withdrawalDate: string;
+    cardPrdImgUrl: string;
+  }[];
+}
+
+export interface PostCardLinkResponse {
+  status: number;
+  message: string;
+  data: {
+    cardList: {
+      cardNo: string;
+      accountId: number;
+      cardPrdId: number;
+      wthdDate: string;
+      cardNick: string;
+    }[];
+  };
+}

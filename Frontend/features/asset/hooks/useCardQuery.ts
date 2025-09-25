@@ -1,17 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
+  getAvailableLinkCardList,
   getMyCardDetail,
   getMyCardList,
   getMyCardTransactionDetail,
   getMyCardTransactionList,
+  LinkCard,
 } from '@/features/asset/api/card.api';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
-import type {
+import {
   GetCardTransactionDetailRequest,
   GetCardTransactionListRequest,
   GetMyCardDetailRequest,
   GetMyCardListRequest,
+  PostCardLinkRequest,
 } from '@/features/asset/types/card/myCard.request.dto';
 import type {
   GetCardTransactionDetailResponse,
@@ -45,7 +48,7 @@ export function useMyCardDetail(cardNo: GetMyCardDetailRequest) {
  * 카드 사용 내역 목록 캐싱 훅
  */
 export function useMyCardTransactionList(params: GetCardTransactionListRequest) {
-  return useQuery<GetMyCardTransactionListResponse['data']>({
+  return useQuery<GetCardTransactionListResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.CARD.TRANSACTIONS(params.cardNo),
     queryFn: () => getMyCardTransactionList(params),
   });
@@ -55,13 +58,25 @@ export function useMyCardTransactionList(params: GetCardTransactionListRequest) 
  * 카드 사용 내역 상세 조회 캐싱 훅
  */
 export function useMyCardTransactionDetail(
-  params: GetMyCardTransactionDetailRequest,
-  options?: { enabled?: boolean }
+  params: GetCardTransactionDetailRequest,
+  options?: { enabled?: boolean },
 ) {
-  return useQuery<GetMyCardTransactionDetailResponse['data']>({
+  return useQuery<GetCardTransactionDetailResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.CARD.TRANSACTION_DETAIL(params.cardNo, params.transactionUniqueNo),
     queryFn: () => getMyCardTransactionDetail(params),
     enabled: options?.enabled ?? true,
+  });
+}
+
+/**
+ * 카드 연결 가능 내역 리스트
+ */
+export function useAvailableLinkCardList() {
+  return useQuery({
+    queryKey: ['available-link-cards'],
+    queryFn: () => getAvailableLinkCardList(),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -86,6 +101,23 @@ export function useMyCardTxAndDetail(
         getMyCardTransactionList(transactionListParams),
       ]);
       return { detail: detailRes, transactionList: transactionListRes };
+    },
+  });
+}
+
+export function useLinkingCard(cardList: PostCardLinkRequest) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => LinkCard(cardList),
+    onSuccess: () => {
+      // 카드 목록 갱신
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.CARD.LIST });
+
+      // 내 자산(계좌+카드 통합) 갱신
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
+
+      // 연결 가능한 카드 목록 갱신
+      queryClient.invalidateQueries({ queryKey: ['available-link-cards'] });
     },
   });
 }
