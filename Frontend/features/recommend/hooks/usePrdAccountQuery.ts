@@ -17,10 +17,10 @@ export function useAccountPrdList(params: GetAccountPrdListRequest) {
   });
 }
 // 계좌 상품 상세 조회
-export function useAccountPrdDetail(acctPrdId: number) {
+export function useAccountPrdDetail(acctUniqueNo: string) {
   return useQuery<GetAccountPrdDetailResponse['data']>({
-    queryKey: accountQueryKeys.ACCOUNT_DETAIL(acctPrdId.toString()), // productCode 기반 캐싱
-    queryFn: () => getPrdAccountDetail(acctPrdId),
-    enabled: !!acctPrdId,
+    queryKey: accountQueryKeys.ACCOUNT_DETAIL(String(acctUniqueNo)),
+    queryFn: () => getPrdAccountDetail(String(acctUniqueNo)),
+    enabled: !!acctUniqueNo,
   });
 }
