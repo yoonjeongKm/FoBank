@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 /**
  * 계좌 정보 조회 컨트롤러
  */
-@Tag(name = "계좌 관리", description = "계좌 조회, 입출금, 거래내역 관련 API")
+@Tag(name = "계좌", description = "계좌 조회, 입출금, 거래내역 관련 API")
 @RestController
 @RequestMapping("/api/accounts")
 @RequiredArgsConstructor
