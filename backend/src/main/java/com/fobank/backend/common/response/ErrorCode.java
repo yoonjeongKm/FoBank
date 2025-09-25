@@ -109,7 +109,12 @@ public enum ErrorCode {
     AGREEMENT_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 존재하는 약관 코드입니다."),
     AGREEMENT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "약관 생성에 실패했습니다."),
 
+    // 423 Locked : 동시성 제어
+    PAYMENT_CONCURRENTLY_IN_PROGRESS(423, HttpStatus.LOCKED, "다른 결제 요청과 충돌이 발생했습니다."),
     ;
+
+
+
     private final int code;
     private final HttpStatus httpStatus;
     private final String message;
