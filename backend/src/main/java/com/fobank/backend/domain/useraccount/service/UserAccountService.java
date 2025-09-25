@@ -243,15 +243,16 @@ public class UserAccountService {
      * SSAFY OpenAPI에서 최신 잔액을 조회해 DB(user_account)에 등록된 계좌별로 반영합니다.
      * 주계좌는 항상 맨 위에, 나머지는 잔액 내림차순으로 정렬합니다.
      *
-     * @param userId 사용자 ID (JWT 인증으로 추출)
-     * @param page   페이지 번호(1-base, optional)
-     * @param size   페이지 크기(optional)
+     * @param userId        사용자 ID (JWT 인증으로 추출)
+     * @param page          페이지 번호(1-base, optional)
+     * @param size          페이지 크기(optional)
+     * @param excludeAcctNo 제외할 계좌번호 (송금 시 출금 계좌 제외용, optional)
      * @return 전체 잔액 합계와 계좌 상세 목록을 포함한 응답 DTO
      * @throws IllegalArgumentException 사용자를 찾을 수 없는 경우
      * @throws IllegalStateException    SSAFY OpenAPI 응답이 비정상인 경우
      */
     @Transactional(readOnly = true)
-    public UserAccountListResponseDTO getUserAccounts(Long userId, Integer page, Integer size) {
+    public UserAccountListResponseDTO getUserAccounts(Long userId, Integer page, Integer size, String excludeAcctNo) {
         // 사용자 조회
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
@@ -319,6 +320,13 @@ public class UserAccountService {
                     })
                     .collect(Collectors.toList());
 
+            // 제외할 계좌번호가 있다면 필터링
+            if (excludeAcctNo != null && !excludeAcctNo.trim().isEmpty()) {
+                accounts = accounts.stream()
+                        .filter(account -> !account.getAcctNo().equals(excludeAcctNo.trim()))
+                        .collect(Collectors.toList());
+            }
+
             // 주계좌가 제일 먼저 보이게 함!! 나머지는 잔액 내림차순 정렬~!
             accounts = accounts.stream()
                     .sorted((a, b) -> {
@@ -336,7 +344,7 @@ public class UserAccountService {
                     })
                     .toList();
 
-            // 전체 잔액 합산
+            // 전체 잔액 합산 (제외된 계좌는 총 잔액에서도 제외)
             long totalBalance = accounts.stream()
                     .mapToLong(acc -> parseBalance(acc.getAcctBalance()))
                     .sum();
