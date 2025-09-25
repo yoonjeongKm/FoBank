@@ -9,6 +9,7 @@ import type {
   TransactionHistoryProps,
   TransactionItem,
 } from './TransactionHistory.types';
+import IsError from '@/features/shared/components/ui/IsError';
 
 function TransactionHistory<T extends TransactionItem>({
   groupedBills,
@@ -36,10 +37,15 @@ function TransactionHistory<T extends TransactionItem>({
   const getMerchantName = (bill: TransactionItem): string => {
     if (type === 'card') {
       const cardBill = bill as CardTransactionItem;
-      return cardBill.merchant?.[0]?.mchtNm || '';
+      return cardBill.mchtNm || '';
     }
     return (bill as AccountTransactionItem).displayName || '';
   };
+
+  // groupedBills가 비어있으면 로딩 표시
+  if (groupedBills.length === 0) {
+    return <IsError content={'No transactions found.'} />;
+  }
 
   return (
     <>
@@ -85,7 +91,7 @@ function TransactionHistory<T extends TransactionItem>({
                   </View>
                   <View>
                     <Text className="body-sm-medium">
-                      {Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
+                      -{Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
                     </Text>
                     {type === 'account' && (bill as AccountTransactionItem).balanceAfter && (
                       <Text className="text-customGray1 body-xs-regular">

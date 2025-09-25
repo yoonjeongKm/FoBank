@@ -37,7 +37,7 @@ export default function SettingModal({
 }: SettingModalProps) {
   return (
     <ModalBottom isVisible={isVisible} onClose={onClose} title={setTitle}>
-      <View className="felx mb-5 px-2">{children}</View>
+      <View className="felx px-2">{children}</View>
     </ModalBottom>
   );
 }

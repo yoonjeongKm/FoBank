@@ -1,4 +1,5 @@
 import 'dayjs/locale/ko';
+
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ import {
   useMyAccountTransactionDetail,
   useMyAccountTxAndDetail,
 } from '@/features/asset/hooks/useAccountQuery';
-import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
+import type { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
@@ -25,6 +26,7 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
+
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
 
 interface MyAccountDetailPageProps {
