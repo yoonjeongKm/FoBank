@@ -1,6 +1,6 @@
 export interface PayRequest{
     cardNo: string;
-    mchtId: string;
+    mchtUniqueNo: string;
     cardTxntBalance: string;
     cvc: string;
 }

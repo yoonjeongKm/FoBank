@@ -1,5 +1,6 @@
 import React from "react";
 import { Image, ImageSourcePropType, Insets, Pressable, Text } from "react-native";
+import { SvgUri } from "react-native-svg";
 
 export type QuickChipProps = {
   logo?:string | ImageSourcePropType;
@@ -13,6 +14,21 @@ export type QuickChipProps = {
   hitSlop?: number | Insets;
   logoSize?: number;
 };
+
+function getUri(src?: string | ImageSourcePropType) {
+  if (!src) return undefined;
+  if (typeof src === "string") return src;
+  // require(...) 같은 로컬 이미지는 그냥 Image에 넣으면 됨
+  const any = src as any;
+  return any?.uri as string | undefined;
+}
+
+function isSvgUri(uri?: string) {
+  if (!uri) return false;
+  const clean = uri.split("?")[0].toLowerCase();
+  return clean.endsWith(".svg");                      // ✅ .svg 판별
+}
+
 
 export default function QuickChip({
   logo,
@@ -28,6 +44,8 @@ export default function QuickChip({
 }: QuickChipProps) {
   // 인터랙션 가능 여부만 판단 (모양은 항상 동일)
   const isInteractive = !!onPress && !disabled;
+  const uri = getUri(logo);
+  const svg = isSvgUri(uri);
   const imgSource = typeof logo === "string" ? { uri: logo } : logo;
   
   return (
@@ -43,9 +61,13 @@ export default function QuickChip({
       android_ripple={isInteractive ? { color: "#00000014", borderless: false } : undefined}
     >
       {/* 로고 (원격 URL만) */}
-      {imgSource && (
-        <Image source={imgSource} style={{ width: logoSize, height: logoSize }} resizeMode="contain" />
-      )}
+      {logo ? (
+        svg && uri ? (
+          <SvgUri uri={uri} width={logoSize} height={logoSize} />
+        ) : (
+          <Image source={imgSource as any} style={{ width: logoSize, height: logoSize }} resizeMode="contain" />
+        )
+      ) : null}
       {/* 라벨 + 뒷번호(회색) */}
       <Text numberOfLines={1} ellipsizeMode="tail" className={`${textClassName} shrink`}>
         <Text className={backNum ? "text-black" : "text-grayText"}>{label}</Text>

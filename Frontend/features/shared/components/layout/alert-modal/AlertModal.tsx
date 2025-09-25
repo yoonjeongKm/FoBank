@@ -26,8 +26,8 @@ export default function AlertModal({
   children,
   variant,
   onConfirm,
-  confirmText = '확인',
-  cancelText = '취소',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
 }: AlertModalProps) {
   const renderFooter = () => {
     switch (variant) {
@@ -56,7 +56,7 @@ export default function AlertModal({
       case 'single-confirm-btn': // 빨강 1개
         return (
           <View className="mt-6">
-            <Pressable className="w-full rounded bg-errorColor py-3" onPress={onConfirm}>
+            <Pressable className="w-full rounded bg-primaryBlue1 py-3" onPress={onConfirm}>
               <Text className="text-center text-white">{confirmText}</Text>
             </Pressable>
           </View>
@@ -64,8 +64,8 @@ export default function AlertModal({
       case 'single-cancel-btn': // 회색 1개
         return (
           <View className="mt-6">
-            <Pressable className="w-full rounded bg-gray-200 py-3" onPress={onClose}>
-              <Text className="text-center text-black">{cancelText}</Text>
+            <Pressable className="w-full rounded bg-errorColor py-3" onPress={onClose}>
+              <Text className="text-center text-white">{cancelText}</Text>
             </Pressable>
           </View>
         );
