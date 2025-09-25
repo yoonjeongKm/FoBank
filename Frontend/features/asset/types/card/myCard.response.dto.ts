@@ -115,3 +115,14 @@ export interface PostCardLinkResponse {
     }[];
   };
 }
+
+export interface PrimaryCardPatchResponse {
+  status: number;
+  message: string;
+  data: {
+    updatedAt: string;
+    updatedFields: {
+      cardId: number;
+    };
+  };
+}

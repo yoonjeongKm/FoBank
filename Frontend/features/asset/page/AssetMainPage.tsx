@@ -28,7 +28,7 @@ export default function AssetMainPage() {
       .toLocaleString('ko-KR') ?? 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-gray-50">
       <ScrollView className="flex-1">
         {/* 헤더 */}
         <MainHeader
@@ -181,7 +181,7 @@ export default function AssetMainPage() {
           }}
         >
           <View className="py-3">
-            <Text>계좌 연결하기</Text>
+            <Text>Link Account</Text>
           </View>
         </Pressable>
 
@@ -199,7 +199,7 @@ export default function AssetMainPage() {
           }}
         >
           <View className="py-3">
-            <Text>카드 연결하기</Text>
+            <Text>Link Card</Text>
           </View>
         </Pressable>
       </SettingModal>

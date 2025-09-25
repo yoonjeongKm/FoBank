@@ -9,6 +9,7 @@ import type {
   TransactionHistoryProps,
   TransactionItem,
 } from './TransactionHistory.types';
+import IsError from '@/features/shared/components/ui/IsError';
 
 function TransactionHistory<T extends TransactionItem>({
   groupedBills,
@@ -40,6 +41,11 @@ function TransactionHistory<T extends TransactionItem>({
     }
     return (bill as AccountTransactionItem).displayName || '';
   };
+
+  // groupedBills가 비어있으면 로딩 표시
+  if (groupedBills.length === 0) {
+    return <IsError content={'No transactions found.'} />;
+  }
 
   return (
     <>

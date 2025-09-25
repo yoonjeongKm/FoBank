@@ -1,4 +1,5 @@
 import 'dayjs/locale/ko';
+
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
@@ -7,19 +8,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirmModal';
 import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
+import BankLogo from '@/features/asset/components/ui/BankLogo';
+import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
-import { useMyCardTxAndDetail } from '@/features/asset/hooks/useCardQuery';
-import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
-import { groupByDate } from '@/features/shared/utils/groupByDate';
-
+import { useMyCardList, useMyCardTxAndDetail } from '@/features/asset/hooks/useCardQuery';
+import type { GetMyCardListResponse } from '@/features/asset/types/card/myCard.response.dto';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import type {
   CardTransactionItem,
   TransactionGroup,
 } from '@/features/shared/components/ui/TransactionHistory/TransactionHistory.types';
-import BankLogo from '@/features/asset/components/ui/BankLogo';
-import IsError from '@/features/shared/components/ui/IsError';
-import IsLoading from '@/features/shared/components/ui/IsLoading';
+import queryClient from '@/features/shared/providers/QueryProvider';
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 interface MyCardDetailPageProps {
   cardNo: string;
@@ -30,6 +34,15 @@ type ModalType = 'NONE' | 'SETTING' | 'DETAIL' | 'DELETE' | 'PRIMARY';
 export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
   const [activeModal, setActiveModal] = useState<ModalType>('NONE');
+
+  const mainCardId = useAuthStore.getState().user?.primaryCardId;
+  const cachedCardList = queryClient.getQueryData<GetMyCardListResponse['data']>(
+    ASSET_QUERY_KEYS.CARD.LIST,
+  );
+
+  // 주카드, 현재 카드 정보 가져오기
+  const currentCard = useMyCardList({}).data?.cardList.find((card) => card.cardNo === cardNo);
+  const mainCard = cachedCardList?.cardList.find((card) => card.cardId === mainCardId);
 
   const { selectedMonth } = useCardHeaderNavigation({
     onPressMenu: () => setActiveModal('SETTING'),
@@ -44,11 +57,6 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
   const detailValue = data?.detail;
   const txList = data?.transactionList.cardTxntList ?? [];
   const totalBalance = data?.transactionList.totalCardTxntBalance ?? '0';
-
-  // Debug logs
-  console.log('AssetMyCardDetailPage - detailValue:', detailValue);
-  console.log('AssetMyCardDetailPage - cardIssuer:', detailValue?.cardIssuer);
-  console.log('AssetMyCardDetailPage - benefit:', detailValue?.benefit);
 
   const groupedBills: TransactionGroup<CardTransactionItem>[] = groupByDate(
     txList,
@@ -246,17 +254,18 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
       <SetPrimaryItemModal
         isVisible={activeModal === 'PRIMARY'}
         type="CARD"
+        cardId={currentCard?.cardId ?? -1}
         currentPrimary={{
-          acctNo: '9876-5432-1111-2222',
-          nick: 'Travel Card',
+          acctNo: mainCard?.cardNo || '',
+          nick: mainCard?.cardNick || '',
         }}
         targetItem={{
           acctNo: detailValue?.cardNo || '',
           nick: detailValue?.cardNick || '',
         }}
         onClose={() => setActiveModal('NONE')}
-        onConfirm={(cardNo) => {
-          console.log('Primary card updated:', cardNo);
+        onConfirm={(cardId) => {
+          console.log('Primary card updated:', cardId);
           setActiveModal('NONE');
         }}
       />
