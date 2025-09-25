@@ -10,7 +10,7 @@ import {
   updateMainCard,
 } from '@/features/asset/api/card.api';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
-import {
+import type {
   GetCardTransactionDetailRequest,
   GetCardTransactionListRequest,
   GetMyCardDetailRequest,
@@ -23,8 +23,6 @@ import type {
   GetMyCardDetailResponse,
   GetMyCardListResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
-import { GetMyAccountTransactionListRequest } from '@/features/asset/types/account/myAcct.request.dto';
-import { updateMainAccount } from '@/features/asset/api/asset.api';
 
 /**
  * 내 카드 리스트 캐싱
