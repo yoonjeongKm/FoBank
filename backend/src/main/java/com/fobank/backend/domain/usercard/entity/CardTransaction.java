@@ -54,6 +54,7 @@ public class CardTransaction {
 
     @NotNull
     @ColumnDefault("0")
+    @Builder.Default
     @Column(name = "card_bill_statements_status", nullable = false)
     private Boolean cardBillStatementsStatus = false;
 
