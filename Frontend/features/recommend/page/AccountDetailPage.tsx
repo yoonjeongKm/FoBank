@@ -1,22 +1,34 @@
 import React from 'react';
-import { Dimensions, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import BankLogo from '@/features/asset/components/ui/BankLogo';
+import InfoRow from '@/features/recommend/components/ui/InfoRow';
+import { accountQueryKeys } from '@/features/recommend/constants/prdQueryKeys';
+import { useAccountPrdDetail } from '@/features/recommend/hooks/usePrdAccountQuery';
+import type { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
+import type { GetAccountPrdListResponse } from '@/features/recommend/types/account/accountPrd.response.dto';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import BankLogo from '@/features/asset/components/ui/BankLogo';
-import InfoRow from '@/features/recommend/components/ui/InfoRow';
-import { useAccountPrdDetail } from '@/features/recommend/hooks/usePrdAccountQuery';
-
-import type { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
+import queryClient from '@/features/shared/providers/QueryProvider';
 
 export default function AccountDetailPage({ acctPrdId }: AccountPrdItemDetailProps) {
-  const { data, isLoading, isError } = useAccountPrdDetail(acctPrdId);
-  const { width } = Dimensions.get('screen');
+  const cachedAccountPrdList = queryClient.getQueryData<GetAccountPrdListResponse['data']>([
+    accountQueryKeys.ACCOUNT_PRD,
+  ]);
+  const acctUniqueNo = cachedAccountPrdList?.acctPrdList.find(
+    (prd) => prd.acctPrdId === acctPrdId,
+  )?.acctPrdUniqueNo;
+
+  const { data, isLoading, isError } = useAccountPrdDetail(acctUniqueNo ? acctUniqueNo : '');
 
   if (isLoading) {
     return (
       <DetailLayout buttonText="Loading..." onPress={() => {}}>
-        <IsLoading />
+        <SafeAreaView className={'flex-1 items-center justify-center'}>
+          <IsLoading />
+        </SafeAreaView>
       </DetailLayout>
     );
   }

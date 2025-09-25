@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
-import { useUpdatePrimaryAccount } from '@/features/asset/hooks/useAccountQuery';
+import { useUpdatePrimaryAccount as useUpdatePrimaryAccountHook } from '@/features/asset/hooks/useAccountQuery';
+import { useUpdatePrimaryCard as useUpdatePrimaryCardHook } from '@/features/asset/hooks/useCardQuery';
 
 type PrimaryType = 'ACCOUNT' | 'CARD';
 
@@ -26,8 +27,10 @@ interface SetPrimaryItemModalProps {
   onClose: () => void;
   /** 확인 핸들러 (추가 확장 가능성 위해 남겨둠) */
   onConfirm?: (id: number | null | undefined) => void;
-  /** ✅ 직접 넘겨주는 acctId */
+  /** ✅ 직접 넘겨주는 acctId (계좌용) */
   acctId?: number;
+  /** ✅ 직접 넘겨주는 cardId (카드용) */
+  cardId?: number;
 }
 
 /**
@@ -43,28 +46,33 @@ export default function SetPrimaryItemModal({
   onClose,
   onConfirm,
   acctId,
+  cardId,
 }: SetPrimaryItemModalProps) {
   const title = type === 'ACCOUNT' ? 'Set Primary Account' : 'Set Primary Card';
   const confirmText = 'Set Primary';
 
-  const updatePrimaryAccount = useUpdatePrimaryAccount(acctId ?? -1);
+  // 계좌용과 카드용 훅을 조건부로 사용
+  const updatePrimaryAccount = useUpdatePrimaryAccountHook(acctId ?? -1);
+  const updatePrimaryCard = useUpdatePrimaryCardHook(cardId ?? -1);
+
+  // 타입에 따라 적절한 뮤테이션 사용
+  const mutation = type === 'ACCOUNT' ? updatePrimaryAccount : updatePrimaryCard;
 
   // ✅ 상태 관리: 성공/실패 메시지 모달용
   const [resultStatus, setResultStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const handleConfirm = async () => {
-    if (type === 'ACCOUNT') {
-      try {
-        await updatePrimaryAccount.mutateAsync(); // acctId 기반 실행
-        setResultStatus('success');
-      } catch (error) {
-        setResultStatus('error');
-      }
+    try {
+      await mutation.mutateAsync(); // 타입에 따라 적절한 뮤테이션 실행
+      setResultStatus('success');
+    } catch (error) {
+      setResultStatus('error');
     }
 
-    // onConfirm prop이 있으면 실행 (카드 등 확장용)
+    // onConfirm prop이 있으면 실행 (확장용)
     if (onConfirm) {
-      onConfirm(acctId);
+      const id = type === 'ACCOUNT' ? acctId : cardId;
+      onConfirm(id);
     }
   };
 
@@ -118,7 +126,9 @@ export default function SetPrimaryItemModal({
         confirmText="OK"
         onConfirm={handleResultClose}
       >
-        <Text>Your primary account has been updated successfully.</Text>
+        <Text>
+          Your primary {type === 'ACCOUNT' ? 'account' : 'card'} has been updated successfully.
+        </Text>
       </AlertModal>
 
       {/* ✅ 실패 모달 */}
@@ -130,7 +140,9 @@ export default function SetPrimaryItemModal({
         confirmText="OK"
         onConfirm={handleResultClose}
       >
-        <Text>Failed to update primary account. Please try again.</Text>
+        <Text>
+          Failed to update primary {type === 'ACCOUNT' ? 'account' : 'card'}. Please try again.
+        </Text>
       </AlertModal>
     </>
   );

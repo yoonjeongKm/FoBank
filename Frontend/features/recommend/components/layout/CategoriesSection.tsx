@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-named-as-default
 import clsx from 'clsx';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useState } from 'react';

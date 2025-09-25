@@ -7,7 +7,6 @@ import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useAvailableAccountList, useLinkingAccount } from '@/features/asset/hooks/useAccountQuery';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
-import Section from '@/features/shared/components/layout/section/Section';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
@@ -27,7 +26,6 @@ export default function AssetMyAccountLinkPage() {
     : () =>
         linkingAccountMutation.mutate(undefined, {
           onSuccess: (res) => {
-            console.log('✅ 계좌 연결 성공', res);
             setIsSuccessModal(true);
           },
           onError: (err) => console.error('❌ 계좌 연결 실패', err),
@@ -66,7 +64,7 @@ export default function AssetMyAccountLinkPage() {
                     <MyAssetItem
                       image={<BankLogo url={account.bankLogoUrl} size={50} />}
                       title={account.acctPrdNmEn}
-                      amount={account.acctNo}
+                      amount={''}
                       className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
                     />
                   </Pressable>

@@ -5,6 +5,7 @@
  * - rate : 이율 필터링
  */
 export interface GetAccountPrdListRequest {
+  bankCode: string;
   page?: number;
   size?: number;
   rate?: string;

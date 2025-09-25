@@ -30,12 +30,6 @@ export default function AssetMyCardPage() {
   //  showAll 여부에 따라 앞 5개 또는 전체 리스트 반환
   const displayedCards = showAll ? (data?.cardList ?? []) : (data?.cardList ?? []).slice(0, 5);
 
-  // 이번 달 지출 총합 (mock: card.wthdAmount 라는 값이 있다고 가정)
-  const totalSpending = data?.cardList?.reduce(
-    (sum, card) => sum + (Number(card.monthlySpending) || 0),
-    0,
-  );
-
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
       <ScrollView className="p-4">
@@ -67,9 +61,6 @@ export default function AssetMyCardPage() {
               {/* 이번 달 총 지출 */}
               <View className="mb-2">
                 <Text className="text-customGray1 body-sm-medium">This Month’s Spending</Text>
-                <Text className="mt-1 text-gray-900 title-xl-bold">
-                  {totalSpending?.toLocaleString('ko-KR') ?? 0} KRW
-                </Text>
               </View>
 
               {/* 카드 리스트 */}
@@ -91,8 +82,8 @@ export default function AssetMyCardPage() {
                       />
                     }
                     title={card.cardNick}
-                    amount={`${Number(card.monthlySpending).toLocaleString('ko-KR')} KRW`}
                     className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                    amount={''}
                   />
                 </Pressable>
               ))}
@@ -124,7 +115,7 @@ export default function AssetMyCardPage() {
           style={{
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.08,
+            shadowOpacity: 0.05,
             shadowRadius: 6,
             elevation: 2,
           }}
