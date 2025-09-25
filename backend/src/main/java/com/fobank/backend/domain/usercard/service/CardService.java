@@ -90,7 +90,84 @@ public class CardService {
         return new LocalDateTime[]{ startDT, endDT };
     }
 
-    public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
+//    public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
+//        User user = userRepository.findById(userId)
+//                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+//        String userKey = user.getUserKey();
+//
+//        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+//                "inquireSignUpCreditCardList",
+//                ssafyOpenApiConfig,
+//                userKey
+//        );
+//
+//        Map<String, Object> apiRequest = new HashMap<>();
+//        apiRequest.put("Header", header);
+//
+//        Map<String, Object> apiResponse = ssafyWebClient.post()
+//                .uri(INQUIRE_CARD_LIST)
+//                .bodyValue(apiRequest)
+//                .retrieve()
+//                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+//                .block();
+//
+//        List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
+//
+//        if (recList == null || recList.isEmpty()) {
+//            throw new IllegalStateException("SSAFY API 에서 내 카드 목록 조회가 실패하였습니다.");
+//        }
+//
+//        List<String> existingCardNos = cardRepository.findCardNosByUserId(userId);
+//
+//        return recList.stream()
+//                .filter(rec -> !existingCardNos.contains((String) rec.get("cardNo")))
+//                .map(rec -> AvailableUserCardResponseDTO.builder()
+//                        .cardNo((String) rec.get("cardNo"))
+//                        .cvc((String) rec.get("cvc"))
+//                        .cardUniqueNo((String) rec.get("cardUniqueNo"))
+//                        .cardIssuerCode((String) rec.get("cardIssuerCode"))
+//                        .cardIssuerName((String) rec.get("cardIssuerName"))
+//                        .cardName((String) rec.get("cardName"))
+//                        .baselinePerformance((String) rec.get("baselinePerformance"))
+//                        .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
+//                        .cardDescription((String) rec.get("cardDescription"))
+//                        .cardExpiryDate((String) rec.get("cardExpiryDate"))
+//                        .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
+//                        .withdrawalDate((String) rec.get("withdrawalDate"))
+//                        .cardPrdImgUrl("")
+//                        .build())
+//                .toList();
+//    }
+
+    //    public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId){
+//        User user = userRepository.findById(userId)
+//                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+//        String userKey = user.getUserKey();
+//
+//        SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
+//                "inquireSignUpCreditCardList",
+//                ssafyOpenApiConfig,
+//                userKey
+//        );
+//
+//        Map<String, Object> apiRequest = new HashMap<>();
+//        apiRequest.put("Header", header);
+//
+//        Map<String, Object> apiResponse = ssafyWebClient.post()
+//                .uri(INQUIRE_CARD_LIST)
+//                .bodyValue(apiRequest)
+//                .retrieve()
+//                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+//                .block();
+//
+//        List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
+//
+//        if (recList == null || recList.isEmpty()) {
+//            throw new IllegalStateException("SSAFY API 에서 내 카드 목록 조회가 실패하였습니다.");
+//        }
+
+
+    public List<AvailableUserCardResponseDTO> getAvailableCards(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         String userKey = user.getUserKey();
@@ -112,31 +189,62 @@ public class CardService {
                 .block();
 
         List<Map<String, Object>> recList = (List<Map<String, Object>>) apiResponse.get("REC");
-
         if (recList == null || recList.isEmpty()) {
             throw new IllegalStateException("SSAFY API 에서 내 카드 목록 조회가 실패하였습니다.");
         }
 
         List<String> existingCardNos = cardRepository.findCardNosByUserId(userId);
 
-        return recList.stream()
-                .filter(rec -> !existingCardNos.contains((String) rec.get("cardNo")))
-                .map(rec -> AvailableUserCardResponseDTO.builder()
-                        .cardNo((String) rec.get("cardNo"))
-                        .cvc((String) rec.get("cvc"))
-                        .cardUniqueNo((String) rec.get("cardUniqueNo"))
-                        .cardIssuerCode((String) rec.get("cardIssuerCode"))
-                        .cardIssuerName((String) rec.get("cardIssuerName"))
-                        .cardName((String) rec.get("cardName"))
-                        .baselinePerformance((String) rec.get("baselinePerformance"))
-                        .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
-                        .cardDescription((String) rec.get("cardDescription"))
-                        .cardExpiryDate((String) rec.get("cardExpiryDate"))
-                        .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
-                        .withdrawalDate((String) rec.get("withdrawalDate"))
-                        .build())
+        List<Map<String, Object>> filteredRecs = new ArrayList<>();
+        Set<String> uniqueNos = new HashSet<>();
+        for (Map<String, Object> rec : recList) {
+            String cardNo = (String) rec.get("cardNo");
+            if (cardNo == null || existingCardNos.contains(cardNo)) {
+                continue;
+            }
+            filteredRecs.add(rec);
+
+            String cardUniqueNo = (String) rec.get("cardUniqueNo");
+            if (cardUniqueNo != null && !cardUniqueNo.isBlank()) {
+                uniqueNos.add(cardUniqueNo);
+            }
+        }
+
+        if (filteredRecs.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, String> imgByUniqueNo = cardProductRepository
+                .findByCardUniqueNoIn(uniqueNos)
+                .stream()
+                .collect(Collectors.toMap(
+                        CardProductRepository.CardProductImageView::getCardUniqueNo,
+                        v -> Optional.ofNullable(v.getCardPrdImgUrl()).orElse("")
+                ));
+
+        return filteredRecs.stream()
+                .map(rec -> {
+                    String cardUniqueNo = (String) rec.get("cardUniqueNo");
+                    String imgUrl = imgByUniqueNo.getOrDefault(cardUniqueNo, "");
+                    return AvailableUserCardResponseDTO.builder()
+                            .cardNo((String) rec.get("cardNo"))
+                            .cvc((String) rec.get("cvc"))
+                            .cardUniqueNo(cardUniqueNo)
+                            .cardIssuerCode((String) rec.get("cardIssuerCode"))
+                            .cardIssuerName((String) rec.get("cardIssuerName"))
+                            .cardName((String) rec.get("cardName"))
+                            .baselinePerformance((String) rec.get("baselinePerformance"))
+                            .maxBenefitLimit((String) rec.get("maxBenefitLimit"))
+                            .cardDescription((String) rec.get("cardDescription"))
+                            .cardExpiryDate((String) rec.get("cardExpiryDate"))
+                            .withdrawalAccountNo((String) rec.get("withdrawalAccountNo"))
+                            .withdrawalDate((String) rec.get("withdrawalDate"))
+                            .cardPrdImgUrl(imgUrl)
+                            .build();
+                })
                 .toList();
     }
+
 
     @Transactional
     public CardRegisterResponseDTO registerMyCards(Long userId, CardRegisterRequestDTO request){

@@ -12,6 +12,7 @@ public class AccountProductListItemDTO {
     private Long acctPrdId;
     private String acctPrdUniqueNo;
     private String acctPrdNm;
+    private String acctPrdNmEn;
     private String basisInterRate;
     private String maxInterRate;
     private BankListItemDTO bank;
