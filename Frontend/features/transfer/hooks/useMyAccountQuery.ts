@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { MyAccountDetailResponse } from "../types/acctdetail.response";
 import { getMyAccountDetail } from "../api/myacctdetail.api"
 import { MyAccountListResponse } from "../types/myacctlist.response";
-import { getMyAccountList } from "../api/myacctlist.api";
+import { getMyAccountList, MyList } from "../api/myacctlist.api";
 
 export const accountQueryKeys = {
   ACCOUNT: "account",
@@ -20,10 +20,10 @@ export function useMyAccountDetail(acctNo: string) {
   });
 }
 
-export function useMyAccountList(){
+export function useMyAccountList(params:MyList){
   return useQuery<MyAccountListResponse['data']>({
-    queryKey: [accountQueryKeys.ACCOUNT, accountQueryKeys.LIST],
-    queryFn: getMyAccountList,
+    queryKey: [accountQueryKeys.ACCOUNT, accountQueryKeys.LIST,params.excludeAcctNo],
+    queryFn: ()=>getMyAccountList(params),
     staleTime: 60 * 1000, 
 
   });
