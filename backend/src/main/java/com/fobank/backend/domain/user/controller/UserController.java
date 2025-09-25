@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@Tag(name = "User", description = "일반 사용자 관련 API")
+@Tag(name = "사용자 계정", description = "일반 사용자 관련 API")
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
