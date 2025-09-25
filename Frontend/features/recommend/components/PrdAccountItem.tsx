@@ -1,6 +1,8 @@
-import { AccountPrdItemProps } from '@/features/recommend/types/account/accountPrd.props';
-import { Pressable, View, Image, Text } from 'react-native';
 import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+
+import BankLogo from '@/features/asset/components/ui/BankLogo';
+import type { AccountPrdItemProps } from '@/features/recommend/types/account/accountPrd.props';
 
 export default function PrdAccountItem({
   acctPrdId, // id, UniqueNo 어떤게 맞는지
@@ -22,7 +24,7 @@ export default function PrdAccountItem({
     >
       <View className="flex flex-row items-center pr-2">
         <View className="flex-1 flex-row items-center gap-4">
-          <View>{bank.bankLogoUrl && <Image source={bank.bankLogoUrl} />}</View>
+          <View>{bank.bankLogoUrl && <BankLogo url={bank.bankLogoUrl} />}</View>
           <View className="flex items-start gap-1">
             <Text className={'title-lg-bold'}>{bank.bankNmEn}</Text>
             <Text className={'text-customGray1 body-sm-medium'}>{acctPrdNm}</Text>
