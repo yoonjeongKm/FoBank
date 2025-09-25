@@ -1,138 +1,175 @@
-import type { Href } from 'expo-router';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PinDisplay } from '@/features/shared/components/layout/PinDisplay';
-import { Keypad } from '../components/layout/KeyPad';
+import { useSignupStore } from '@/features/user/store/useSignupStore';
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { Keypad } from '@/features/shared/components/layout/KeyPad';
+import { useSignup } from '@/features/user/hooks/useAuth';
+import { loginPin } from '@/features/user/api/auth.api';
 
-/**
- * VerificationScreen
- * --------------------
- * 사용법:
- * 1. 인증이 필요한 곳에서 다음과 같이 호출
- *
- *    router.push({
- *      pathname: '/payment/VerificationPage',
- *      params: { successRoute: '/asset/my-account-link/MyAccountLinkPage' },
- *    });
- *
- * 2. 그러면 VerificationScreen이 실행되고,
- *    PIN 입력 성공 시 successRoute로 이동
- *
- * 3. successRoute를 넘기지 않으면 기본 '/' 로 이동
- */
 export default function VerificationScreen() {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [firstPin, setFirstPin] = useState('');
   const [pin, setPin] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
-  const [attempts, setAttempts] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const PIN = '111111'; // ✅ 현재 고정된 테스트용 PIN
   const LENGTH = 6;
-  const MAX_ATTEMPTS = 5;
 
- const { successRoute, successPayload } =
-    useLocalSearchParams<{ successRoute?: string; successPayload?: string }>();
+  // Zustand 상태
+  const tempKey = useAuthStore((s) => s.tempKey);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const setUserField = useSignupStore((s) => s.setUserField);
+  const buildSignupRequest = useSignupStore((s) => s.buildSignupRequest);
 
-  const safeDecode = (v?: string) => {
-    if (!v) return undefined;
-    try {
-      return decodeURIComponent(v);
-    } catch {
-      return v;
-    }
-  };
-  
-  // ✅ 숫자 버튼 입력
-  const onNumberPress = useCallback(
-    (d: string) => {
-      if (attempts >= MAX_ATTEMPTS) return pin; // 입력 차단
+  // 회원가입 mutation 훅
+  const { mutate: signup, isPending } = useSignup();
 
-      setPin((prev) => {
-        if (prev.length >= LENGTH) return prev;
-        return prev + d;
-      });
-    },
-    [attempts, pin],
-  );
+  // ✅ 쿼리 파라미터 읽기
+  const params = useLocalSearchParams<{ mode?: string }>();
 
-  // ✅ 백스페이스
-  const onBackspace = useCallback(() => {
-    setPin((p) => p.slice(0, -1));
+  // ✅ 현재 모드 결정 (쿼리 파라미터 > accessToken 여부)
+  const mode: 'signup' | 'login' =
+    params.mode === 'login'
+      ? 'login'
+      : params.mode === 'signup'
+        ? 'signup'
+        : accessToken
+          ? 'login'
+          : 'signup';
+
+  // 숫자 버튼 입력
+  const onNumberPress = useCallback((d: string) => {
+    setPin((prev) => (prev.length < LENGTH ? prev + d : prev));
   }, []);
 
-  // ✅ PIN이 6자리 되었을 때만 검증 요청 실행
-  useEffect(() => {
-    if (pin.length === LENGTH) {
-      if (pin === PIN) {
-        /**
-         * 🔐 TODO: API 연동 (PIN 검증)
-         * verifyPinAPI(pin)
-         *   .then(() => setIsVerified(true))
-         *   .catch(() => {
-         *     setError("Server verification failed");
-         *     setPin("");
-         *   });
-         */
-        setIsVerified(true);
-        setError(null);
-      } else {
-        setAttempts((prev) => prev + 1);
-        setError(`Incorrect PIN. Try again. (${attempts + 1}/${MAX_ATTEMPTS})`);
-        setPin('');
+  // 백스페이스
+  const onBackspace = useCallback(() => {
+    setPin((prev) => prev.slice(0, -1));
+  }, []);
 
-        /**
-         * 🚨 TODO: 5회 오류 이벤트 처리
-         * if (attempts + 1 === MAX_ATTEMPTS) {
-         *   lockAccountAPI();
-         *   setError("Too many failed attempts. Account locked.");
-         *   router.replace("/error/LockedPage");
-         * }
-         */
+  // 회원가입 실행
+  const handleSignup = useCallback(
+    (pinCode: string) => {
+      if (!tempKey) {
+        Alert.alert('오류', 'tempKey 없음 → 인증 과정 필요');
+        return;
       }
-    }
-  }, [pin, attempts]);
+      setUserField('pinCode', pinCode);
 
-  // ✅ 인증 성공 시 이동
-  useEffect(() => {
-    if (!isVerified) return;
+      const request = buildSignupRequest();
+      const finalRequest = { ...request, tempKey };
 
-    const route = safeDecode(successRoute) ?? '/';
-    const payloadStr = safeDecode(successPayload);
+      console.log('📤 회원가입 요청 DTO:', finalRequest);
 
-    let params: Record<string, string> | undefined;
-    if (payloadStr) {
+      signup(finalRequest, {
+        onSuccess: () => {
+          console.log('🎉 회원가입 & 자동 로그인 성공');
+          router.replace('/');
+        },
+        onError: (err) => {
+          console.error('❌ 회원가입 실패:', err);
+          Alert.alert('회원가입 실패', '회원가입 중 문제가 발생했습니다.');
+          setStep(1);
+          setFirstPin('');
+          setPin('');
+        },
+      });
+    },
+    [tempKey, signup, setUserField, buildSignupRequest],
+  );
+
+  // 로그인 실행
+  const handleLogin = useCallback(
+    async (pinCode: string) => {
       try {
-        params = JSON.parse(payloadStr);
-      } catch {
-        // payload 파싱 실패 시 그냥 무시하고 경로만 이동
+        const res = await loginPin(pinCode);
+        console.log('📥 로그인 응답:', res);
+
+        if (res.status === 200) {
+          if (
+            res.data.accessToken &&
+            res.data.refreshToken &&
+            res.data.user &&
+            typeof res.data.expiredIn === 'number' // ✅ 타입 가드
+          ) {
+            // 신규 로그인 → 토큰 저장
+            await setAuth(
+              res.data.accessToken,
+              res.data.refreshToken,
+              res.data.expiredIn,
+              res.data.user,
+            );
+            console.log('✅ 새로운 토큰 저장 완료');
+          } else {
+            // 기존 세션 → 토큰 없음
+            console.log('✅ 기존 세션 유지 (토큰 없음)');
+          }
+
+          router.replace('/');
+        } else {
+          Alert.alert('로그인 실패', res.message || 'PIN 코드가 올바르지 않습니다.');
+          setPin('');
+        }
+      } catch (err: any) {
+        console.error('❌ 로그인 실패:', err);
+        Alert.alert('로그인 실패', err.message || '다시 시도해주세요.');
+        setPin('');
+      }
+    },
+    [setAuth],
+  );
+
+  // PIN 입력 완료 시
+  useEffect(() => {
+    console.log('현재 모드:', mode, '입력된 pin:', pin);
+
+    if (pin.length === LENGTH) {
+      if (mode === 'signup') {
+        if (step === 1) {
+          setFirstPin(pin);
+          setPin('');
+          setStep(2);
+          setError(null);
+        } else {
+          if (pin === firstPin) {
+            handleSignup(pin);
+          } else {
+            setError('PIN does not match. Try again.');
+            setFirstPin('');
+            setPin('');
+            setStep(1);
+          }
+        }
+      } else {
+        handleLogin(pin);
       }
     }
-
-    if (params) {
-      router.replace({ pathname: route as any, params });
-    } else {
-      router.replace(route as any);
-    }
-  }, [isVerified, successRoute, successPayload]);
+  }, [pin, step, firstPin, handleSignup, handleLogin, mode]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#F5F7FB]">
-      {/* 상단 문구 + PIN 점 표시 */}
-      <View className="-translate-y-30 flex-1 items-center justify-center">
-        <PinDisplay title="Enter the Password" value={pin} />
-
-        {/* 에러 메시지 */}
+      <View className="flex-1 items-center justify-center">
+        <PinDisplay
+          title={
+            mode === 'signup'
+              ? step === 1
+                ? 'Set your PIN'
+                : 'Confirm your PIN'
+              : 'Enter your PIN'
+          }
+          value={pin}
+        />
         {error && <Text className="mt-4 text-errorColor">{error}</Text>}
       </View>
 
-      {/* 키패드 */}
       <Keypad
         onNumberPress={onNumberPress}
         onBackspace={onBackspace}
-        disabled={pin.length >= LENGTH || attempts >= MAX_ATTEMPTS}
+        disabled={pin.length >= LENGTH || isPending}
         className="shadow-[0px_-4px_16px_rgba(0,0,0,0.06)]"
       />
     </SafeAreaView>

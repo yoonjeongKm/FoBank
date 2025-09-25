@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import AssetLinkPage from '@/features/user/page/AssetLinkPage';
+//import AssetLinkPage from '@/features/user/page/AssetLinkPage';
 
 export default function UserLayout() {
   return (
@@ -54,6 +54,5 @@ export default function UserLayout() {
         }}
       />
     </Stack>
-
   );
 }
