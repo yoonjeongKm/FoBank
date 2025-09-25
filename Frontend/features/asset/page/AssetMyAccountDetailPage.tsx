@@ -132,9 +132,16 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
                 </Text>
               </View>
             </View>
-            <Pressable onPress={() => {}}>
+            <Pressable
+              onPress={() => {
+                router.push({
+                  pathname: '/transfer/TransferPage',
+                  params: { acctNo: String(detailValue.acctNo) },
+                });
+              }}
+            >
               <View className="rounded-md bg-primaryBlue1 px-4 py-2">
-                <Text className="text-white body-sm-medium">송금</Text>
+                <Text className="text-white body-sm-medium">Send</Text>
               </View>
             </Pressable>
           </View>

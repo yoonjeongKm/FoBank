@@ -32,15 +32,15 @@ type FinishParams = {
   toBankName?: string;
   toAcctNo?: string;
   fromBankCode?: string;
-  fromAcctNo?:string;
-  toBankCode?:string;
-  acctHolder?:string;
+  fromAcctNo?: string;
+  toBankCode?: string;
+  acctHolder?: string;
 
   // 하단 정보
-  fromAcctLabel?: string;   // '내 국민 계좌' 등
-  fromAcctLast4?: string;   // '0464'
-  memo?: string;            // 받는 계좌 표시
-  feeLabel?: string;        // '면제' 등
+  fromAcctLabel?: string; // '내 국민 계좌' 등
+  fromAcctLast4?: string; // '0464'
+  memo?: string; // 받는 계좌 표시
+  feeLabel?: string; // '면제' 등
 
   // 완료 후 이동 경로(선택)
   successRoute?: string;
@@ -58,17 +58,18 @@ export default function TransferFinishScreen() {
   const fromAcctLast4 = params.fromAcctLast4 ? `(${params.fromAcctLast4})` : '';
   const memo = params.memo ?? '—';
   const feeLabel = params.feeLabel ?? 'No fee';
-  
-  const amountNum      = useMemo(() => Number(params.acctTxntBalance ?? '0'), [params.acctTxntBalance]);
-  const fromBankCode   = params.fromBankCode ? String(params.fromBankCode) : '';
-  const fromAcctNo     = params.fromAcctNo ? String(params.fromAcctNo).replace(/\D/g, '') : '';
-  const toBankCode     = params.toBankCode ? String(params.toBankCode) : '';
-  const toAcctNo       = params.toAcctNo ? String(params.toAcctNo).replace(/\D/g, '') : '';
-  const acctHolder     = params.acctHolder ? String(params.acctHolder) : '';
-  
+
+  const amountNum = useMemo(() => Number(params.acctTxntBalance ?? '0'), [params.acctTxntBalance]);
+  const fromBankCode = params.fromBankCode ? String(params.fromBankCode) : '';
+  const fromAcctNo = params.fromAcctNo ? String(params.fromAcctNo).replace(/\D/g, '') : '';
+  const toBankCode = params.toBankCode ? String(params.toBankCode) : '';
+  const toAcctNo = params.toAcctNo ? String(params.toAcctNo).replace(/\D/g, '') : '';
+  const acctHolder = params.acctHolder ? String(params.acctHolder) : '';
+
   const req: TransferRequest | null = useMemo(() => {
     // 필수값 모두 체크
-    if (!amountNum || !fromBankCode || !fromAcctNo || !toBankCode || !toAcctNo || !acctHolder) return null;
+    if (!amountNum || !fromBankCode || !fromAcctNo || !toBankCode || !toAcctNo || !acctHolder)
+      return null;
     return {
       acctTxntBalance: amountNum,
       fromBankCode,
@@ -85,12 +86,12 @@ export default function TransferFinishScreen() {
 
   // 인증성공 후 이 페이지에 들어오면 1회 자동 송금
   useEffect(() => {
-    if (!req) return;               // 요청바디 준비 전
-    if (firedRef.current) return;   // 중복호출 방지
+    if (!req) return; // 요청바디 준비 전
+    if (firedRef.current) return; // 중복호출 방지
     firedRef.current = true;
     transfer(req);
   }, [req, transfer]);
-  
+
   const onConfirm = () => {
     if (error && req) {
       // 에러 시 재시도
@@ -105,7 +106,7 @@ export default function TransferFinishScreen() {
   };
 
   return (
-     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
       <DetailLayout
         buttonText={error ? 'Retry' : isPending ? 'Processing...' : 'Confirm'}
         onPress={onConfirm}
@@ -119,12 +120,14 @@ export default function TransferFinishScreen() {
         <View className="mt-8 items-center px-6">
           <Text className="title-xl-bold">To {toName}</Text>
           <Text className="mt-1 title-xl-bold">{prettyAmount} KRW</Text>
-          <Text className="mt-2 title-xl-bold">{error ? 'Transfer Failed' : 'Transfer completed'}</Text>
-          
+          <Text className="mt-2 title-xl-bold">
+            {error ? 'Transfer Failed' : 'Transfer completed'}
+          </Text>
+
           <View className="mt-4 flex-row items-center">
-            <Text className="body-xs-medium text-grayText">{toBankName}</Text>
+            <Text className="text-grayText body-xs-medium">{toBankName}</Text>
             <Text className="mx-2 text-grayText">·</Text>
-            <Text className="body-xs-medium text-grayText">{prettyAcct}</Text>
+            <Text className="text-grayText body-xs-medium">{prettyAcct}</Text>
           </View>
         </View>
 
@@ -140,18 +143,13 @@ export default function TransferFinishScreen() {
 }
 
 /** 한 줄 행 컴포넌트 */
-function Row({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-  isLast?: boolean;
-}) {
+function Row({ label, value }: { label: string; value: string; isLast?: boolean }) {
   return (
     <View className={`flex-row items-center justify-between py-4`}>
-      <Text className="body-sm-medium text-grayText">{label}</Text>
-      <Text className="body-sm-bold">{value}</Text>
+      <Text className="text-grayText body-sm-medium">{label}</Text>
+      <Text className="max-w-[200px] body-sm-bold" numberOfLines={1}>
+        {value}
+      </Text>
     </View>
   );
 }
