@@ -9,7 +9,6 @@ import java.util.List;
 @Getter
 @Builder
 public class CardRegisterResponseDTO {
-    private String primaryCardNo;
     private List<card> cardList;
 
     @Getter
