@@ -5,12 +5,12 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
+import RateFilter from '@/features/asset/components/ui/RateFilter';
 import { useAccountPrdList } from '@/features/recommend/hooks/usePrdAccountQuery';
 import type { AcctProduct } from '@/features/recommend/types/account/accountPrd.model';
 import type { GetAccountPrdListRequest } from '@/features/recommend/types/account/accountPrd.request.dto';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import RateFilter from '@/features/asset/components/ui/RateFilter';
 
 export default function AccountPrdListPage() {
   const [params, setParams] = useState<GetAccountPrdListRequest>({
@@ -26,7 +26,6 @@ export default function AccountPrdListPage() {
 
   const handleRateChange = useCallback((range: [number, number]) => {
     const rateParam = `${range[0]},${range[1]}`;
-    console.log('API rate param:', rateParam);
 
     setParams((prev) => ({
       ...prev,
@@ -48,7 +47,7 @@ export default function AccountPrdListPage() {
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-white">
       <Pressable className="items-end px-4 py-2" onPress={() => setShowFilters((prev) => !prev)}>
         <Ionicons
           name={showFilters ? 'close-outline' : 'options-outline'}
@@ -143,13 +142,13 @@ function AccountPrdItem({ account }: { account: AcctProduct }) {
             <View className="flex-row items-center gap-2">
               <View className="h-4 w-1 rounded-full bg-blue-500" />
               <Text className="text-sm font-bold text-gray-800">Maximum Rate</Text>
-              <Text className="text-sm text-gray-600">{account.maxInterRate}%</Text>
+              <Text className="text-sm text-gray-600">{account.maxInterRate}</Text>
             </View>
 
             <View className="flex-row items-center gap-2">
               <View className="h-4 w-1 rounded-full bg-blue-500" />
               <Text className="text-sm font-bold text-gray-800">Base Rate</Text>
-              <Text className="text-sm text-gray-600">{account.basisInterRate}%</Text>
+              <Text className="text-sm text-gray-600">{account.basisInterRate}</Text>
             </View>
           </View>
         </View>
