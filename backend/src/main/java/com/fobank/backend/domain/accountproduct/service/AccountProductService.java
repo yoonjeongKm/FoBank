@@ -144,6 +144,9 @@ public class AccountProductService {
        AccountProductSpecs.RateRange rateRange = parseRateRangeStrict(rateParam);
        List<String> bankCodes = parseBankCodesOrNull(bankCode);
 
+       // 3.5) bankCodes 존재 검증
+       validateBankCodesExist(bankCodes);
+
        // 4) 스펙 조립
         Specification<AccountProduct> spec = Specification.allOf(
                 AccountProductSpecs.createAvailTrue(),
@@ -263,6 +266,23 @@ public class AccountProductService {
             codes.add(code);
         }
         return codes.isEmpty() ? null : codes;
+    }
+
+    private void validateBankCodesExist(List<String> bankCodes) {
+        if(bankCodes == null || bankCodes.isEmpty()) return;
+
+        List<Bank> found = bankRepository.findByBankCodeIn(bankCodes);
+        Set<String> foundCodes = new HashSet<>();
+        for(Bank b : found) foundCodes.add(b.getBankCode());
+
+        List<String> notFoundCodes = new ArrayList<>();
+        for(String code : bankCodes) {
+            if (!foundCodes.contains(code)) notFoundCodes.add(code);
+        }
+
+        if(!notFoundCodes.isEmpty()){
+            throw new CustomException(ErrorCode.BANK_CODE_NOT_FOUND, "존재하지 않는 은행 코드: " + String.join(", ", notFoundCodes));
+        }
     }
 
 }
