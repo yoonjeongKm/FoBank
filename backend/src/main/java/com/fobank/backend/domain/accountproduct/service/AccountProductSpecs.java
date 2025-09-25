@@ -2,6 +2,7 @@ package com.fobank.backend.domain.accountproduct.service;
 
 
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
+import com.fobank.backend.domain.bank.entity.Bank;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -49,6 +50,17 @@ public final class AccountProductSpecs {
                 }
             }
             return cb.or(orPreds.toArray(new Predicate[0]));
+        };
+    }
+
+    public static Specification<AccountProduct> bankCodeIn(Collection<String> bankCodes) {
+        if (bankCodes == null || bankCodes.isEmpty()) return null;
+
+        return (root, query, cb) -> {
+            Join<AccountProduct, Bank> bank = root.join("bank"); // ManyToOne join
+            CriteriaBuilder.In<String> in = cb.in(bank.get("bankCode"));
+            for (String code : bankCodes) in.value(code);
+            return in;
         };
     }
 

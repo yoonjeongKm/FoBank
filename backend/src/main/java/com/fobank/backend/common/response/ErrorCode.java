@@ -40,6 +40,7 @@ public enum ErrorCode {
     MERCHANT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"가맹점을 찾을 수 없습니다."),
     CARD_TXNT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"거래 내역을 찾을 수 없습니다."),
     ACCOUNT_PRODUCT_NOT_FOUND(404, HttpStatus.NOT_FOUND, "계좌 상품을 찾을 수 없습니다."),
+    INVALID_BANK_CODE_FORMAT(400, HttpStatus.BAD_REQUEST, "은행 코드는 3자리 숫자여야 합니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),

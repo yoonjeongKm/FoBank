@@ -131,7 +131,7 @@ public class AccountProductService {
         }
     }
 
-   public AccountProductListResponseDTO getAccountProductList(Integer page, Integer size, String rateParam){
+   public AccountProductListResponseDTO getAccountProductList(Integer page, Integer size, String rateParam, String bankCode) {
 
         // 1) 페이지네이션 파라미터 검증
         if(page!= null && page < 1) throw new CustomException(ErrorCode.INVALID_PAGINATION, "페이지는 1 이상의 값이어야 합니다.");
@@ -142,11 +142,13 @@ public class AccountProductService {
 
        // 3) rate 범위 파싱 (예: "0,4" → min=0, max=4)
        AccountProductSpecs.RateRange rateRange = parseRateRangeStrict(rateParam);
+       List<String> bankCodes = parseBankCodesOrNull(bankCode);
 
-        // 4) 스펙 조립
+       // 4) 스펙 조립
         Specification<AccountProduct> spec = Specification.allOf(
                 AccountProductSpecs.createAvailTrue(),
-                AccountProductSpecs.rateIndexRangeFilter(rateRange)
+                AccountProductSpecs.rateIndexRangeFilter(rateRange),
+                AccountProductSpecs.bankCodeIn(bankCodes)
         );
 
         // 5) 페이징/전체 조회
@@ -164,6 +166,7 @@ public class AccountProductService {
                 .map(ap -> AccountProductListItemDTO.builder()
                         .acctPrdId(ap.getId())
                         .acctPrdNm(ap.getAcctPrdNm())
+                        .acctPrdNmEn(ap.getAcctPrdNmEn())
                         .basisInterRate(pct(ap.getBasisInterRate()))
                         .maxInterRate(pct(ap.getMaxInterRate()))
                         .acctPrdUniqueNo(ap.getAcctPrdUniqueNo())
@@ -243,6 +246,23 @@ public class AccountProductService {
         } catch (NumberFormatException e) {
             throw new CustomException(ErrorCode.INVALID_RATE_FORMAT, "금리는 정수여야합니다");
         }
+    }
+
+    private List<String> parseBankCodesOrNull(String bankParam) {
+        if (bankParam == null || bankParam.isBlank()) return null;
+
+        String[] toks = bankParam.split(",");
+        List<String> codes = new ArrayList<>(toks.length);
+        for (String t : toks) {
+            String code = t.trim();
+            if (code.isEmpty()) continue;
+            // 형식 검증: 3자리 숫자 (예: 001, 090, 999)
+            if (!code.matches("\\d{3}")) {
+                throw new CustomException(ErrorCode.INVALID_BANK_CODE_FORMAT);
+            }
+            codes.add(code);
+        }
+        return codes.isEmpty() ? null : codes;
     }
 
 }

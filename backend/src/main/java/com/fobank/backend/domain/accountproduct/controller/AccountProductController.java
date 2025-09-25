@@ -62,6 +62,7 @@ public class AccountProductController {
                     "  - 2: [2%, 3%)\n" +
                     "  - 3: 정확히 3.0%\n" +
                     "  - 4: 3.0% 초과\n" +
+                    "- bank: 은행 코드 필터 (콤마 구분, 예: '001,004,090'). 비워두면 필터 미적용.\n" +
                     "\n" +
                     "규칙:\n" +
                     "- page 또는 size 중 하나라도 null이면 **전체 목록**을 반환합니다.\n" +
@@ -77,9 +78,10 @@ public class AccountProductController {
     public ResponseEntity<ApiResponseDTO<AccountProductListResponseDTO>> list(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
-            @RequestParam(required = false) String rate
+            @RequestParam(required = false) String rate,
+            @RequestParam(required = false, name = "bankCode") String bankCode
     ){
-        AccountProductListResponseDTO data = accountProductService.getAccountProductList(page, size, rate);
+        AccountProductListResponseDTO data = accountProductService.getAccountProductList(page, size, rate, bankCode);
         ApiResponseDTO<AccountProductListResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_LIST_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }
