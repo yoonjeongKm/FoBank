@@ -15,9 +15,9 @@ export async function getPrdAccountList(params: GetAccountPrdListRequest) {
 }
 
 /** GET /api/my-account/products/{accountProductCode} 계좌 상품 상세 조회 (추천용) */
-export async function getPrdAccountDetail(acctPrdId: number) {
+export async function getPrdAccountDetail(acctUniqueNo: string) {
   const { data } = await axiosInstance.get<GetAccountPrdDetailResponse>(
-    `/api/account-products/${acctPrdId}`,
+    `/api/account-products/${acctUniqueNo}`,
   );
   return data.data;
 }

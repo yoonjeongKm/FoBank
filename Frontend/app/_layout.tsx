@@ -45,6 +45,7 @@ function RootNavigator() {
       <Stack.Screen name="recommend" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="payment" options={{ headerShown: false, title: '' }} />
       <Stack.Screen name="asset" options={{ headerShown: false, title: '' }} />
+      <Stack.Screen name="transfer" options={{ headerShown: true, title: '' }} />
     </Stack>
   );
 }

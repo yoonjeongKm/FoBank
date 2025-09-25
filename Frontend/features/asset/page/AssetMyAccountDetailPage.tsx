@@ -1,4 +1,5 @@
 import 'dayjs/locale/ko';
+
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ import {
   useMyAccountTransactionDetail,
   useMyAccountTxAndDetail,
 } from '@/features/asset/hooks/useAccountQuery';
-import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
+import type { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
@@ -25,6 +26,7 @@ import TransactionHistory from '@/features/shared/components/ui/TransactionHisto
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
+
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
 
 interface MyAccountDetailPageProps {
@@ -132,9 +134,16 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
                 </Text>
               </View>
             </View>
-            <Pressable onPress={() => {}}>
+            <Pressable
+              onPress={() => {
+                router.push({
+                  pathname: '/transfer/TransferPage',
+                  params: { acctNo: String(detailValue.acctNo) },
+                });
+              }}
+            >
               <View className="rounded-md bg-primaryBlue1 px-4 py-2">
-                <Text className="text-white body-sm-medium">송금</Text>
+                <Text className="text-white body-sm-medium">Send</Text>
               </View>
             </Pressable>
           </View>
@@ -142,7 +151,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
           {/* 금리 정보 */}
           <View className="mt-4 flex-row justify-between rounded-lg bg-gray-50 px-4 py-3">
             <Text className="text-gray-500">Interest Rate</Text>
-            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}%</Text>
+            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}</Text>
           </View>
         </View>
 
