@@ -63,6 +63,7 @@ public class CardProduct {
 
     @NotNull
     @ColumnDefault("1")
+    @Builder.Default
     @Column(name = "create_avail", nullable = false)
     private Boolean createAvail = false;
 
