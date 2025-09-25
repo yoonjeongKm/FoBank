@@ -28,6 +28,9 @@ import com.fobank.backend.domain.useraccount.entity.UserAccount;
 import com.fobank.backend.domain.useraccount.repository.UserAccountRepository;
 import com.fobank.backend.domain.usercard.repository.CardTransactionRepository;
 import com.fobank.backend.domain.usercard.repository.UserCardSpecs;
+import jakarta.persistence.LockTimeoutException;
+import jakarta.persistence.PessimisticLockException;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -423,9 +426,22 @@ User user = userRepository.findById(userId)
 
     @Transactional
     public CardPaymentResponseDTO createPayments(Long userId,CardPaymentRequestDTO request){
+
+        //결제 대상 카드에 비관적 락 설정
+        UserCard userCard;
+        try {
+            userCard = cardRepository.findByUser_UserIdAndCardNoForUpdate(userId, request.getCardNo())
+                    .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
+        } catch (LockTimeoutException | PessimisticLockException | CannotAcquireLockException e) {
+            // 락 타임아웃 / 획득 실패
+            throw new CustomException(ErrorCode.PAYMENT_CONCURRENTLY_IN_PROGRESS);
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         String userKey = user.getUserKey();
+
+        Merchant merchant = merchantRepository.findByMchtUniqueNo(Long.valueOf(request.getMchtUniqueNo()))
+                .orElseThrow(() -> new CustomException(ErrorCode.MERCHANT_NOT_FOUND));
 
         try{
             SsafyOpenApiHeader header = SsafyOpenApiUtil.buildHeader(
@@ -433,11 +449,6 @@ User user = userRepository.findById(userId)
                     ssafyOpenApiConfig,
                     userKey
             );
-
-            Merchant merchant = merchantRepository.findByMchtUniqueNo(Long.valueOf(request.getMchtUniqueNo()))
-                    .orElseThrow(() -> new CustomException(ErrorCode.MERCHANT_NOT_FOUND));
-
-
 
             Map<String, Object> apiRequest = new HashMap<>();
             apiRequest.put("Header", header);
@@ -471,13 +482,6 @@ User user = userRepository.findById(userId)
             String transactionDate = String.valueOf(rec.get("transactionDate"));
             String paymentBalance = String.valueOf(rec.get("paymentBalance"));
 
-
-
-            // 6) UserCard 조회
-            UserCard userCard = cardRepository.findByUser_UserIdAndCardNo(userId, request.getCardNo())
-                    .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND));
-
-            // 7) Category 조회
             Category category = categoryRepository.findByCtgCode(categoryCode)
                     .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
 

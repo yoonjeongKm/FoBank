@@ -1,9 +1,9 @@
 package com.fobank.backend.domain.usercard.repository;
 
 import com.fobank.backend.domain.usercard.entity.UserCard;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Query;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
@@ -31,5 +31,10 @@ public interface CardRepository extends JpaRepository<UserCard, Long>, JpaSpecif
 
     Optional<UserCard> findByUser_UserIdAndCardNo(Long userId, String cardNo);
 
-
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(@QueryHint(name="jakarta.persistence.lock.timeout", value="5000"))
+    @Query("select uc from UserCard uc " +
+            "where uc.user.userId = :userId and uc.cardNo = :cardNo")
+    Optional<UserCard> findByUser_UserIdAndCardNoForUpdate(@Param("userId") Long userId,
+                                                           @Param("cardNo") String cardNo);
 }
