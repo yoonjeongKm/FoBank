@@ -231,11 +231,6 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
             <Text>Link New Card</Text>
           </View>
         </Pressable>
-        <Pressable onPress={() => setActiveModal('DELETE')}>
-          <View className="py-3">
-            <Text>Unlink Card</Text>
-          </View>
-        </Pressable>
       </SettingModal>
 
       {/* Delete Modal */}
