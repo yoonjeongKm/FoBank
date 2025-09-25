@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import InfoRow from '@/features/recommend/components/ui/InfoRow';
-import { accountQueryKeys } from '@/features/recommend/constants/prdQueryKeys';
 import { useAccountPrdDetail } from '@/features/recommend/hooks/usePrdAccountQuery';
 import type { AccountPrdItemDetailProps } from '@/features/recommend/types/account/accountPrd.props';
 import type { GetAccountPrdListResponse } from '@/features/recommend/types/account/accountPrd.response.dto';
@@ -14,14 +13,31 @@ import IsLoading from '@/features/shared/components/ui/IsLoading';
 import queryClient from '@/features/shared/providers/QueryProvider';
 
 export default function AccountDetailPage({ acctPrdId }: AccountPrdItemDetailProps) {
-  const cachedAccountPrdList = queryClient.getQueryData<GetAccountPrdListResponse['data']>([
-    accountQueryKeys.ACCOUNT_PRD,
-  ]);
-  const acctUniqueNo = cachedAccountPrdList?.acctPrdList.find(
-    (prd) => prd.acctPrdId === acctPrdId,
-  )?.acctPrdUniqueNo;
+  // 모든 가능한 캐시 키에서 데이터를 찾기
+  const findAcctUniqueNo = () => {
+    const queryCache = queryClient.getQueryCache();
+    const queries = queryCache.findAll({
+      queryKey: ['account', 'list'],
+      exact: false,
+    });
 
-  const { data, isLoading, isError } = useAccountPrdDetail(acctUniqueNo ? acctUniqueNo : '');
+    // 모든 캐시된 계좌 목록 데이터에서 해당 acctPrdId 찾기
+    for (const query of queries) {
+      const data = query.state.data as GetAccountPrdListResponse['data'];
+      if (data?.acctPrdList) {
+        const foundAccount = data.acctPrdList.find((prd) => prd.acctPrdId === acctPrdId);
+        if (foundAccount) {
+          return foundAccount.acctPrdUniqueNo;
+        }
+      }
+    }
+
+    return null;
+  };
+
+  const acctUniqueNo = findAcctUniqueNo();
+
+  const { data, isLoading, isError } = useAccountPrdDetail(acctUniqueNo || '');
 
   if (isLoading) {
     return (
@@ -29,6 +45,19 @@ export default function AccountDetailPage({ acctPrdId }: AccountPrdItemDetailPro
         <SafeAreaView className={'flex-1 items-center justify-center'}>
           <IsLoading />
         </SafeAreaView>
+      </DetailLayout>
+    );
+  }
+
+  if (!acctUniqueNo) {
+    return (
+      <DetailLayout buttonText="Go Back" onPress={() => {}}>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-lg font-semibold text-gray-700">계좌 정보를 찾을 수 없습니다.</Text>
+          <Text className="mt-2 text-sm text-gray-500">
+            목록 페이지로 돌아가서 다시 시도해주세요.
+          </Text>
+        </View>
       </DetailLayout>
     );
   }
