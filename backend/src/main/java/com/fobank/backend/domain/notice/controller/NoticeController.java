@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "Notice", description = "공지사항 관련 API")
+@Tag(name = "공지", description = "공지사항 관련 API")
 @RestController
 @RequestMapping("/api/notice")
 @RequiredArgsConstructor
