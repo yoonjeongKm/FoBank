@@ -6,23 +6,31 @@ import FoFoPng from '@/features/shared/components/ui/FoFo/FoFo';
 import { useAuthStore } from '@/features/shared/store/authStore';
 
 export default function SplashPage() {
-  const { accessToken, isAuthenticated } = useAuthStore(); // 현재 토큰이 있는지 가져오기
+  const { accessToken, isAuthenticated, user } = useAuthStore();
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (accessToken && isAuthenticated) {
-        // 토큰이 있으면 비밀번호 입력 화면으로 이동
-        console.log('비밀번호', accessToken);
-        router.push('/payment/VerificationPage');
+      if (accessToken && isAuthenticated && user) {
+        // ✅ 이미 로그인 완료 상태 → 홈 화면으로
+        console.log('✅ 로그인 유지됨 → 홈으로 이동', { accessToken, user });
+        router.replace('/');
+      } else if (accessToken && isAuthenticated && !user) {
+        // ✅ 토큰은 있는데 유저 정보가 없음 → PIN 입력 필요
+        console.log('🔑 토큰 있음 but user 없음 → PIN 입력 화면 이동', {
+          accessToken,
+          isAuthenticated,
+          user,
+        });
+        router.replace('/user/PhoneAuthPage');
       } else {
-        // 토큰이 없으면 휴대폰 번호 인증 화면으로 이동
-        console.log('휴대폰 인증', accessToken);
-        router.push('/user/PhoneAuthPage');
+        // ✅ 아무것도 없음 → 휴대폰 인증부터
+        console.log('🚨 토큰 없음 → 휴대폰 인증으로 이동');
+        router.replace('/user/PhoneAuthPage');
       }
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [accessToken, isAuthenticated]);
+  }, [accessToken, isAuthenticated, user]);
 
   return (
     <SafeAreaView className="flex-1 items-center justify-center bg-white">

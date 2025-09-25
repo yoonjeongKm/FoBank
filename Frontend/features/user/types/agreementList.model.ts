@@ -5,17 +5,19 @@ export interface Agreement {
   agreedAt: string; // 동의 시각 (ISO8601)
 }
 
-// UI + 서버용 확장 타입 (AgreementResponseDTO + isAgreed/동의일시)
+// UI + 서버 확장 타입
 export interface AgreementItem extends Agreement {
-  agrmCode: string; // 약관 코드 (예: TERMS_001)
-  agrmContent: string; // 약관 전문
-  agrmType: string; // 약관 타입 (SERVICE, PRIVACY, MARKETING)
+  agrmCode: string; // 코드 (예: COMMON_01)
+  agrmType: string; // SERVICE, PRIVACY 등
   isRequired: boolean; // 필수 여부
+  title: string; // 약관 제목 (예: "서비스 이용약관")
+  content: string; // 약관 전문
+  prefix: string; // agrmCode에서 _ 앞부분 (예: COMMON, ASSET, TRANSFER)
 }
 
 // AgreementModal 컴포넌트 props 타입
 export interface AgreementListProps {
-  agreements: AgreementItem[]; // 약관 리스트
-  onChange: (id: number, value: boolean) => void; // 개별 항목 토글
-  onChangeAll: (value: boolean) => void; // 전체 동의 토글
+  agreements: AgreementItem[];
+  onChange: (id: number, value: boolean) => void;
+  onChangeAll: (value: boolean) => void;
 }

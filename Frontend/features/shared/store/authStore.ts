@@ -31,8 +31,8 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
 
-  /** tempKey (휴대폰 인증 후 발급되는 키) */
-  tempKey: string | null;
+  /** tempKey (휴대폰 인증 후 발급되는 키, 회원가입/로그인 최초 단계에서만 사용) */
+  tempKey?: string; // ✅ string | undefined
 
   // 유저 정보 변경 메서드
   setAuth: (
@@ -42,10 +42,7 @@ interface AuthState {
     user: User | null,
   ) => Promise<void>;
 
-  /*
-  * 로그아웃할 때 쓰는 메서드.
-    저장된 accessToken, refreshToken, user 정보를 전부 초기화.
-    역시 비동기 동작(Promise<void>).*/
+  /** 로그아웃 (토큰/유저/임시키 초기화) */
   clearAuth: () => Promise<void>;
 
   /** 휴대폰 인증 tempKey 저장 */
@@ -64,7 +61,7 @@ export const useAuthStore = create<AuthState>()(
       expiredAt: null,
       user: null,
       isAuthenticated: false,
-      tempKey: null,
+      tempKey: undefined,
 
       // 로그인 성공 시 상태 + AsyncStorage 저장
       setAuth: async (accessToken, refreshToken, expiredIn, user) => {
@@ -79,7 +76,7 @@ export const useAuthStore = create<AuthState>()(
           expiredIn,
           expiredAt,
           user,
-          isAuthenticated: true,
+          isAuthenticated: true, // ✅ 로그인 완료
         });
       },
 
@@ -95,7 +92,7 @@ export const useAuthStore = create<AuthState>()(
           expiredAt: null,
           user: null,
           isAuthenticated: false,
-          tempKey: null,
+          tempKey: undefined,
         });
       },
 
@@ -105,13 +102,14 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      // ✅ persisted state 복원 시 isAuthenticated 다시 계산
       partialize: (state) => ({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
         expiredIn: state.expiredIn,
         expiredAt: state.expiredAt,
         user: state.user,
-        isAuthenticated: state.isAuthenticated,
+        isAuthenticated: !!state.accessToken && !!state.user, // 여기 핵심!
         tempKey: state.tempKey,
       }),
     },

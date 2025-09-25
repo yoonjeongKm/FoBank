@@ -1,34 +1,31 @@
-import { TextInput, View, Text } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
+
+import { useSignupStore } from '@/features/user/store/useSignupStore';
 
 interface NameFormInputProps {
-  lastName: string;
-  middleName: string;
-  firstName: string;
-  onChangeLastName: (text: string) => void;
-  onChangeMiddleName: (text: string) => void;
-  onChangeFirstName: (text: string) => void;
-  onValidityChange?: (isValid: boolean) => void; // ✅ 부모로 유효성 전달
+  onValidityChange?: (isValid: boolean) => void; // 부모로 유효성 전달
   required?: boolean;
   errorMessage?: string;
 }
 
 export default function NameFormInput({
-                                        lastName,
-                                        middleName,
-                                        firstName,
-                                        onChangeLastName,
-                                        onChangeMiddleName,
-                                        onChangeFirstName,
-                                        onValidityChange,
-                                        required = false,
-                                        errorMessage,
-                                      }: NameFormInputProps) {
+  onValidityChange,
+  required = false,
+  errorMessage,
+}: NameFormInputProps) {
+  const { user, setUserField } = useSignupStore();
+
   const [touched, setTouched] = useState({
     last: false,
     middle: false,
     first: false,
   });
+
+  // 입력값 store에서 가져오기
+  const lastName = user.lastNm ?? '';
+  const middleName = user.middleNm ?? '';
+  const firstName = user.firstNm ?? '';
 
   const isEnglish = (value: string) => /^[a-zA-Z]*$/.test(value);
 
@@ -43,7 +40,7 @@ export default function NameFormInput({
   const middleNameError =
     middleName && !isEnglish(middleName) ? 'Only English letters are allowed.' : null;
 
-  // ✅ 모든 필드 유효성 체크
+  // 모든 필드 유효성 체크
   const isValid = !lastNameError && !firstNameError && !middleNameError;
 
   // 부모에 유효성 상태 전달
@@ -66,8 +63,8 @@ export default function NameFormInput({
           placeholder="Kim"
           placeholderTextColor="#8C8C8C"
           value={lastName}
-          onChangeText={onChangeLastName}
-          onBlur={() => setTouched((prev) => ({ ...prev, last: true }))} // ✅ 터치 상태 기록
+          onChangeText={(text) => setUserField('lastNm', text)} // store 업데이트
+          onBlur={() => setTouched((prev) => ({ ...prev, last: true }))}
         />
         {touched.last && lastNameError && (
           <Text className="mt-1 text-errorColor body-xxs-medium">{lastNameError}</Text>
@@ -87,7 +84,7 @@ export default function NameFormInput({
           placeholder="Marie"
           placeholderTextColor="#8C8C8C"
           value={middleName}
-          onChangeText={onChangeMiddleName}
+          onChangeText={(text) => setUserField('middleNm', text)} // store 업데이트
           onBlur={() => setTouched((prev) => ({ ...prev, middle: true }))}
         />
         {touched.middle && middleNameError && (
@@ -108,7 +105,7 @@ export default function NameFormInput({
           placeholder="Yuna"
           placeholderTextColor="#8C8C8C"
           value={firstName}
-          onChangeText={onChangeFirstName}
+          onChangeText={(text) => setUserField('firstNm', text)} // store 업데이트
           onBlur={() => setTouched((prev) => ({ ...prev, first: true }))}
         />
         {touched.first && firstNameError && (

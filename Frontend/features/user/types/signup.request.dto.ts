@@ -1,8 +1,13 @@
 // 약관 동의 타입
-export interface Agreement {
-  agrmId: number; // 약관 ID
-  isAgreed: boolean; // 동의 여부
-  agreedAt: string; // 동의 시각 (ISO8601)
+interface Agreement {
+  agrmId: number;
+  agrmCode: string;
+  agrmType: string;
+  title: string; // 동의 앞부분 (ex: 서비스 이용약관)
+  content: string; // 나머지 약관 전문
+  isRequired: boolean;
+  isAgreed: boolean;
+  agreedAt: string;
 }
 
 // 최종 회원가입 Request 타입 (flat 구조)

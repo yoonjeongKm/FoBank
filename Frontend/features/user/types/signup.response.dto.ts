@@ -4,12 +4,14 @@ export interface UserMaskedResponse {
   phoneNo: string;
   fullNm: string;
   firstNm: string;
-  middleNm?: string;
+  middleNm: string | null;
   lastNm: string;
   preferredLang: string;
   isActive: boolean;
   anonymized: boolean;
   isLocked: boolean;
+  primaryAcctId: number | null;
+  primaryCardId: number | null;
 }
 
 // 회원가입 응답 (SignupResponseDTO)
