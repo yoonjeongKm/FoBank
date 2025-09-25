@@ -1,4 +1,4 @@
-import { GetAccountPrdListRequest } from '@/features/recommend/types/account/accountPrd.request.dto';
+import type { GetAccountPrdListRequest } from '@/features/recommend/types/account/accountPrd.request.dto';
 
 /**
  * React Query에서 사용하는 쿼리 키 상수 (my-card 전용)
@@ -23,10 +23,12 @@ export const cardQueryKeys = {
 // accountQueryKeys.ts
 export const accountQueryKeys = {
   ACCOUNT: 'account', // 계좌 그룹 키
+  ACCOUNT_PRD: 'account-prd',
   ACCOUNT_LIST: (params: GetAccountPrdListRequest) => [
     'account',
     'list',
     params.rate,
+    params.bankCode,
     params.page,
     params.size,
   ],

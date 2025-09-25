@@ -14,7 +14,7 @@ export default function MyAssetItem({ image, title, amount, className }: MyAccou
       <View className="flex flex-row items-center gap-4">
         <View>{image}</View>
         <Text
-          className="max-w-[150px] text-black body-sm-bold"
+          className="max-w-[120px] text-black body-sm-bold"
           numberOfLines={1}
           ellipsizeMode="tail"
         >

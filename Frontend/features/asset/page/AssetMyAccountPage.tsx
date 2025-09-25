@@ -4,12 +4,10 @@ import React, { useLayoutEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
-import Section from '@/features/shared/components/layout/section/Section';
-import SettingModal from '@/features/shared/components/layout/SettingModal';
-import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
-
+import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
+import { useMyAccountList } from '@/features/asset/hooks/useAccountQuery';
+import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 
@@ -85,7 +83,7 @@ export default function AssetMyAccountPage() {
                   }
                 >
                   <MyAssetItem
-                    image={<BankLogo url={account.bank?.bankLogoUrl} size={50} />}
+                    image={<BankLogo url={account.bank?.bankLogoUrl} size={25} />}
                     title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
                     amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
                     className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
@@ -93,7 +91,6 @@ export default function AssetMyAccountPage() {
                 </Pressable>
               ))}
 
-              {/* Show More / Less button */}
               {accountSortList && accountSortList.length > 5 && (
                 <View className="mt-2 flex-1 items-center">
                   <Pressable

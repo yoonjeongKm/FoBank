@@ -151,7 +151,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
           {/* 금리 정보 */}
           <View className="mt-4 flex-row justify-between rounded-lg bg-gray-50 px-4 py-3">
             <Text className="text-gray-500">Interest Rate</Text>
-            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}%</Text>
+            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}</Text>
           </View>
         </View>
 
