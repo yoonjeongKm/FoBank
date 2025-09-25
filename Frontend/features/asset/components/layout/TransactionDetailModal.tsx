@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { useMyCardTransactionDetail } from '@/features/asset/hooks/useCardQuery';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
@@ -27,10 +28,30 @@ export default function TransactionDetailModal({
 }: TransactionDetailModalProps) {
   const [showLoading, setShowLoading] = useState(false);
 
+  // 카드 거래 상세 정보를 가져오기 위한 쿼리
+  const {
+    data: transactionDetail,
+    isLoading: isDetailLoading,
+    isError: isDetailError,
+  } = useMyCardTransactionDetail(
+    {
+      cardNo: selectedTxDetail?.cardNo || '',
+      transactionUniqueNo: selectedTxDetail?.cardTxntUniqueNo || '',
+    },
+    {
+      enabled: !!(
+        selectedTxDetail?.cardTxntUniqueNo &&
+        selectedTxDetail?.cardNo &&
+        type === 'card' &&
+        isVisible
+      ),
+    },
+  );
+
   useEffect(() => {
     let timer: number;
 
-    if (isLoading) {
+    if (isLoading || (type === 'card' && isDetailLoading)) {
       timer = setTimeout(() => setShowLoading(true), 1000);
     } else {
       setShowLoading(false);
@@ -39,11 +60,11 @@ export default function TransactionDetailModal({
     return () => {
       clearTimeout(timer);
     };
-  }, [isLoading]);
+  }, [isLoading, isDetailLoading, type]);
 
   if (!isVisible) return null;
 
-  if (showLoading) {
+  if (showLoading || (type === 'card' && isDetailLoading)) {
     return (
       <ModalBottom isVisible={isVisible} onClose={onClose} title="Loading Transaction Details">
         <IsLoading />
@@ -51,7 +72,7 @@ export default function TransactionDetailModal({
     );
   }
 
-  if (isError || !selectedTxDetail) {
+  if (isError || isDetailError || !selectedTxDetail) {
     return (
       <ModalBottom isVisible={isVisible} onClose={onClose} title="Transaction Details">
         <IsError />
@@ -60,6 +81,12 @@ export default function TransactionDetailModal({
   }
 
   const getDetailItems = () => {
+    // 디버깅을 위한 로그
+    console.log('TransactionDetailModal - selectedTxDetail:', selectedTxDetail);
+    console.log('TransactionDetailModal - ctgNmEn:', selectedTxDetail?.ctgNmEn);
+    console.log('TransactionDetailModal - transactionDetail:', transactionDetail);
+    console.log('TransactionDetailModal - cardTxntStatus:', transactionDetail?.cardTxntStatus);
+
     if (type === 'account') {
       return [
         {
@@ -92,20 +119,36 @@ export default function TransactionDetailModal({
     }
 
     if (type === 'card') {
+      // 상세 API에서 가져온 데이터가 있으면 사용, 없으면 기본 데이터 사용
+      const detailData = transactionDetail || selectedTxDetail;
+
       return [
         {
           label: 'Amount',
-          value: `${Number(selectedTxDetail.cardTxntBalance).toLocaleString('en-US')} KRW`,
+          value: `-${Number(detailData.cardTxntBalance).toLocaleString('en-US')} KRW`,
         },
-        { label: 'Status', value: selectedTxDetail.cardTxntStatus ? 'Success' : 'Failed' },
+        {
+          label: 'Status',
+          value:
+            detailData.cardTxntStatus !== undefined
+              ? detailData.cardTxntStatus
+                ? 'Success'
+                : 'Failed'
+              : '-',
+        },
         {
           label: 'Statement Reflected',
-          value: selectedTxDetail.cardBillStatementsStatus ? 'Completed' : 'Pending',
+          value:
+            detailData.cardBillStatementsStatus !== undefined
+              ? detailData.cardBillStatementsStatus
+                ? 'Completed'
+                : 'Pending'
+              : '-',
         },
-        { label: 'Category', value: selectedTxDetail.txntCtgNm },
+        { label: 'Category', value: detailData.ctgNmEn || detailData.txntCtgNm || '-' },
         {
           label: 'Date & Time',
-          value: dayjs(selectedTxDetail.cardTxntCreatedAt).format('YYYY-MM-DD HH:mm:ss'),
+          value: dayjs(detailData.cardTxntCreatedAt).format('YYYY-MM-DD HH:mm:ss'),
         },
       ];
     }
@@ -117,7 +160,7 @@ export default function TransactionDetailModal({
 
   const modalTitle =
     type === 'card'
-      ? (selectedTxDetail.merchant?.[0]?.mchtNm ?? 'Card Transaction')
+      ? (selectedTxDetail.mchtNm ?? selectedTxDetail.merchant?.[0]?.mchtNm ?? 'Card Transaction')
       : (selectedTxDetail.displayName ?? 'Account Transaction');
 
   return (

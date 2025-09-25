@@ -1,28 +1,31 @@
 import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
-import { dummyAccountList } from '@/features/asset/api/accountData.mock';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyAssetList } from '@/features/asset/hooks/useAccountQuery';
+import type { Accounts } from '@/features/asset/types/account/myAcct.model';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import { Accounts } from '@/features/asset/types/account/myAcct.model';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 // 더미 데이터 총액
-const totalBalance = dummyAccountList.totalBalance.toLocaleString('ko-KR');
 
 export default function AssetMainPage() {
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
-
+  const userName = useAuthStore.getState().user?.fullNm ?? 'User';
   const { data, isLoading, isError } = useMyAssetList({}, {});
+  const totalBalance =
+    data?.accounts.accounts
+      .map((a) => Number(a.acctBalance))
+      .reduce((sum, cur) => sum + cur, 0)
+      .toLocaleString('ko-KR') ?? 0;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
@@ -50,7 +53,7 @@ export default function AssetMainPage() {
               elevation: 2,
             }}
           >
-            <Text className="mb-2 text-gray-500 body-md-bold">Net Assets of Hong Gil-dong</Text>
+            <Text className="mb-2 text-gray-500 body-md-bold">{userName}</Text>
             <Text className="text-primaryBlue1 title-xl-bold">{totalBalance} KRW</Text>
           </View>
 
@@ -145,7 +148,7 @@ export default function AssetMainPage() {
                         />
                       }
                       title={card.cardNick}
-                      amount={card.wthdDate}
+                      amount={''}
                       className="ml-2"
                     />
                   </Pressable>

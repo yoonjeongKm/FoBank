@@ -48,12 +48,14 @@ export interface merchant {
  * benefit : 카드 혜택
  * - benefitCtgId : 카드 혜택 카테고리 ID
  * - benefitCtgNm : 카드 혜택 카테고리 이름
+ * - benefitCtgNmEn : 카드 혜택 카테고리 영문 이름
  * - benefitDscrpt : 혜택 설명
  * - dscntRate : 할인율
  */
 export interface benefit {
   benefitCtgId: string;
   benefitCtgNm: string;
+  benefitCtgNmEn: string;
   benefitDscrpt: string;
   dscntRate: string;
 }

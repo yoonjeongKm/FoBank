@@ -29,16 +29,18 @@ import type {
   GetMyAccountTransactionListResponse,
 } from '@/features/asset/types/account/myAcct.response.dto';
 import type { GetMyCardListRequest } from '@/features/asset/types/card/myCard.request.dto';
-
 /** 자산(계좌+카드) 한번에 가져오면서 개별 키에도 캐시 저장 */
+import { useAuthStore } from '@/features/shared/store/authStore';
+
 export function useMyAssetList(
   accountParams: GetMyAccountListRequest,
   cardParams: GetMyCardListRequest,
 ) {
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   const query = useQuery({
-    queryKey: [...ASSET_QUERY_KEYS.MY_ASSET_LIST, accountParams, cardParams],
+    queryKey: [...ASSET_QUERY_KEYS.MY_ASSET_LIST, user?.phoneNo ?? null],
     queryFn: async () => {
       const [accountRes, cardRes] = await Promise.all([
         getMyAccountList(accountParams),
@@ -46,18 +48,21 @@ export function useMyAssetList(
       ]);
       return { accounts: accountRes, cards: cardRes };
     },
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   useEffect(() => {
     if (!query.data) return;
-    // 계좌 리스트를 단일 키에도 저장 (파라미터 없는 단일 키 정책)
-    queryClient.setQueryData<GetMyAccountListResponse['data']>(
-      [...ASSET_QUERY_KEYS.ACCOUNT.LIST],
+    queryClient.setQueryData(
+      [...ASSET_QUERY_KEYS.ACCOUNT.LIST, user?.phoneNo ?? null],
       query.data.accounts,
     );
-    // 카드 리스트도 동일
-    queryClient.setQueryData([...ASSET_QUERY_KEYS.CARD.LIST], query.data.cards);
-  }, [query.data, queryClient]);
+    queryClient.setQueryData(
+      [...ASSET_QUERY_KEYS.CARD.LIST, user?.phoneNo ?? null],
+      query.data.cards,
+    );
+  }, [query.data, queryClient, user?.phoneNo]);
 
   return query;
 }

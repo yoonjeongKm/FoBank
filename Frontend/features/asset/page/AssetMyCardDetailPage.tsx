@@ -1,58 +1,109 @@
 import 'dayjs/locale/ko';
-
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { cardTxntList } from '@/features/asset/api/cardBillList.mock';
-import { mockCardDetail } from '@/features/asset/api/cardDetail.mock';
 import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirmModal';
 import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
 import TransactionDetailModal from '@/features/asset/components/layout/TransactionDetailModal';
 import { useCardHeaderNavigation } from '@/features/asset/hooks/useCardMonthNavigation';
-import type { GetCardTransactionDetailResponse } from '@/features/asset/types/card/myCard.response.dto';
-import SettingModal from '@/features/shared/components/layout/SettingModal';
+import { useMyCardTxAndDetail } from '@/features/asset/hooks/useCardQuery';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
+import SettingModal from '@/features/shared/components/layout/SettingModal';
+import type {
+  CardTransactionItem,
+  TransactionGroup,
+} from '@/features/shared/components/ui/TransactionHistory/TransactionHistory.types';
+import BankLogo from '@/features/asset/components/ui/BankLogo';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+
 interface MyCardDetailPageProps {
-  id: string;
+  cardNo: string;
 }
 
-// 열 수 있는 모달 종류
 type ModalType = 'NONE' | 'SETTING' | 'DETAIL' | 'DELETE' | 'PRIMARY';
 
-export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
+export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
   const [activeModal, setActiveModal] = useState<ModalType>('NONE');
 
-  useCardHeaderNavigation({
+  const { selectedMonth } = useCardHeaderNavigation({
     onPressMenu: () => setActiveModal('SETTING'),
   });
+  const startDate = selectedMonth.startOf('month').format('YYYYMMDD');
+  const endDate = selectedMonth.endOf('month').format('YYYYMMDD');
 
-  const billList = cardTxntList;
-  const groupedBills = groupByDate(billList);
+  const { data, isLoading, isError } = useMyCardTxAndDetail(
+    { cardNo },
+    { cardNo, startDate, endDate },
+  );
+  const detailValue = data?.detail;
+  const txList = data?.transactionList.cardTxntList ?? [];
+  const totalBalance = data?.transactionList.totalCardTxntBalance ?? '0';
 
-  const handlePressItem = (tx: GetCardTransactionDetailResponse['data']) => {
+  // Debug logs
+  console.log('AssetMyCardDetailPage - detailValue:', detailValue);
+  console.log('AssetMyCardDetailPage - cardIssuer:', detailValue?.cardIssuer);
+  console.log('AssetMyCardDetailPage - benefit:', detailValue?.benefit);
+
+  const groupedBills: TransactionGroup<CardTransactionItem>[] = groupByDate(
+    txList,
+    'cardTxntCreatedAt',
+  ).map((group) => ({
+    date: group.date,
+    list: group.list.map((item) => ({
+      cardTxntUniqueNo: item.cardTxntUniqueNo,
+      cardTxntBalance: item.cardTxntBalance,
+      cardTxntCreatedAt: item.cardTxntCreatedAt,
+      ctgNmEn: item.ctgNmEn,
+      mchtNm: item.mchtNm,
+      cardTxntStatus: false,
+      cardBillStatementsStatus: false,
+    })),
+  }));
+
+  const handlePressItem = (tx: CardTransactionItem) => {
+    // Debug logs
+    console.log('AssetMyCardDetailPage - handlePressItem tx:', tx);
+    console.log('AssetMyCardDetailPage - tx.ctgNmEn:', tx.ctgNmEn);
+
     setSelectedTxDetail({
+      cardNo: cardNo,
       cardTxntUniqueNo: tx.cardTxntUniqueNo,
       cardTxntBalance: tx.cardTxntBalance,
+      cardTxntCreatedAt: tx.cardTxntCreatedAt,
       cardTxntStatus: tx.cardTxntStatus,
       cardBillStatementsStatus: tx.cardBillStatementsStatus,
-      cardTxntCreatedAt: tx.cardTxntCreatedAt,
-      txntCtgNm: tx.txntCtgNm,
-      merchant: tx.merchant,
+      ctgNmEn: tx.ctgNmEn,
+      mchtNm: tx.mchtNm,
     });
     setActiveModal('DETAIL');
   };
 
-  const { data } = mockCardDetail;
+  if (isLoading) {
+    return (
+      <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
+        <IsLoading />
+      </SafeAreaView>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
+        <IsError />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
       <ScrollView className="p-4">
-        {/* 카드 기본 정보 */}
+        {/* Card Basic Info */}
         <View
           className="mb-6 rounded-3xl bg-white p-6"
           style={{
@@ -63,20 +114,18 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
             elevation: 2,
           }}
         >
+          {/* Card Info Header */}
           <View className="flex flex-row items-center justify-between">
-            {/* 카드 텍스트 정보 */}
             <View className="flex gap-2">
-              <Text className="text-customGray1 body-md-regular">{data.cardNick}</Text>
+              <Text className="text-customGray1 body-md-regular">{detailValue?.cardNick}</Text>
               <Text className="text-gray-900 title-xl-bold">
-                {(123456).toLocaleString('ko-KR')} KRW
+                -{Number(totalBalance).toLocaleString('en-US')} KRW
               </Text>
-              <Text className="text-customGray1 body-sm-regular">{data.cardNo}</Text>
             </View>
 
-            {/* 카드 이미지 */}
-            {data.cardPrdImgUrl ? (
+            {detailValue?.cardPrdImgUrl ? (
               <Image
-                source={data.cardPrdImgUrl}
+                source={{ uri: detailValue?.cardPrdImgUrl }}
                 style={{ width: 70, height: 110, resizeMode: 'contain' }}
               />
             ) : (
@@ -85,9 +134,47 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
               </View>
             )}
           </View>
+
+          {/* Card Issuer Info */}
+          {detailValue?.cardIssuer && (
+            <View className="flex flex-row">
+              <View className="mb-2 flex flex-row items-center gap-2">
+                {detailValue.cardIssuer.cardIssuerLogoUrl && (
+                  <BankLogo url={detailValue?.cardIssuer?.cardIssuerLogoUrl.toString()} size={23} />
+                )}
+                <Text className="font-medium text-gray-600">
+                  {detailValue.cardIssuer.cardIssuerNmEn || 'Unknown Issuer'}
+                </Text>
+              </View>
+              <Text className="text-gray-600 body-sm-regular"> ({detailValue?.cardNo})</Text>
+            </View>
+          )}
+
+          {/* Card Benefits */}
+          {detailValue?.benefit && detailValue.benefit.length > 0 && (
+            <View className="border-t border-gray-100 pt-4">
+              <Text className="mb-3 font-semibold text-gray-700">Card Benefits</Text>
+              <View className="flex flex-row flex-wrap gap-2">
+                {detailValue.benefit.map((benefit, index) => (
+                  <View
+                    key={index}
+                    className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2"
+                  >
+                    <Text className="text-sm font-medium text-blue-800">
+                      {benefit.benefitCtgNmEn || benefit.benefitCtgNm}
+                    </Text>
+                    <Text className="text-xs text-blue-600">{benefit.dscntRate}% Discount</Text>
+                    {benefit.benefitDscrpt && (
+                      <Text className="mt-1 text-xs text-blue-500">{benefit.benefitDscrpt}</Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
         </View>
 
-        {/* 거래 내역 */}
+        {/* Transaction History */}
         <View
           className="mb-6 rounded-3xl bg-white p-4"
           style={{
@@ -98,7 +185,9 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
             elevation: 2,
           }}
         >
-          <Text className="mb-4 text-lg font-bold text-gray-900">This Month's Card Spending</Text>
+          <Text className="mb-4 text-lg font-bold text-gray-900">
+            This Month&#39;s Card Spending
+          </Text>
           <TransactionHistory
             groupedBills={groupedBills}
             type="card"
@@ -107,7 +196,7 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         </View>
       </ScrollView>
 
-      {/* 거래 상세 모달 */}
+      {/* Transaction Detail Modal */}
       <TransactionDetailModal
         isVisible={activeModal === 'DETAIL'}
         onClose={() => setActiveModal('NONE')}
@@ -115,7 +204,7 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         selectedTxDetail={selectedTxDetail}
       />
 
-      {/* 설정 모달 */}
+      {/* Settings Modal */}
       <SettingModal
         isVisible={activeModal === 'SETTING'}
         onClose={() => setActiveModal('NONE')}
@@ -149,16 +238,16 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
         </Pressable>
       </SettingModal>
 
-      {/* 해지 모달 */}
+      {/* Delete Modal */}
       <DeleteConfirmModal
         isVisible={activeModal === 'DELETE'}
         type="CARD"
-        id={data.cardNo}
-        name={data.cardNick}
+        acctNo={detailValue?.cardNo || '0'}
+        name={detailValue?.cardNick}
         onClose={() => setActiveModal('NONE')}
       />
 
-      {/* 주카드 설정 모달 */}
+      {/* Set Primary Card Modal */}
       <SetPrimaryItemModal
         isVisible={activeModal === 'PRIMARY'}
         type="CARD"
@@ -167,12 +256,12 @@ export default function MyCardDetailPage({ id }: MyCardDetailPageProps) {
           nick: 'Travel Card',
         }}
         targetItem={{
-          acctNo: data.cardNo,
-          nick: data.cardNick,
+          acctNo: detailValue?.cardNo || '',
+          nick: detailValue?.cardNick || '',
         }}
         onClose={() => setActiveModal('NONE')}
         onConfirm={(cardNo) => {
-          console.log('주카드 변경 완료:', cardNo);
+          console.log('Primary card updated:', cardNo);
           setActiveModal('NONE');
         }}
       />

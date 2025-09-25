@@ -36,7 +36,7 @@ function TransactionHistory<T extends TransactionItem>({
   const getMerchantName = (bill: TransactionItem): string => {
     if (type === 'card') {
       const cardBill = bill as CardTransactionItem;
-      return cardBill.merchant?.[0]?.mchtNm || '';
+      return cardBill.mchtNm || '';
     }
     return (bill as AccountTransactionItem).displayName || '';
   };
@@ -85,7 +85,7 @@ function TransactionHistory<T extends TransactionItem>({
                   </View>
                   <View>
                     <Text className="body-sm-medium">
-                      {Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
+                      -{Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
                     </Text>
                     {type === 'account' && (bill as AccountTransactionItem).balanceAfter && (
                       <Text className="text-customGray1 body-xs-regular">

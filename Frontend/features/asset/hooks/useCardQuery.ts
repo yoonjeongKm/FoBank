@@ -19,6 +19,7 @@ import type {
   GetMyCardDetailResponse,
   GetMyCardListResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
+import { GetMyAccountTransactionListRequest } from '@/features/asset/types/account/myAcct.request.dto';
 
 /**
  * 내 카드 리스트 캐싱
@@ -44,7 +45,7 @@ export function useMyCardDetail(cardNo: GetMyCardDetailRequest) {
  * 카드 사용 내역 목록 캐싱 훅
  */
 export function useMyCardTransactionList(params: GetCardTransactionListRequest) {
-  return useQuery<GetCardTransactionListResponse['data']>({
+  return useQuery<GetMyCardTransactionListResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.CARD.TRANSACTIONS(params.cardNo),
     queryFn: () => getMyCardTransactionList(params),
   });
@@ -53,9 +54,38 @@ export function useMyCardTransactionList(params: GetCardTransactionListRequest) 
 /**
  * 카드 사용 내역 상세 조회 캐싱 훅
  */
-export function useMyCardTransactionDetail(params: GetCardTransactionDetailRequest) {
-  return useQuery<GetCardTransactionDetailResponse['data']>({
+export function useMyCardTransactionDetail(
+  params: GetMyCardTransactionDetailRequest,
+  options?: { enabled?: boolean }
+) {
+  return useQuery<GetMyCardTransactionDetailResponse['data']>({
     queryKey: ASSET_QUERY_KEYS.CARD.TRANSACTION_DETAIL(params.cardNo, params.transactionUniqueNo),
     queryFn: () => getMyCardTransactionDetail(params),
+    enabled: options?.enabled ?? true,
+  });
+}
+
+/**
+ * 카드 상세, 카드 거래내역
+ */
+export function useMyCardTxAndDetail(
+  detailParams: GetMyCardDetailRequest,
+  transactionListParams: GetCardTransactionListRequest,
+) {
+  return useQuery({
+    queryKey: [
+      'my-card-tx-and-detail',
+      detailParams.cardNo,
+      transactionListParams.cardNo,
+      transactionListParams.startDate,
+      transactionListParams.endDate,
+    ],
+    queryFn: async () => {
+      const [detailRes, transactionListRes] = await Promise.all([
+        getMyCardDetail(detailParams),
+        getMyCardTransactionList(transactionListParams),
+      ]);
+      return { detail: detailRes, transactionList: transactionListRes };
+    },
   });
 }

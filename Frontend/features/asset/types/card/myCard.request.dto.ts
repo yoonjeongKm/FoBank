@@ -30,6 +30,8 @@ export interface GetMyCardDetailRequest {
  */
 export interface GetCardTransactionListRequest {
   cardNo: string;
+  startDate: string;
+  endDate: string;
 }
 
 /**
