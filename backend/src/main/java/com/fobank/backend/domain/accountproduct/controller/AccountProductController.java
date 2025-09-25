@@ -9,7 +9,6 @@ import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDT
 import com.fobank.backend.domain.accountproduct.service.AccountProductQueryService;
 import com.fobank.backend.domain.accountproduct.service.AccountProductService;
 import io.swagger.v3.oas.annotations.*;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -92,12 +91,12 @@ public class AccountProductController {
             summary = "계좌 상품 상세 조회",
             description = "특정 계좌 상품의 상세 정보를 조회합니다."
     )
-    @GetMapping("/{acctPrdId}")
+    @GetMapping("/{acctPrdUniqueNo}")
     public ResponseEntity<ApiResponseDTO<AccountProductDetailResponseDTO>> detail(
-            @PathVariable Long acctPrdId
+            @PathVariable String acctPrdUniqueNo
     ){
 
-        AccountProductDetailResponseDTO data = accountProductQueryService.getAccountProductDetail(acctPrdId);
+        AccountProductDetailResponseDTO data = accountProductQueryService.getAccountProductDetail(acctPrdUniqueNo);
         ApiResponseDTO<AccountProductDetailResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_DETAIL_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }

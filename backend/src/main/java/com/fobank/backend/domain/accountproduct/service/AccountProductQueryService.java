@@ -91,9 +91,9 @@ public class AccountProductQueryService {
                 .build();
     }
 
-    public AccountProductDetailResponseDTO getAccountProductDetail(Long acctPrdId) {
+    public AccountProductDetailResponseDTO getAccountProductDetail(String acctPrdId) {
         // 1) 상품 조회
-        AccountProduct ap = accountProductRepository.findById(acctPrdId)
+        AccountProduct ap = accountProductRepository.findByAcctPrdUniqueNo(acctPrdId)
                 .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_PRODUCT_NOT_FOUND));
 
         // 2) DTO 변환 및 반환
