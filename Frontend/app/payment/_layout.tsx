@@ -31,6 +31,13 @@ export default function PaymentLayout() {
           title: '[id] 화면',
         }}
       />
+      <Stack.Screen
+        name="QrPage"
+        options={{
+          headerShown: false,
+          title: 'QR 홈 화면',
+        }}
+      />
     </Stack>
   );
 }

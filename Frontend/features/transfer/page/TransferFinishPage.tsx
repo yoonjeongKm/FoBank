@@ -2,49 +2,14 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
-
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { CheckCircle } from '../../qr/components/CheckCircle';
 import { useTransfer } from '../hooks/useTransferQuery';
 import { TransferRequest } from '../types/transfer.request';
+import { FinishParams } from '../constants/typestorage';
+import { formatAcctNo, formatDT, formatKRW } from '../constants/commonfunction';
+import { Row } from '../components/Row';
 
-const formatKRW = (raw?: string) => {
-  if (!raw) return '0';
-  const onlyDigits = String(raw).replace(/\D/g, '');
-  const normalized = onlyDigits.replace(/^0+/, '') || '0';
-  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-};
-
-const formatAcctNo = (raw?: string) => {
-  if (!raw) return '';
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 15) {
-    // 예: 942902-00-5345258 형태
-    return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
-  }
-  // 4자리마다 하이픈
-  return digits.replace(/(\d{4})(?=\d)/g, '$1-');
-};
-
-type FinishParams = {
-  acctTxntBalance?: string;
-  toName?: string;
-  toBankName?: string;
-  toAcctNo?: string;
-  fromBankCode?: string;
-  fromAcctNo?: string;
-  toBankCode?: string;
-  acctHolder?: string;
-
-  // 하단 정보
-  fromAcctLabel?: string; // '내 국민 계좌' 등
-  fromAcctLast4?: string; // '0464'
-  memo?: string; // 받는 계좌 표시
-  feeLabel?: string; // '면제' 등
-
-  // 완료 후 이동 경로(선택)
-  successRoute?: string;
-};
 
 export default function TransferFinishScreen() {
   const params = useLocalSearchParams<Partial<FinishParams>>();
@@ -105,6 +70,12 @@ export default function TransferFinishScreen() {
     else router.replace('/');
   };
 
+  const paidAtText = useMemo(() => {
+  if (isPending) return 'Processing...';
+  return data?.acctTxntCreatedAt ? formatDT(data.acctTxntCreatedAt) : '-';
+}, [isPending, data?.acctTxntCreatedAt]);
+
+
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
       <DetailLayout
@@ -135,6 +106,7 @@ export default function TransferFinishScreen() {
         <View className="mt-10 px-6">
           <Row label="From Account" value={`${fromAcctLabel} ${fromAcctLast4}`} />
           <Row label="Sender Name" value={memo} />
+          <Row label="Transfer Date/Time" value={paidAtText} />
           <Row label="Transfer Fee" value={feeLabel} isLast />
         </View>
       </DetailLayout>
@@ -142,14 +114,3 @@ export default function TransferFinishScreen() {
   );
 }
 
-/** 한 줄 행 컴포넌트 */
-function Row({ label, value }: { label: string; value: string; isLast?: boolean }) {
-  return (
-    <View className={`flex-row items-center justify-between py-4`}>
-      <Text className="text-grayText body-sm-medium">{label}</Text>
-      <Text className="max-w-[200px] body-sm-bold" numberOfLines={1}>
-        {value}
-      </Text>
-    </View>
-  );
-}

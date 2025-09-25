@@ -163,7 +163,7 @@ const cards = useMemo(() => {
                       />
                     ) : (
                       <View className="flex-1 items-center justify-center">
-                        <Text className="text-gray-500">이미지 없음</Text>
+                        <Text className="text-gray-500">No Image</Text>
                       </View>
                     )}
                   </View>
@@ -173,7 +173,7 @@ const cards = useMemo(() => {
           </View>
 
           <View className="items-center px-6 mt-12 mb-8">
-            <Text className="title-xl-bold text-center"> {mchtNm ?? "가맹점"} {amount.toLocaleString("ko-KR")}원</Text>
+            <Text className="title-xl-bold text-center"> {mchtNm ?? "No Matched"} {amount.toLocaleString("ko-KR")}KRW</Text>
             <Text className="title-xl-regular mt-2 text-center text-gray-600">Proceed with payment?</Text>
           </View>
         </View>
