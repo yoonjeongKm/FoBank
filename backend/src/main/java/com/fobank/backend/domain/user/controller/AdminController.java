@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Admin", description = "관리자 계정 관련 API")
+@Tag(name = "관리자 계정", description = "관리자 계정 관련 API")
 @RestController
 @RequestMapping("/api/public/admin")
 @RequiredArgsConstructor
