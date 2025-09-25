@@ -1,6 +1,5 @@
-import QrMainPage from '@/features/qr/page/QrMainPage';
+import QrPage from '@/features/qr/page/QrScanner';
 
 export default function QRScreen() {
-
-  return <QrMainPage/>;
+  return<QrPage/>
 }
