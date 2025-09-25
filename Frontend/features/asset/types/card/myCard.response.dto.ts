@@ -20,7 +20,7 @@ export interface GetMyCardListResponse {
 /**
  * 카드 상세 조회 응답 DTO
  * - benefit: benefit[]
- * - cardIssuer: cardIssuer[]
+ * - cardIssuer: cardIssuer
  */
 export interface GetMyCardDetailResponse {
   status: number;
@@ -31,9 +31,9 @@ export interface GetMyCardDetailResponse {
     wthdDate: string;
     cardNick: string;
     cvc: string;
-    cardPrdImgUrl: ImageSourcePropType | null;
+    cardPrdImgUrl: string | null;
     benefit: benefit[];
-    cardIssuer: cardIssuer[];
+    cardIssuer: cardIssuer;
   };
 }
 
@@ -47,7 +47,14 @@ export interface GetCardTransactionListResponse {
     page: number;
     size: number;
     total: number;
-    cardTxntList: Card[];
+    totalCardTxntBalance: string;
+    cardTxntList: {
+      cardTxntUniqueNo: string;
+      cardTxntBalance: string;
+      cardTxntCreatedAt: string;
+      ctgNmEn: string;
+      mchtNm: string;
+    }[];
   };
 }
 

@@ -21,15 +21,23 @@ export async function getMyCardList(params: GetMyCardListRequest) {
 }
 
 /** Get /api/users/me/cards/{cardNo} 카드 상세 조회 */
-export async function getMyCardDetail(cardNo: GetMyCardDetailRequest) {
-  const { data } = await axiosInstance.get<GetMyCardDetailResponse>(`/api/user/me/cards/${cardNo}`);
+export async function getMyCardDetail({ cardNo }: GetMyCardDetailRequest) {
+  const { data } = await axiosInstance.get<GetMyCardDetailResponse>(
+    `/api/users/me/cards/${cardNo}`,
+  );
   return data.data;
 }
 
 /** Get /api/users/me/cards/{cardNo}/transactions 카드 사용 내역 목록 조회 */
-export async function getMyCardTransactionList({ cardNo }: GetCardTransactionListRequest) {
+export async function getMyCardTransactionList({ cardNo, startDate, endDate }: GetCardTransactionListRequest) {
   const { data } = await axiosInstance.get<GetCardTransactionListResponse>(
     `/api/users/me/cards/${cardNo}/transactions`,
+    {
+      params: {
+        startDate,
+        endDate,
+      },
+    },
   );
   return data.data;
 }

@@ -14,7 +14,7 @@ import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 export default function AccountPrdListPage() {
   const [params, setParams] = useState<GetAccountPrdListRequest>({
-    rate: '0,4', // 기본값 전체 구간
+    rate: '0,4',
     page: 1,
     size: 100,
   });
