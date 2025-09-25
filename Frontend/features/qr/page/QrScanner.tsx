@@ -9,16 +9,20 @@ import {
 } from 'react-native';
 import { CameraView, useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
 import { useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
+import { colors } from '@/constants/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 초기 화면 크기 기준 (원본과 동일)
 const { width: SW, height: SH } = Dimensions.get('window');
-const EDGE = Math.min(SW * 0.68, 220); // 스캔 박스 한 변
-const CROP_TOP = SH * 0.28; // 위쪽 배치
+const EDGE = Math.min(SW * 0.82, SH * 0.46, 300); // 한 변(기존보다 큼)
+const CROP_TOP = Math.max( SH * 0.22, 80 );       // 살짝 더 위로(여백 확보)
 const CROP_LEFT = (SW - EDGE) / 2;
+
 
 export default function QrPage() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch] = useState(false);
   const handlingRef = useRef(false);
@@ -141,8 +145,8 @@ const onScanned = (res: BarcodeScanningResult) => {
       {/* 박스 + 코너 */}
       <View
         pointerEvents="none"
-        className="absolute rounded-[14px] border border-white/20"
-        style={{ top: CROP_TOP, left: CROP_LEFT, width: EDGE, height: EDGE }}
+        className="absolute rounded-[14px]"
+        style={{ top: CROP_TOP, left: CROP_LEFT, width: EDGE, height: EDGE, overflow: 'visible' }}
       >
         {/* 코너(테일윈드로 표현 어려운 부분은 style로 처리) */}
         <View
@@ -150,9 +154,9 @@ const onScanned = (res: BarcodeScanningResult) => {
             position: 'absolute',
             width: 26,
             height: 26,
-            borderColor: '#fff',
-            top: -2,
-            left: -2,
+            borderColor: colors.primaryBlue1,
+            top: -4,
+            left: -4,
             borderTopWidth: 4,
             borderLeftWidth: 4,
             borderTopLeftRadius: 10,
@@ -163,9 +167,9 @@ const onScanned = (res: BarcodeScanningResult) => {
             position: 'absolute',
             width: 26,
             height: 26,
-            borderColor: '#fff',
-            top: -2,
-            right: -2,
+            borderColor: colors.primaryBlue1,
+            top: -4,
+            right: -4,
             borderTopWidth: 4,
             borderRightWidth: 4,
             borderTopRightRadius: 10,
@@ -176,9 +180,9 @@ const onScanned = (res: BarcodeScanningResult) => {
             position: 'absolute',
             width: 26,
             height: 26,
-            borderColor: '#fff',
-            bottom: -2,
-            left: -2,
+            borderColor: colors.primaryBlue1,
+            bottom: -4,
+            left: -4,
             borderBottomWidth: 4,
             borderLeftWidth: 4,
             borderBottomLeftRadius: 10,
@@ -189,24 +193,53 @@ const onScanned = (res: BarcodeScanningResult) => {
             position: 'absolute',
             width: 26,
             height: 26,
-            borderColor: '#fff',
-            bottom: -2,
-            right: -2,
+            borderColor: colors.primaryBlue1,
+            bottom: -4,
+            right: -4,
             borderBottomWidth: 4,
             borderRightWidth: 4,
             borderBottomRightRadius: 10,
           }}
         />
       </View>
+      <Svg
+    pointerEvents="none"
+    width={EDGE}
+    height={EDGE}
+    style={{ position: 'absolute', top: CROP_TOP, left: CROP_LEFT, zIndex: 50 }}
+  >
+    <Line
+      x1={EDGE / 2}
+      y1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
+      x2={EDGE / 2}
+      y2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
+      stroke={colors.primaryBlue1}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeOpacity={0.95}
+    />
+    <Line
+      x1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
+      y1={EDGE / 2}
+      x2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
+      y2={EDGE / 2}
+      stroke={colors.primaryBlue1}
+      strokeWidth={2.5}
+      strokeLinecap="round"
+      strokeOpacity={0.95}
+    />
+  </Svg>
+       
 
       {/* 하단 X 닫기 (원본과 동일 위치: bottom: 200) */}
-      <View className="absolute inset-x-0 items-center" style={{ bottom: 200 }}>
+      <View className="absolute inset-x-0 items-center"
+        style={{ bottom: Math.max(insets.bottom + 24, 48) }}>
         <TouchableOpacity
           onPress={() => router.back()}
           hitSlop={20}
-          className="h-12 w-12 items-center justify-center rounded-full border border-white/35 bg-black/55"
+          className="h-16 w-16 items-center justify-center rounded-full border border-primaryBlue1 "
         >
-          <Text className="-mt-0.5 text-2xl text-white">×</Text>
+          <Text className="-mt-0.5 text-2xl text-primaryBlue1">×</Text>
         </TouchableOpacity>
       </View>
     </View>
