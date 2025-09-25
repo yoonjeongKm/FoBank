@@ -1,49 +1,61 @@
 import { TextInput, View, Text, TextInputProps } from 'react-native';
 
 // 핸드폰 input Props 타입 정의
-interface PhoneFormInputProps extends TextInputProps {
+interface PhoneFormInputProps extends Omit<TextInputProps, 'onChangeText'> {
   label?: string; // 인풋 위에 표시할 라벨 (선택)
-  required?: boolean; // 필수 여부 (* 표시, 기본값 false)
+  required?: boolean; // 필수 여부 (* 표시)
   errorMessage?: string; // 에러 메시지 (문자열이 있으면 표시됨)
-  className?: string; // 외부에서 Tailwind className 추가할 때 사용
+  className?: string; // 외부 Tailwind className
+  onChangeText?: (text: string) => void; // 값 변경 핸들러 (필수는 아님)
 }
 
 export default function PhoneFormInput({
   label,
-  required = false, // 기본값 false
+  required = false,
   value,
   onChangeText,
-  placeholder = '휴대폰 번호 입력', // 기본 placeholder
-  keyboardType = 'phone-pad', // 기본 키보드 타입 → 숫자 키패드
+  placeholder = '휴대폰 번호 입력',
+  keyboardType = 'phone-pad',
   errorMessage,
   className,
-  ...rest // 나머지 TextInputProps 전달 (ex: maxLength, secureTextEntry 등)
+  ...rest
 }: PhoneFormInputProps) {
+  // -----------------------------
+  // 번호 입력 시 숫자만 남기고 11자리 제한
+  // -----------------------------
+  const handleChange = (text: string) => {
+    const cleanNumber = text.replace(/[^0-9]/g, '').slice(0, 11);
+    onChangeText?.(cleanNumber); // 부모로 전달
+  };
+
   return (
     <View className="w-full">
-      {/* 라벨 영역 */}
+      {/* 라벨 */}
       {label && (
         <Text className="mb-1 text-customGray1 body-xs-medium">
-          {label} {/* required=true면 라벨 옆에 빨간 * 표시 */}
+          {label}
           {required && <Text className="text-errorColor">*</Text>}
         </Text>
       )}
 
-      {/* 인풋 박스 */}
+      {/* 입력 박스 */}
       <TextInput
         className={`
           rounded-lg border p-3 text-black body-sm-medium
-          ${errorMessage ? 'border-errorColor' : 'border-customGray1'} // 에러 있으면 빨간색, 아니면 회색 border
-          ${className ?? ''} // 외부에서 추가 className 적용
+          ${errorMessage ? 'border-errorColor' : 'border-customGray1'}
+          ${className ?? ''}
         `}
-        value={value} // 입력값
-        onChangeText={onChangeText} // 값 변경 핸들러
-        placeholder={placeholder} // placeholder ('휴대폰 번호 입력')
-        keyboardType={keyboardType} // 키보드 타입 (기본은 phone-pad)
-        {...rest} // 나머지 props 전달
+        value={value}
+        onChangeText={handleChange}
+        placeholder={placeholder}
+        placeholderTextColor="#8C8C8C"
+        keyboardType={keyboardType}
+        maxLength={11} // 하드 제한
+        autoCorrect={false}
+        {...rest}
       />
 
-      {/* 에러 메시지 표시 영역 */}
+      {/* 에러 메시지 */}
       {errorMessage && <Text className="mt-1 text-errorColor body-xxs-medium">{errorMessage}</Text>}
     </View>
   );

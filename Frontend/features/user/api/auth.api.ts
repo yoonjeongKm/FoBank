@@ -1,68 +1,111 @@
-import axiosInstance from '@/features/shared/api/axiosInstance'; // 공통 axios 인스턴스 (요청/응답 인터셉터 포함)
-import { useAuthStore } from '@/features/shared/store/authStore'; // 전역 인증 상태 관리 (Zustand)
-import type { PinLoginRequest, SignupRequest } from '@/features/user/types/auth.request.dto'; // 요청 DTO 타입
-import type { PinLoginResponse, SignupResponse } from '@/features/user/types/auth.response.dto';
-import queryClient from '@/features/shared/providers/QueryProvider'; // 응답 DTO 타입
+import type { AxiosResponse } from 'axios';
+import axios, { isAxiosError } from 'axios';
+import axiosInstance from '@/features/shared/api/axiosInstance';
+import queryClient from '@/features/shared/providers/QueryProvider';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
-// ===============================
-//  PIN 로그인 API
-// ===============================
-// - 백엔드 엔드포인트: POST /api/user/pin/login
-// - body: PIN 코드, tempKey 등 로그인에 필요한 값
-// - headers: (선택) 기존 AccessToken 있으면 함께 전송
-export async function loginPin(body: PinLoginRequest, accessToken?: string) {
-  const { data } = await axiosInstance.post<PinLoginResponse>('/api/user/login', body, {
+import type { PinLoginRequest } from '@/features/user/types/auth.request.dto';
+import type { PinLoginResponse } from '@/features/user/types/auth.response.dto';
+import type { SignupRequest } from '@/features/user/types/signup.request.dto';
+import type { SignupResponse } from '@/features/user/types/signup.response.dto';
+import type { EmailCheckResponse } from '@/features/user/types/email.response.dto';
+import publicAxios from '@/features/shared/api/publicAxios';
+
+/**
+ * ===============================
+ *  PIN 로그인 API
+ * ===============================
+ * - accessToken이 있으면 { pinCode }만 전송
+ * - accessToken이 없으면 { pinCode, tempKey } 전송
+ */
+export async function loginPin(pinCode: string): Promise<PinLoginResponse> {
+  const { accessToken, refreshToken, tempKey, user, setAuth } = useAuthStore.getState();
+
+  // 요청 바디
+  const body: PinLoginRequest = accessToken
+    ? { pinCode } // 🔑 토큰 있으면 tempKey 불필요
+    : { pinCode, tempKey: tempKey ?? undefined };
+
+  console.log('📤 loginPin 최종 요청 body:', body);
+
+  const res: AxiosResponse<PinLoginResponse> = await axiosInstance.post('/api/user/login', body, {
     headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
   });
 
-  const resData = data.data;
+  console.log('📥 loginPin 응답 data:', res.data);
 
-  // 응답에 토큰이 있을 때만 zustand 업데이트
-  if (resData?.accessToken && resData?.refreshToken && typeof resData?.expiredIn === 'number') {
-    await useAuthStore
-      .getState()
-      .setAuth(resData.accessToken, resData.refreshToken, resData.expiredIn, resData.user ?? null);
+  const resData = res.data.data ?? {};
+
+  // ✅ 신규 로그인 (토큰 내려옴)
+  if (resData.accessToken && resData.refreshToken && typeof resData.expiredIn === 'number') {
+    await setAuth(
+      resData.accessToken,
+      resData.refreshToken,
+      resData.expiredIn,
+      resData.user ?? user,
+    );
+  } else {
+    // ✅ 기존 세션 유지 (서버가 토큰/유저 안 줌 → 클라이언트 상태 그대로 보존)
+    if (accessToken && user) {
+      await setAuth(accessToken, refreshToken ?? '', 3600, user);
+      console.log('✅ 기존 세션 유지: Zustand 상태 그대로 보존');
+    }
   }
 
-  return data;
+  return res.data;
 }
 
-// ===============================
-//  회원가입 API
-// ===============================
-// - 백엔드 엔드포인트: POST /api/user/signup
-// - body: 회원가입에 필요한 사용자 정보
-// - 응답: 토큰 + 유저 정보 (자동 로그인 처리)
-export async function signup(body: SignupRequest) {
-  const { data } = await axiosInstance.post<SignupResponse>('/api/user/signup', body);
+/**
+ * ===============================
+ *  회원가입 API
+ * ===============================
+ */
+export async function signup(reqBody: SignupRequest): Promise<SignupResponse['data']> {
+  console.log('📤 회원가입 요청 바디:', reqBody);
 
-  const { accessToken, refreshToken, expiredIn, user } = data.data;
+  const res: AxiosResponse<SignupResponse> = await publicAxios.post('/api/user/signup', reqBody);
 
-  // Zustand 전역 상태 업데이트 (user 없으면 null 로 처리)
-  await useAuthStore.getState().setAuth(accessToken, refreshToken, expiredIn, user ?? null);
+  console.log('📥 회원가입 응답:', res.data);
 
-  return data;
+  if (!res.data || !res.data.data || !res.data.data.accessToken) {
+    throw new Error(res.data?.message || '회원가입 실패');
+  }
+
+  return res.data.data;
 }
 
-// ===============================
-// 로그아웃 API
-// ===============================
-// - 백엔드 엔드포인트: POST /api/user/logout
-// - header: Authorization: Bearer {accessToken}
+/**
+ * ===============================
+ *  로그아웃 API
+ * ===============================
+ */
 export async function logout() {
   const { clearAuth } = useAuthStore.getState();
 
   try {
-    const { data } = await axiosInstance.post('/api/user/logout'); // 헤더는 인터셉터가 넣음
+    const res = await axiosInstance.post('/api/user/logout');
     await clearAuth();
     queryClient.removeQueries();
-
-    return data;
+    return res.data;
   } catch (err) {
-    console.warn('서버 로그아웃 실패, 클라이언트만 초기화:', err);
+    if (isAxiosError(err)) {
+      console.warn('⚠️ 서버 로그아웃 실패:', err.response?.data || err.message);
+    } else {
+      console.warn('⚠️ 알 수 없는 로그아웃 오류:', err);
+    }
+    // ✅ 서버 오류여도 클라이언트는 무조건 초기화
     await clearAuth();
     queryClient.removeQueries();
-
     throw err;
   }
+}
+
+/**
+ * ===============================
+ *  이메일 중복 검사 API
+ * ===============================
+ */
+export async function checkEmailAvailable(email: string): Promise<EmailCheckResponse> {
+  const { data } = await publicAxios.get('/api/user/email', { params: { email } });
+  return data.data;
 }

@@ -7,8 +7,9 @@ import { Button } from '@/features/shared/components/ui/button/Button';
 import { router, Href } from 'expo-router';
 
 interface AgreementModalProps extends AgreementListProps {
-  nextRoute?: Href; // 경로 타입 지정
-  onComplete?: () => void;
+  nextRoute?: Href; // 완료 후 이동할 경로
+  onComplete?: () => void; // 완료 시 실행할 콜백
+  filterPrefixes?: string[]; // 약관 코드 접두사 필터링 (예: ['COMMON'])
 }
 
 export default function AgreementModal({
@@ -17,21 +18,29 @@ export default function AgreementModal({
   onChangeAll,
   nextRoute,
   onComplete,
+  filterPrefixes,
 }: AgreementModalProps) {
   const [expanded, setExpanded] = useState<number | null>(null);
 
-  const allChecked = agreements.every((a) => a.isAgreed);
-  const allRequiredAgreed = agreements.filter((a) => a.required).every((a) => a.isAgreed);
+  // filterPrefixes로 agreements 필터링
+  const filteredAgreements =
+    filterPrefixes && filterPrefixes.length > 0
+      ? agreements.filter((a) => {
+          const prefix = a.agrmCode.split('_')[0]; // CODE_001 → CODE
+          return filterPrefixes.includes(prefix);
+        })
+      : agreements;
+
+  const allChecked = filteredAgreements.every((a) => a.isAgreed);
+  const allRequiredAgreed = filteredAgreements.filter((a) => a.isRequired).every((a) => a.isAgreed);
 
   const handleComplete = () => {
-    console.log('약관 동의 완료:', agreements);
+    console.log('약관 동의 완료:', filteredAgreements);
 
-    // 모달 닫기
     if (onComplete) {
       onComplete();
     }
 
-    // 페이지 이동 (약간의 지연을 두어 모달이 완전히 닫힌 후 이동)
     if (nextRoute) {
       setTimeout(() => {
         router.push(nextRoute);
@@ -39,13 +48,12 @@ export default function AgreementModal({
     }
   };
 
+  const requiredAgreements = filteredAgreements.filter((a) => a.isRequired);
+  const optionalAgreements = filteredAgreements.filter((a) => !a.isRequired);
+
   return (
     <View className="max-h-[70vh] min-h-[400px]">
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 16 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView className="flex-1">
         {/* 모두 동의하기 */}
         <Pressable
           className="mb-4 flex-row items-center rounded-lg bg-customGray3 px-3 py-4"
@@ -55,16 +63,37 @@ export default function AgreementModal({
           <Text className="title-md-bold ml-3 flex-1 text-black">모두 동의하기</Text>
         </Pressable>
 
-        {/* 약관 리스트 */}
-        {agreements.map((item) => (
-          <AgreementItem
-            key={item.agrmId}
-            item={item}
-            expanded={expanded === item.agrmId}
-            onToggle={onChange}
-            onExpand={setExpanded}
-          />
-        ))}
+        {/* 필수 약관 */}
+        {requiredAgreements.length > 0 && (
+          <>
+            <Text className="mb-2 text-black body-md-bold">[필수] 약관</Text>
+            {requiredAgreements.map((item) => (
+              <AgreementItem
+                key={item.agrmId}
+                item={item}
+                expanded={expanded === item.agrmId}
+                onToggle={onChange}
+                onExpand={setExpanded}
+              />
+            ))}
+          </>
+        )}
+
+        {/* 선택 약관 */}
+        {optionalAgreements.length > 0 && (
+          <>
+            <Text className="mb-2 mt-4 text-black body-md-bold">[선택] 약관</Text>
+            {optionalAgreements.map((item) => (
+              <AgreementItem
+                key={item.agrmId}
+                item={item}
+                expanded={expanded === item.agrmId}
+                onToggle={onChange}
+                onExpand={setExpanded}
+              />
+            ))}
+          </>
+        )}
       </ScrollView>
 
       {/* 하단 버튼 */}

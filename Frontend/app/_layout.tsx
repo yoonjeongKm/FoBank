@@ -20,7 +20,7 @@ export default function RootLayout() {
 function RootNavigator() {
   return (
     <Stack
-      initialRouteName="(tabs)"
+      initialRouteName="common"
       screenOptions={({ navigation }) => ({
         headerStyle: {
           backgroundColor: 'white', // 헤더 배경색
@@ -38,7 +38,7 @@ function RootNavigator() {
       })}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="common" options={{ headerShown: true, title: '' }} />
+      <Stack.Screen name="common" options={{ headerShown: false, title: '' }} />
       <Stack.Screen name="user" options={{ headerShown: false, title: '' }} />
       <Stack.Screen name="test" options={{ headerShown: true, title: '' }} />
       <Stack.Screen name="notice" options={{ headerShown: true, title: '' }} />
