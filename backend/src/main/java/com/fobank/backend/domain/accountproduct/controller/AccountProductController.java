@@ -6,6 +6,7 @@ import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateRequestD
 import com.fobank.backend.domain.accountproduct.dto.AccountProductCreateResponseDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductDetailResponseDTO;
 import com.fobank.backend.domain.accountproduct.dto.AccountProductListResponseDTO;
+import com.fobank.backend.domain.accountproduct.service.AccountProductQueryService;
 import com.fobank.backend.domain.accountproduct.service.AccountProductService;
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class AccountProductController {
 
     private final AccountProductService accountProductService;
+    private final AccountProductQueryService accountProductQueryService;
 
     /**
      * 계좌 상품 등록
@@ -81,7 +83,7 @@ public class AccountProductController {
             @RequestParam(required = false) String rate,
             @RequestParam(required = false, name = "bankCode") String bankCode
     ){
-        AccountProductListResponseDTO data = accountProductService.getAccountProductList(page, size, rate, bankCode);
+        AccountProductListResponseDTO data = accountProductQueryService.getAccountProductList(page, size, rate, bankCode);
         ApiResponseDTO<AccountProductListResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_LIST_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }
@@ -95,7 +97,7 @@ public class AccountProductController {
             @PathVariable Long acctPrdId
     ){
 
-        AccountProductDetailResponseDTO data = accountProductService.getAccountProductDetail(acctPrdId);
+        AccountProductDetailResponseDTO data = accountProductQueryService.getAccountProductDetail(acctPrdId);
         ApiResponseDTO<AccountProductDetailResponseDTO> body = ApiResponseDTO.success(SuccessCode.ACCOUNT_PRODUCT_DETAIL_RETRIEVED, data);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }

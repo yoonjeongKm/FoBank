@@ -1,4 +1,4 @@
-package com.fobank.backend.domain.accountproduct.service;
+package com.fobank.backend.domain.accountproduct.spec;
 
 
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
