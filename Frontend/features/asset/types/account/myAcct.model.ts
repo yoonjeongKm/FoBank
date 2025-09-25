@@ -19,11 +19,11 @@ export interface Bank {
 export interface Accounts {
   acctId: number;
   acctNo: string;
-  acctNick: string;
+  acctNick?: string | null; // <-- null 허용
   acctPrdNmEn: string;
   acctBalance: string;
-  isPrimary: boolean;
-  bank: Bank;
+  bank?: { bankNmEn: string; bankLogoUrl?: string };
+  isPrimary?: boolean;
 }
 
 /**

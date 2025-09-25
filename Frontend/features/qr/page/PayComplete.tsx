@@ -40,11 +40,11 @@ function formatDT(v?: string) {
 export default function PayComplete() {
   // VerificationScreen에서 successPayload(JSON) -> params로 전달된 값 받기
   // (CardSelect에서 payload에 cardNo, cvc, mchtCtgld, cardTxntBalance, autoPay 넣어서 넘겼다는 전제)
-  const { cardNo, cvc, mchtId, cardTxntBalance, autoPay, cardNick } =
+  const { cardNo, cvc, mchtUniqueNo, cardTxntBalance, autoPay, cardNick } =
     useLocalSearchParams<{
       cardNo?: string;
       cvc?: string;
-      mchtId?: string;
+      mchtUniqueNo?: string;
       cardTxntBalance?: string;
       autoPay?: string;    // "true"면 자동 결제
       cardNick?: string;   // 선택: 카드 별칭 전달한 경우
@@ -52,14 +52,14 @@ export default function PayComplete() {
 
   // 결제 요청 본문 구성
   const req: PayRequest | null = useMemo(() => {
-    if (!cardNo || !cvc || !mchtId || !cardTxntBalance) return null;
+    if (!cardNo || !cvc || !mchtUniqueNo || !cardTxntBalance) return null;
     return {
       cardNo: String(cardNo),
       cvc: String(cvc),
-      mchtId: String(mchtId),
+      mchtUniqueNo: String(mchtUniqueNo),
       cardTxntBalance: String(cardTxntBalance),
     };
-  }, [cardNo, cvc, mchtId, cardTxntBalance]);
+  }, [cardNo, cvc, mchtUniqueNo, cardTxntBalance]);
 
   const { mutate: pay, data, isPending, error, reset } = usePay();
   const firedRef = useRef(false);

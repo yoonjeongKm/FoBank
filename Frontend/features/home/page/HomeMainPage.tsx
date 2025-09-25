@@ -29,12 +29,14 @@ export default function HomeMainPage() {
   const handlePhoneAuth = async () => {
     try {
       setLoading(true);
+      setErrorMessage('');
       const res = await mockVerify(phone);
       setTempKey(res.tempKey);
       console.log('✅ tempKey 발급 완료:', res.tempKey);
     } catch (err) {
       console.error('휴대폰 인증 실패:', err);
       setErrorMessage('휴대폰 인증에 실패했습니다.');
+      setTempKey(null); // 인증 실패 시 초기화
     } finally {
       setLoading(false);
     }
@@ -48,6 +50,7 @@ export default function HomeMainPage() {
         return;
       }
       setLoading(true);
+      setErrorMessage('');
 
       const body = { pinCode, tempKey };
       const res = await loginPin(body);
@@ -57,6 +60,8 @@ export default function HomeMainPage() {
     } catch (err: any) {
       console.error('PIN 로그인 실패 ❌', err);
       setErrorMessage(err.response?.data?.message || 'PIN 로그인 실패');
+      // ❌ 여기서는 tempKey 유지 → 다시 PIN 입력 가능
+      setPinCode('');
     } finally {
       setLoading(false);
     }
@@ -71,6 +76,12 @@ export default function HomeMainPage() {
       const res = await logout();
       console.log('로그아웃 성공 ✅', res);
       Alert.alert('로그아웃 완료', '다시 로그인해주세요.');
+
+      // 로그아웃 시 전체 초기화
+      setTempKey(null);
+      setPinCode('');
+      setPhone('');
+      setErrorMessage('');
     } catch (err) {
       console.error('로그아웃 실패 ❌', err);
       Alert.alert('로그아웃 실패', '네트워크 오류 또는 이미 로그아웃된 상태입니다.');
@@ -120,12 +131,14 @@ export default function HomeMainPage() {
             <TextInput
               value={pinCode}
               onChangeText={setPinCode}
-              placeholder="PIN 번호 6자리 입력"
+              placeholder="Enter 6-digit PIN"
               secureTextEntry
               keyboardType="number-pad"
               maxLength={6}
               className="w-full rounded-lg border border-gray-300 px-4 py-2 text-center"
             />
+
+            {/* PIN 로그인 버튼 */}
             <TouchableOpacity
               onPress={handlePinLogin}
               className="rounded-lg bg-blue-500 px-4 py-2"
@@ -134,9 +147,23 @@ export default function HomeMainPage() {
               {loading ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-center font-semibold text-white">PIN 로그인하기</Text>
+                <Text className="text-center font-semibold text-white">Login with PIN</Text>
               )}
             </TouchableOpacity>
+
+            {/* 뒤로가기 버튼 (휴대폰 인증 다시) */}
+            <TouchableOpacity
+              onPress={() => {
+                setTempKey(null);
+                setPinCode('');
+                setErrorMessage('');
+              }}
+              className="rounded-lg bg-gray-400 px-4 py-2"
+              disabled={loading}
+            >
+              <Text className="text-center font-semibold text-white">Back to Phone Auth</Text>
+            </TouchableOpacity>
+
             {errorMessage !== '' && <Text className="text-red-500">{errorMessage}</Text>}
           </View>
         )}

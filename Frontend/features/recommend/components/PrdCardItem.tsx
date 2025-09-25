@@ -28,9 +28,9 @@ export default function PrdCardItem({
       style={{
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.5,
-        shadowRadius: 12,
-        elevation: 1,
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 2,
       }}
       onLayout={(event) => {
         if (!hasMeasured.current) {
