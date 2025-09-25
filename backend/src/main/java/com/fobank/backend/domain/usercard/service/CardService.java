@@ -305,28 +305,6 @@ public class CardService {
         // 6) 저장 (일괄)
         List<UserCard> saved = cardRepository.saveAll(entities);
 
-        // 6-1) 주카드 지정 (primaryCardNo가 왔다면)
-        String primaryCardNo = request.getPrimaryCardNo();
-        if (primaryCardNo != null && !primaryCardNo.isBlank()) {
-            //방금 저장한 것들에서 찾기
-            Optional<UserCard> primaryFromSaved = saved.stream()
-                    .filter(uc -> primaryCardNo.equals(uc.getCardNo()))
-                    .findFirst();
-
-            Long primaryCardId = null;
-
-            if (primaryFromSaved.isPresent()) {
-                primaryCardId = primaryFromSaved.get().getId();
-            } else {
-                // DB에 있던 카드일 수도 있으니 DB에서 재확인
-                primaryCardId = cardRepository.findByUser_UserIdAndCardNo(userId, primaryCardNo)
-                        .map(UserCard::getId)
-                        .orElseThrow(() -> new CustomException(ErrorCode.CARD_NOT_FOUND)); // 주카드로 지정하고자 한 카드가 없음
-            }
-
-            user.setPrimaryCardId(primaryCardId);
-            userRepository.save(user);
-        }
 
         // 7) 응답 DTO 구성 (예시)
         List<CardRegisterResponseDTO.card> resp = saved.stream()
@@ -340,7 +318,6 @@ public class CardService {
                 .toList();
 
         return CardRegisterResponseDTO.builder()
-                .primaryCardNo(request.getPrimaryCardNo())
                 .cardList(resp)
                 .build();
     }
