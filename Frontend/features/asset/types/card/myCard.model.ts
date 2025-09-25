@@ -10,6 +10,7 @@ import type { ImageSourcePropType } from 'react-native';
  * - cardPrdImgUrl : 카드 상품이미지 url
  */
 export interface Card {
+  cardId: number;
   cardNo: string;
   accNo: string;
   wthdDate: string;

@@ -7,6 +7,7 @@ import {
   getMyCardTransactionDetail,
   getMyCardTransactionList,
   LinkCard,
+  updateMainCard,
 } from '@/features/asset/api/card.api';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import {
@@ -23,6 +24,7 @@ import type {
   GetMyCardListResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
 import { GetMyAccountTransactionListRequest } from '@/features/asset/types/account/myAcct.request.dto';
+import { updateMainAccount } from '@/features/asset/api/asset.api';
 
 /**
  * 내 카드 리스트 캐싱
@@ -118,6 +120,18 @@ export function useLinkingCard(cardList: PostCardLinkRequest) {
 
       // 연결 가능한 카드 목록 갱신
       queryClient.invalidateQueries({ queryKey: ['available-link-cards'] });
+    },
+  });
+}
+
+export function useUpdatePrimaryCard(cardId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => updateMainCard(cardId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.CARD.LIST });
+      queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },
   });
 }
