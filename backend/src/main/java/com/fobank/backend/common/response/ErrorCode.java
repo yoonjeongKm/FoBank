@@ -59,6 +59,7 @@ public enum ErrorCode {
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "해당 약관을 찾을 수 없습니다."),
     EMAIL_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
+    INVALID_EMAIL_FORMAT(400, HttpStatus.BAD_REQUEST, "유효하지 않은 이메일 형식입니다."),
     // --- 회원가입 외부 API ---
     EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다."),
 
