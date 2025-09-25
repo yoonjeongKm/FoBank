@@ -24,4 +24,5 @@ public class AvailableUserCardResponseDTO {
     private String cardExpiryDate;       // 유효기간
     private String withdrawalAccountNo;  // 출금 계좌번호
     private String withdrawalDate;       // 출금일
+    private String cardPrdImgUrl; //카드 상품 이미지
 }

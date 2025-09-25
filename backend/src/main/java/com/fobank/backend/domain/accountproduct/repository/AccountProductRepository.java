@@ -1,6 +1,7 @@
 package com.fobank.backend.domain.accountproduct.repository;
 
 import com.fobank.backend.domain.accountproduct.entity.AccountProduct;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -25,10 +26,14 @@ public interface AccountProductRepository extends JpaRepository<AccountProduct, 
      */
     Optional<AccountProduct> findByBank_IdAndAcctPrdNm(Long bankId, String acctPrdNm);
 
-    @Override
+    @NotNull
     @EntityGraph(attributePaths = {"bank"})
-    Page<AccountProduct> findAll(Specification<AccountProduct> spec, Pageable pageable);
+    Page<AccountProduct> findAll(Specification<AccountProduct> spec, @NotNull Pageable pageable);
+
+    @NotNull
+    @EntityGraph(attributePaths = {"bank"})
+    List<AccountProduct> findAll(Specification<AccountProduct> spec, @NotNull Sort sort);
 
     @EntityGraph(attributePaths = {"bank"})
-    List<AccountProduct> findAll(Specification<AccountProduct> spec, Sort sort);
+    Optional<AccountProduct> findByAcctPrdUniqueNo(String acctPrdUniqueNo);
 }
