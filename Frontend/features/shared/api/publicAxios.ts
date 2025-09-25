@@ -10,6 +10,8 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://j13a607.p.s
 const publicAxios = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
+  // 여기서 409 같은 것도 catch 로 안빠지고 then으로 오게끔 허용
+  validateStatus: (status) => status < 500,
 });
 
 export default publicAxios;

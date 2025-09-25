@@ -1,49 +1,19 @@
-/** ============================
- *  서버에서 내려주는 UserMaskedDTO 타입
- *  ============================
- */
-export interface UserMaskedDTO {
-  email: string;
-  phoneNo: string;
-  fullNm: string;
-  firstNm: string;
-  middleNm: string;
-  lastNm: string;
-  preferredLang: string;
-  isActive: boolean;
-  anonymized: boolean;
-  isLocked: boolean;
-  primaryAcctId: number | null;
-  primaryCardId: number | null;
-}
+import type { UserMaskedResponse } from '@/features/user/types/signup.response.dto';
 
 /** ============================
  *  로그인 응답 DTO
+ *  - PIN 인증만 성공 시 → 토큰 null
+ *  - 토큰 발급 성공 시 → 토큰 & user 포함
  *  ============================
  */
 export interface PinLoginResponse {
   status: number;
   message: string;
   data: {
-    accessToken?: string;
-    refreshToken?: string;
-    expiredIn?: number;
-    user?: UserMaskedDTO;
-    failCount?: number; // 실패 시 반환
-  };
-}
-
-/** ============================
- *  회원가입 응답 DTO
- *  ============================
- */
-export interface SignupResponse {
-  status: number;
-  message: string;
-  data: {
-    accessToken: string;
-    refreshToken: string;
-    expiredIn: number;
-    user: UserMaskedDTO;
+    accessToken: string | null;
+    refreshToken: string | null;
+    expiredIn: number | null;
+    user: UserMaskedResponse | null; // 명시적으로 null 허용
+    failCount?: number; // 실패 횟수 (옵션)
   };
 }

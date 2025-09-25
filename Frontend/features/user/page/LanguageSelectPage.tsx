@@ -1,19 +1,20 @@
-import { useState, useEffect } from 'react';
-import { View, Text, Pressable, Image } from 'react-native';
-import { router } from 'expo-router'; // 페이지 이동
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+
+import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
+import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
+import { getAgreementList } from '@/features/user/api/agreement.api';
+import AgreementModal from '@/features/user/components/layout/AgreementModal';
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import { useSignupStore } from '@/features/user/store/useSignupStore';
-import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
-import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
-import AgreementModal from '@/features/user/components/layout/AgreementModal';
-import { COMMON_AGREEMENTS } from '@/features/user/constants/common.agreements'; // 📌 통합 동의 모달 전용으로 변경
 
 // ===============================
 // 언어 타입 정의 및 데이터
 // ===============================
 type LanguageCode = 'ko-KR' | 'en-US' | 'zh-CN';
 
-// 선택 가능한 언어 목록 (언어 코드, 라벨, 국기 이미지)
+// 선택 가능한 언어 목록
 const languages = [
   { code: 'ko-KR' as LanguageCode, label: '한국어', flag: require('@/assets/png/kr.png') },
   { code: 'en-US' as LanguageCode, label: '영어', flag: require('@/assets/png/us.png') },
@@ -24,27 +25,52 @@ export default function LanguageSelectPage() {
   // ===============================
   // Zustand store 상태/액션
   // ===============================
-  const selectedLang = useSignupStore((s) => s.user.preferredLang) as LanguageCode | undefined; // 선택된 언어
-  const setUserField = useSignupStore((s) => s.setUserField); // 유저 정보 업데이트 액션
-  const agreements = useSignupStore((s) => s.agreements); // 현재 약관 동의 상태
-  const setAgreements = useSignupStore((s) => s.setAgreements); // 약관 목록 세팅 액션
-  const toggleAgreement = useSignupStore((s) => s.toggleAgreement); // 개별 약관 동의 토글
-  const toggleAllAgreements = useSignupStore((s) => s.toggleAllAgreements); // 전체 약관 동의 토글
+  const selectedLang = useSignupStore((s) => s.user.preferredLang) as LanguageCode | undefined;
+  const setUserField = useSignupStore((s) => s.setUserField);
+  const agreements = useSignupStore((s) => s.agreements);
+  const setAgreements = useSignupStore((s) => s.setAgreements);
+  const toggleAgreement = useSignupStore((s) => s.toggleAgreement);
+  const toggleAllAgreements = useSignupStore((s) => s.toggleAllAgreements);
 
   // ===============================
   // 로컬 상태
   // ===============================
-  const [isAgreementVisible, setAgreementVisible] = useState(false); // 약관 모달 표시 여부
+  const [isAgreementVisible, setAgreementVisible] = useState(false);
 
   // ===============================
-  // 초기화 로직
+  // 약관 목록 API 호출 (React Query)
   // ===============================
-  // 페이지 진입 시 약관 데이터가 비어 있으면 COMMON_AGREEMENTS로 초기 세팅
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['agreements'], // 캐싱/리패칭을 위한 queryKey (고유 키)
+    queryFn: () => getAgreementList(), // 전체 약관 목록 호출 (필수/선택 모두 포함)
+  });
+
+  // ===============================
+  // API 응답 도착 시 Zustand Store 업데이트
+  // ===============================
   useEffect(() => {
-    if (agreements.length === 0) {
-      setAgreements(COMMON_AGREEMENTS);
+    if (data && data.length > 0) {
+      setAgreements(
+        data.map((a) => {
+          // agrmCode prefix 추출
+          const prefix = a.agrmCode.split('_')[0];
+
+          // 약관 전문에서 title/content 분리 (예시: "서비스 이용약관 동의: 본 서비스는...")
+          const [title, ...rest] = a.agrmContent.split('동의');
+          const content = rest.join('동의').trim();
+
+          return {
+            ...a,
+            prefix, // COMMON, ASSET, TRANSFER ...
+            title: title.trim(), // 앞부분 제목
+            content, // 나머지 전문
+            isAgreed: false, // 초기 상태
+            agreedAt: '', // 초기 상태
+          };
+        }),
+      );
     }
-  }, [agreements.length, setAgreements]);
+  }, [data, setAgreements]);
 
   // 약관 동의 완료 후 이동할 경로
   const nextPath = '/user/NameInputPage' as const;
@@ -52,17 +78,31 @@ export default function LanguageSelectPage() {
   // ===============================
   // UI 렌더링
   // ===============================
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#007AFF" />
+        <Text className="mt-2 text-gray-600">약관을 불러오는 중...</Text>
+      </View>
+    );
+  }
+
+  if (isError) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <Text className="text-red-500">약관 불러오기 실패. 다시 시도해주세요.</Text>
+      </View>
+    );
+  }
+
   return (
     <>
-      {/* 상단 레이아웃 (공통 회원가입 레이아웃 사용) */}
+      {/* 상단 레이아웃 */}
       <SignupLayout
-        title={'FoBank에서\n어떤 언어를 쓸까요?'} // 줄바꿈 포함 타이틀
+        title={'FoBank에서\n어떤 언어를 쓸까요?'}
         buttonText="언어 선택하기"
-        isButtonDisabled={!selectedLang} // 언어를 선택하지 않으면 버튼 비활성화
-        onPress={() => {
-          console.log('선택된 언어 코드:', selectedLang);
-          setAgreementVisible(true); // 약관 동의 모달 열기
-        }}
+        isButtonDisabled={!selectedLang}
+        onPress={() => setAgreementVisible(true)}
       >
         {/* 언어 선택 영역 */}
         <View className="mt-6 space-y-3">
@@ -71,7 +111,7 @@ export default function LanguageSelectPage() {
             return (
               <Pressable
                 key={lang.code}
-                onPress={() => setUserField('preferredLang', lang.code)} // 언어 선택
+                onPress={() => setUserField('preferredLang', lang.code)}
                 className={`mb-3 flex-row items-center rounded-lg border p-3
                   ${isSelected ? 'border-primaryBlue1 bg-primaryBlue1/5' : 'border-customGray2'}`}
               >
@@ -85,7 +125,7 @@ export default function LanguageSelectPage() {
                 {/* 언어 라벨 */}
                 <Text className="flex-1 text-black body-md-medium">{lang.label}</Text>
 
-                {/* 체크박스 (원형) */}
+                {/* 체크박스 */}
                 <CheckBox
                   checked={isSelected}
                   onToggle={() => setUserField('preferredLang', lang.code)}
@@ -104,11 +144,12 @@ export default function LanguageSelectPage() {
         title="약관 동의"
       >
         <AgreementModal
-          agreements={agreements} // 약관 목록
-          onChange={toggleAgreement} // 개별 동의 토글 핸들러
-          onChangeAll={toggleAllAgreements} // 전체 동의 토글 핸들러
-          nextRoute={nextPath} // 동의 완료 시 이동할 경로
-          onComplete={() => setAgreementVisible(false)} // 완료 시 모달 닫기
+          agreements={agreements}
+          onChange={toggleAgreement}
+          onChangeAll={toggleAllAgreements}
+          nextRoute={nextPath}
+          onComplete={() => setAgreementVisible(false)}
+          filterPrefixes={['COMMON']}
         />
       </ModalBottom>
     </>

@@ -1,30 +1,31 @@
 import { useState, useEffect } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View, Switch } from 'react-native'; // ✅ Switch 추가
 import { router } from 'expo-router';
+
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import PhoneFormInput from '@/features/user/components/ui/PhoneFormInput';
 import { Button } from '@/features/shared/components/ui/button/Button';
 
-// 현재는 mockVerify만 사용 (테스트용)
-import { mockVerify } from '@/features/user/api/phone.api';
-// TODO: 나중에는 실제 인증 API로 교체 예정
-// import { sendOtpSms, verifyOtpSms } from '@/features/user/api/phone.api';
-
+import { mockVerify } from '@/features/user/api/phone.api'; // ✅ mock API
 import { useAuthStore } from '@/features/shared/store/authStore';
+import { useSignupStore } from '@/features/user/store/useSignupStore'; // ✅ Zustand 연결
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 export default function PhoneAuthPage() {
+  // ------------------- Zustand -------------------
+  const setUserField = useSignupStore((s) => s.setUserField);
+
+  // ------------------- 로컬 상태 -------------------
   const [phone, setPhone] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [code, setCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [timeLeft, setTimeLeft] = useState(180);
 
-  // AlertModal 상태
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
-  const [isNewUser, setIsNewUser] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(false); // ✅ 토글로 직접 관리
 
   // ------------------- 번호 검증 -------------------
   const validatePhoneNumber = (phoneNumber: string) => {
@@ -40,11 +41,11 @@ export default function PhoneAuthPage() {
     }
   };
 
-  // ------------------- 입력 핸들러 -------------------
   const handlePhoneChange = (text: string) => {
     const cleanNumber = text.replace(/[^0-9]/g, '').slice(0, 11);
     setPhone(cleanNumber);
     validatePhoneNumber(cleanNumber);
+    setErrorMessage(''); // ✅ 입력 시 에러 초기화
   };
 
   // ------------------- 타이머 -------------------
@@ -62,68 +63,35 @@ export default function PhoneAuthPage() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // ------------------- API 연결 -------------------
-
-  const handleSendOtp = async () => {
+  // ------------------- API -------------------
+  const sendOtp = async (isResend = false) => {
     try {
-      const res = await mockVerify(phone);
-      useAuthStore.getState().setTempKey(res.tempKey);
+      const res = await mockVerify(phone); // MockResponse
+      const tempKey = res.tempKey; // ✅ 응답값에서 tempKey 추출
+      useAuthStore.getState().setTempKey(tempKey); // ✅ zustand에 저장
 
-      console.log('tempKey 발급 완료:', res.tempKey);
+      console.log(isResend ? 'tempKey 재발급 완료:' : 'tempKey 발급 완료:', tempKey);
 
       setIsModalVisible(true);
       setTimeLeft(180);
+      if (isResend) setCode('');
     } catch (error) {
-      console.error('mock 인증 실패:', error);
-      setErrorMessage('인증 요청에 실패했습니다.');
+      console.error(isResend ? '재전송 실패:' : 'mock 인증 실패:', error);
+      setErrorMessage(isResend ? '인증번호 재전송에 실패했습니다.' : '인증 요청에 실패했습니다.');
     }
   };
 
-  const handleResend = async () => {
-    try {
-      const res = await mockVerify(phone);
-      useAuthStore.getState().setTempKey(res.tempKey);
-
-      console.log('tempKey 재발급 완료:', res.tempKey);
-
-      setTimeLeft(180);
-      setCode('');
-    } catch (error) {
-      console.error('재전송 실패:', error);
-      setErrorMessage('인증번호 재전송에 실패했습니다.');
-    }
-  };
-
-  /**
-   * 인증번호 확인 핸들러
-   * - 현재는 더미 응답 사용
-   * - 추후 verifyOtpSms API 연동 예정
-   */
   const handleVerifyOtp = async () => {
     if (code.length === 6) {
-      // 더미 응답
-      const dummyResponse = {
-        status: 200,
-        message: '인증 성공',
-        data: {
-          phoneNo: phone,
-          correct: true,
-          newUser: true, // true → 신규 회원 / false → 기존 회원
-          tempKey: 'dummy-temp-key-123456',
-        },
-      };
+      setUserField('phoneNo', phone);
 
-      useAuthStore.getState().setTempKey(dummyResponse.data.tempKey);
+      console.log('📲 인증 성공, tempKey는 zustand에 이미 저장됨');
 
-      console.log('인증 성공 응답:', dummyResponse);
-
-      // AlertModal 띄우기
-      setIsNewUser(dummyResponse.data.newUser);
-      setAlertMessage(
-        dummyResponse.data.newUser
-          ? '신규 회원입니다. 회원가입을 진행해주세요.'
-          : '기존 회원입니다. 비밀번호를 입력해주세요.',
-      );
+      if (isNewUser) {
+        setAlertMessage('신규 회원입니다. 회원가입을 진행해주세요.');
+      } else {
+        setAlertMessage('기존 회원입니다. 로그인을 진행해주세요.');
+      }
       setAlertVisible(true);
     } else {
       setErrorMessage('인증번호가 올바르지 않습니다.');
@@ -138,7 +106,7 @@ export default function PhoneAuthPage() {
         subTitle="본인 인증을 위해 필요합니다."
         buttonText="확인"
         isButtonDisabled={phone.length !== 11 || errorMessage !== ''}
-        onPress={handleSendOtp}
+        onPress={() => sendOtp(false)}
       >
         <PhoneFormInput
           label="휴대폰 번호"
@@ -147,15 +115,25 @@ export default function PhoneAuthPage() {
           onChangeText={handlePhoneChange}
           errorMessage={errorMessage || undefined}
         />
+
+        {/* ✅ 개발용 토글 */}
+        <View className="mt-4 flex-row items-center gap-2">
+          <Text className="body-md-bold">신규 회원 여부:</Text>
+          <Switch value={isNewUser} onValueChange={setIsNewUser} />
+          <Text>{isNewUser ? '신규 회원' : '기존 회원'}</Text>
+        </View>
       </SignupLayout>
 
       <ModalBottom
         isVisible={isModalVisible}
-        onClose={() => setIsModalVisible(false)}
+        onClose={() => {
+          setIsModalVisible(false);
+          setTimeLeft(180);
+          setCode('');
+        }}
         title="인증번호 입력"
         showBackdrop
       >
-        {/* 상단: 휴대폰 번호 + 타이머 */}
         <View className="mb-3 flex-row items-center justify-between">
           <Text className="text-black body-md-bold">{phone}</Text>
           <Text className={`body-md-bold ${timeLeft <= 30 ? 'text-red-500' : 'text-errorColor'}`}>
@@ -163,7 +141,6 @@ export default function PhoneAuthPage() {
           </Text>
         </View>
 
-        {/* 인증번호 입력칸 + 재전송 버튼 */}
         <View className="mb-3 flex-row items-center gap-2">
           <TextInput
             className="flex-1 rounded-md border border-gray-300 p-3"
@@ -171,14 +148,21 @@ export default function PhoneAuthPage() {
             keyboardType="number-pad"
             maxLength={6}
             value={code}
-            onChangeText={setCode}
+            onChangeText={(text) => {
+              setCode(text);
+              setErrorMessage('');
+            }}
           />
-          <Button variant="secondary" size="sm" onPress={handleResend} disabled={timeLeft > 150}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => sendOtp(true)}
+            disabled={timeLeft > 150}
+          >
             <Text className="body-sm-bold">재전송</Text>
           </Button>
         </View>
 
-        {/* 다음 버튼 */}
         <Button
           variant="primary"
           size="md"
@@ -190,7 +174,6 @@ export default function PhoneAuthPage() {
         </Button>
       </ModalBottom>
 
-      {/* AlertModal */}
       <AlertModal
         isVisible={alertVisible}
         onClose={() => setAlertVisible(false)}
@@ -200,9 +183,9 @@ export default function PhoneAuthPage() {
         onConfirm={() => {
           setAlertVisible(false);
           if (isNewUser) {
-            router.push('/common/OnboardingPage');
+            router.push('/common/OnboardingPage'); // 신규 유저 → 회원가입 온보딩
           } else {
-            router.push('/payment/VerificationPage');
+            router.push('/payment/VerificationPage?mode=login'); // 기존 유저 → 비밀번호 입력
           }
         }}
       >
