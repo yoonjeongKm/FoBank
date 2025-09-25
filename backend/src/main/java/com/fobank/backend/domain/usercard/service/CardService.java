@@ -418,6 +418,7 @@ public class CardService {
     // 공통 매핑 메서드
     private UserCardListResponseDTO.Item toListItem(UserCard uc) {
         return UserCardListResponseDTO.Item.builder()
+                .cardId(uc.getId())
                 .cardNo(uc.getCardNo())
                 .acctNo(uc.getAcct() != null ? uc.getAcct().getAcctNo() : null)             // UserAccount.acctNo 가정
                 .wthdDate(uc.getWthdDate())                                                 // 엔티티는 String, 명세는 DATETIME → 필요 시 포맷 변환
