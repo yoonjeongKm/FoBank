@@ -2,37 +2,22 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Text, View, Pressable, ImageSourcePropType, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { Keypad } from '@/features/shared/components/layout/KeyPad';
 import QuickChip from '../components/QuickChip';
 import AccountsSheet from './AccountSheet';
-import BankChooseModal, { BankItem } from './BankChooseModal';
-import AccountInputModal, { AccountInputBank } from './AccountInputModal';
+import BankChooseModal from './BankChooseModal';
+import AccountInputModal from './AccountInputModal';
 import { useMyAccountDetail, useMyAccountList } from '../hooks/useMyAccountQuery';
 import { useBankList } from '../hooks/useBankQuery';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/colors';
+import { formatKRW} from '../constants/commonfunction';
+import { AccountInputBank, BankItem, TransferAccountItem } from '../constants/typestorage';
 
-/** ---------- 금액 포맷 ---------- */
-const formatKRW = (raw: string) => {
-  if (!raw) return '0';
-  const onlyDigits = raw.replace(/\D/g, '');
-  const normalized = onlyDigits.replace(/^0+/, '') || '0';
-  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-};
 
-/** ---------- 타입 ---------- */
-export type TransferAccountItem = {
-  id: string;
-  bankLogoUrl?: string | ImageSourcePropType;
-  bankName?: string;
-  acctNick: string;
-  acctNo: string;
-  logoSize?: number;
-  bankCode: string;
-};
+
 
 export default function TransferScreen() {
   const { acctNo } = useLocalSearchParams();
@@ -54,7 +39,7 @@ export default function TransferScreen() {
   const fromBackNum = acct?.acctNo ? acct.acctNo.slice(-4) : undefined;
   const fromLogoSrc = asImgSource(acct?.bank?.bankLogoUrl);
 
-  const { data } = useMyAccountList(); //내 계좌 불러오기
+  const { data } = useMyAccountList({ excludeAcctNo: acctNoFixed }); //내 계좌 불러오기
   const { data: bankList } = useBankList(); //은행목록 불러오기
   const bankItems: BankItem[] = useMemo(
     () =>

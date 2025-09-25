@@ -1,6 +1,5 @@
-// features/transfer/page/TransferCheckPage.tsx
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, ImageSourcePropType, Text, View } from 'react-native';
+import { Alert, Animated, Image, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
@@ -9,34 +8,11 @@ import QuickChip from '../components/QuickChip';
 import RecipientMemoModal from './RecipientMemoModal';
 import { SvgUri } from 'react-native-svg';
 import { useCheckAccountHolder } from '../hooks/useCheckAccountHolderQuery';
+import { CheckPageParams } from '../constants/typestorage';
+import { formatAcctNo, formatKRW } from '../constants/commonfunction';
 
-const formatKRW = (raw?: string) => {
-  if (!raw) return '0';
-  const onlyDigits = String(raw).replace(/\D/g, '');
-  const normalized = onlyDigits.replace(/^0+/, '') || '0';
-  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-};
 
-const formatAcctNo = (raw?: string) => {
-  if (!raw) return '';
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 15) return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
-  return digits.replace(/(\d{4})(?=\d)/g, '$1-');
-};
 
-type CheckPageParams = {
-  amount?: string;
-  fromName?: string; // 필요하면 사용
-  toBankName?: string;
-  toAcctNo?: string;
-  toLogo?: string; // 문자열 URI
-  fromLogo?: string; // 문자열 URI
-  fromAcctLabel?: string;
-  fromAcctLast4?: string;
-  toBankCode?: string;
-  fromBankCode?: string;
-  fromAcctNo?: string;
-};
 
 export default function TransferCheckScreen() {
   // ✅ 한 번만 구조분해 + 충돌 방지를 위해 별칭 사용(선택)
@@ -105,10 +81,31 @@ export default function TransferCheckScreen() {
   const isSvgUri = (u?: string) => !!u && u.split('?')[0].toLowerCase().endsWith('.svg');
   const fromLogoUri = typeof fromLogo === 'string' ? fromLogo : undefined;
   const toLogoUri = typeof toLogo === 'string' ? toLogo : undefined;
+  
+  const alertShownRef = useRef(false);
+  useEffect(() => {
+  if (!holderParams || holderLoading) return;
 
-  const handleNext = () => {
+  const noMatched = !!holderError || !holderData?.acctHolder;
+
+  if (noMatched && !alertShownRef.current) {
+    alertShownRef.current = true;
+    Alert.alert(
+      'Account not found',
+      'The account holder could not be verified.\nPlease check the bank and account number.',
+      [
+        { text: 'Edit', onPress: () => router.back() },
+      ],
+      { cancelable: false }
+    );
+  }
+}, [holderParams, holderLoading, holderError, holderData, router]);
+
+const canProceed = !!resolvedToName && !holderLoading && !holderError;
+const handleNext = () => {
+    if (!canProceed) return;
     const finishParams = {
-      acctTxntBalance: Number(amountParam), // '10000' 같은 문자열
+      acctTxntBalance: Number(amountParam), 
       toName: resolvedToName ?? '',
       toBankName: resolvedBankName,
       fromBankCode,
@@ -118,7 +115,7 @@ export default function TransferCheckScreen() {
       acctHolder: receiverMemo,
       fromAcctLabel,
       fromAcctLast4,
-      memo: receiverMemo ?? '', // 받는 계좌 표기 (발신자(sender))
+      memo: receiverMemo ?? '', 
       feeLabel: 'No fee',
     };
     router.push({
@@ -181,12 +178,7 @@ export default function TransferCheckScreen() {
         {/* 본문: 금액/수취정보 */}
         <View className="mt-10 items-center px-8">
           <Text className="title-xl-bold">
-            To{' '}
-            {holderLoading
-              ? 'Checking...'
-              : holderError
-                ? 'Recipient'
-                : resolvedToName || 'Recipient'}
+              {holderLoading ? 'Checking...' : resolvedToName ? `To ${resolvedToName}` : 'No Matched'}
           </Text>
 
           <Text className="mt-2 title-lg-medium">

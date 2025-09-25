@@ -6,29 +6,9 @@ import { Keypad } from "@/features/shared/components/layout/KeyPad";
 import { Entypo } from "@expo/vector-icons";
 import BlurButton from "@/features/shared/components/ui/button/BlurButton";
 import { SvgUri } from "react-native-svg";
+import { AccountInputModalProps } from "../constants/typestorage";
+import { formatAccount } from "../constants/commonfunction";
 
-export type AccountInputBank = {
-  id: string;
-  name: string;
-  code: string; // 은행 코드까지 들고 가기
-  logo?: string | ImageSourcePropType;
-};
-
-type AccountInputModalProps = {
-  visible: boolean;
-  onClose: () => void;
-  bank: AccountInputBank; // 상단에 표시할 은행
-  onConfirm: (payload: {
-    bank: AccountInputBank;
-    accountNo: string;
-  }) => void; // 확인 시 결과 전달
-  onChangeBank?: () => void; // 은행 변경(체인지) 눌렀을 때
-  snapPoints?: string[];
-  initialValue?: string;
-};
-
-const formatAccount = (raw: string) =>
-  raw.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
 
 export default function AccountInputModal({
   visible,

@@ -3,25 +3,10 @@ import React from "react";
 import { View, FlatList, Text, ImageSourcePropType } from "react-native";
 import ModalBottom from "@/features/shared/components/layout/modal-bottom/ModalBottom";
 import BankTile from "@/features/transfer/components/BankTile";
+import { BankChooseModalProps } from "../constants/typestorage";
 
-export type BankItem = {
-  id: string;
-  name:string;
-  logo?: string | ImageSourcePropType;   // URL 또는 require(...)
-  code:string;
-};
 
-type BankChooseModalProps = {
-  visible: boolean;
-  onClose: () => void;
-  title?: string;                         // 기본: '금융기관 선택'
-  data: BankItem[];                       // ✅ 호출부에서 주입
-  onSelect?: (bank: BankItem) => void;    // 한 항목 눌렀을 때
-  selectedId?: string;                    // 선택 표시(옵션)
-  numColumns?: number;                    // 기본 3
-  snapPoints?: string[];                  // 기본 ['75%']
-  emptyText?: string;                     // 기본 'No banks'
-};
+
 
 export default function BankChooseModal({
   visible,

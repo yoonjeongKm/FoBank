@@ -1,8 +1,8 @@
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { TransferAccountItem } from './TransferPage';
 import AccountRow from '../components/AccountRow';
 import ModalBottomForTransfer from '@/features/shared/components/layout/modal-bottom/ModalBottomForTransfer';
+import { TransferAccountItem } from '../constants/typestorage';
 
 type AccountsSheetProps = {
   visible: boolean;
