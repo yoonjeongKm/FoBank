@@ -56,7 +56,7 @@ public class AccountService {
     private static final String TRANSACTION_HISTORY_PATH = "/edu/demandDeposit/inquireTransactionHistoryList";
     /**
      * 계좌 예금주명 조회
-     * 은행코드와 계좌번호를 받아서 매칭 검증 후 예금주 정보를 반환합니다.
+     * 은행코드와 계좌번호를 받아서 SSAFY API 호출 후 이메일 검증하여 예금주 정보를 반환합니다.
      *
      * @param userId 사용자 ID (JWT에서 추출)
      * @param request 계좌 정보 요청 DTO (은행코드 + 계좌번호)
@@ -100,7 +100,7 @@ public class AccountService {
 
             String actualBankCode = (String) rec.get("bankCode");
             String bankName = (String) rec.get("bankName");
-            String userName = (String) rec.get("userName");
+            String ssafyUserName = (String) rec.get("userName"); // SSAFY API에서 반환된 이메일 앞부분
             String accountNo = (String) rec.get("accountNo");
 
             // 4. 요청한 은행코드와 실제 계좌의 은행코드 매칭 검증
@@ -109,12 +109,20 @@ public class AccountService {
                 throw new CustomException(ErrorCode.BANK_ACCOUNT_MISMATCH);
             }
 
-            // 5. 성공 응답 생성 (우리 DB의 은행 영문명 사용)
+            // 5. 사용자 이메일에서 @ 앞부분 추출하여 SSAFY API 결과와 비교
+            String userEmailPrefix = extractEmailPrefix(user.getEmail());
+
+            if (!userEmailPrefix.equals(ssafyUserName)) {
+                log.warn("사용자 이메일 불일치 - DB: {}, SSAFY API: {}", userEmailPrefix, ssafyUserName);
+                throw new CustomException(ErrorCode.ACCOUNT_HOLDER_MISMATCH);
+            }
+
+            // 6. 성공 응답 생성 (우리 DB의 fullNm 사용)
             return AccountHolderResponseDTO.builder()
                     .acctNo(accountNo)
                     .bankCode(actualBankCode)
-                    .bankNmEn(requestedBank.getBankNmEn()) // 우리 DB의 영문명 사용
-                    .acctHolder(userName)
+                    .bankNmEn(requestedBank.getBankNmEn())
+                    .acctHolder(user.getFullNm()) // 우리 DB의 fullNm 사용
                     .build();
 
         } catch (WebClientResponseException e) {
@@ -158,6 +166,19 @@ public class AccountService {
             log.error("계좌 예금주 조회 중 오류 발생: {}", e.getMessage());
             throw new CustomException(ErrorCode.EXTERNAL_API_ERROR);
         }
+    }
+
+    /**
+     * 이메일에서 @ 앞부분을 추출하는 유틸리티 메서드
+     *
+     * @param email 이메일 주소
+     * @return @ 앞부분 문자열
+     */
+    private String extractEmailPrefix(String email) {
+        if (email == null || !email.contains("@")) {
+            throw new CustomException(ErrorCode.INVALID_EMAIL_FORMAT);
+        }
+        return email.substring(0, email.indexOf("@"));
     }
 
     /**
