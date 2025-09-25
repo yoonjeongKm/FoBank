@@ -48,7 +48,6 @@ export default function EmailInputPage() {
         setError('이미 사용 중인 이메일입니다.');
       }
     } catch (err) {
-      console.error('이메일 중복 검사 실패:', err);
       setError('이메일 중복 검사에 실패했습니다.');
       setEmailChecked(false);
     } finally {
@@ -75,7 +74,6 @@ export default function EmailInputPage() {
     }
 
     setError(undefined);
-    console.log('입력된 이메일:', user.email);
 
     router.push('/user/ForeignerIdAuthPage');
   };

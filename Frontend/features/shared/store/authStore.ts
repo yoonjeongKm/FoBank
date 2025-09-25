@@ -47,6 +47,12 @@ interface AuthState {
 
   /** 휴대폰 인증 tempKey 저장 */
   setTempKey: (key: string) => void;
+
+  /** 주계좌 ID 업데이트 */
+  setPrimaryAccount: (accountId: number) => void;
+
+  /** 주카드 ID 업데이트 */
+  setPrimaryCard: (cardId: number) => void;
 }
 
 // ===============================
@@ -98,6 +104,22 @@ export const useAuthStore = create<AuthState>()(
 
       // tempKey 저장
       setTempKey: (key) => set({ tempKey: key }),
+
+      // 주계좌 ID 업데이트
+      setPrimaryAccount: (accountId) =>
+        set((state) => ({
+          user: state.user
+            ? { ...state.user, primaryAcctId: accountId }
+            : state.user,
+        })),
+
+      // 주카드 ID 업데이트  
+      setPrimaryCard: (cardId) =>
+        set((state) => ({
+          user: state.user
+            ? { ...state.user, primaryCardId: cardId }
+            : state.user,
+        })),
     }),
     {
       name: 'auth-storage',

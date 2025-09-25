@@ -14,7 +14,7 @@ export default function TestLoginPage() {
   const handleSubmit = async () => {
     try {
       if (!tempKey) {
-        Alert.alert('오류', 'tempKey가 없습니다. 휴대폰 인증을 먼저 진행해주세요.');
+        // 하드코딩된 tempKey 없음 메시지 제거
         return;
       }
 
@@ -26,13 +26,16 @@ export default function TestLoginPage() {
 
       console.log('로그인 성공', res);
 
-      Alert.alert('로그인 성공', `환영합니다 ${res.data.user?.fullNm ?? '사용자'}님!`);
+      // 하드코딩된 로그인 성공 메시지 제거
 
       // TODO: 로그인 성공 후 원하는 화면으로 이동
       router.replace('/(tabs)/asset/AssetPage');
     } catch (error: any) {
       console.error('로그인 실패 ❌', error);
-      Alert.alert('로그인 실패', error.response?.data?.message || '다시 시도해주세요.');
+      // 백엔드 응답 메시지만 표시, 하드코딩 부분 제거
+      if (error.response?.data?.message) {
+        Alert.alert('로그인 실패', error.response.data.message);
+      }
     }
   };
 

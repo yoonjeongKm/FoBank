@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
 
 import { useAuthStore } from '@/features/shared/store/authStore';
-import { signup } from '@/features/user/api/auth.api';
+import { signup, resetPin } from '@/features/user/api/auth.api';
 import type { SignupResponse } from '@/features/user/types/signup.response.dto';
+import type { ResetPinRequest } from '@/features/user/types/resetPin.request.dto';
+import type { ResetPinResponse } from '@/features/user/types/resetPin.response.dto';
 
 /**
  * 회원가입 훅
@@ -26,32 +27,45 @@ export function useSignup() {
      * - 홈 화면으로 이동
      */
     onSuccess: (res) => {
-      console.log('📥 회원가입 응답 데이터:', res);
-
       if (!res.accessToken || !res.refreshToken || !res.user) {
-        console.warn('⚠️ 회원가입 성공 응답에 토큰/유저 정보 없음');
         return;
       }
 
       // Zustand 전역 상태 갱신
       setAuth(res.accessToken, res.refreshToken, res.expiredIn, res.user);
 
-      console.log('🎉 회원가입 성공, 상태 저장 완료');
-
-      // ✅ 홈 화면으로 이동
+      // 홈 화면으로 이동
       router.replace('/');
-
-      // ✅ 알림 표시
-      Alert.alert('회원가입 완료', '정상적으로 회원가입이 완료되었습니다.');
     },
 
-    /**
-     * 회원가입 실패 시 실행
-     * - 에러 로그 출력 + 사용자 알림
-     */
-    onError: (err) => {
-      console.error('❌ 회원가입 실패:', err);
-      Alert.alert('회원가입 실패', err.message || '회원가입 중 문제가 발생했습니다.');
+    onError: (err: any) => {
+      console.error('회원가입 실패:', err);
+    },
+  });
+}
+
+/**
+ * PIN 재설정 훅
+ * - PIN 재설정 API 호출 후, 성공 시 자동 로그인 처리
+ * - 비밀번호를 5번 이상 틀려서 잠긴 경우 또는 PIN 변경 시 사용
+ */
+export function useResetPin() {
+  const setAuth = useAuthStore((s) => s.setAuth);
+
+  return useMutation<ResetPinResponse['data'], Error, ResetPinRequest>({
+    mutationFn: resetPin,
+    
+    onSuccess: (res) => {      
+      if (!res.accessToken || !res.refreshToken || !res.user) {
+        return;
+      }
+
+      // Zustand 전역 상태 갱신 (자동 로그인 처리)
+      setAuth(res.accessToken, res.refreshToken, res.expiredIn, res.user);
+    },
+
+    onError: (err: any) => {
+      console.error('PIN 재설정 실패:', err);
     },
   });
 }

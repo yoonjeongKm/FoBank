@@ -20,12 +20,6 @@ export default function NameInputPage() {
 
     setCommonError(undefined);
 
-    console.log('입력된 이름:', {
-      lastName: user.lastNm,
-      middleName: user.middleNm,
-      firstName: user.firstNm,
-    });
-
     router.push('/user/EmailInputPage');
   };
 

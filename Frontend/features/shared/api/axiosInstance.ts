@@ -32,13 +32,8 @@ function isTokenExpired(token: string, label: string = 'Token'): boolean {
     const decoded: DecodedToken = jwtDecode(token);
     const now = Math.floor(Date.now() / 1000); // 초 단위
 
-    console.log(`🔍 ${label} 만료 확인:`, {
-      exp: decoded.exp,
-      expDate: new Date(decoded.exp * 1000).toISOString(),
-      now,
-      nowDate: new Date(now * 1000).toISOString(),
-      expired: decoded.exp < now,
-    });
+    // 로그 과다 및 민감정보 노출 방지: 필요시 디버그에서만 사용
+    // console.debug(`🔍 ${label} 만료 확인`, { exp: decoded.exp, now, expired: decoded.exp < now });
 
     return decoded.exp < now;
   } catch (e) {
@@ -51,8 +46,52 @@ function isTokenExpired(token: string, label: string = 'Token'): boolean {
 // 강제 로그아웃 처리
 // ===============================
 async function forceLogout() {
+  // pending 중인 refresh 취소
+  refreshPromise = null;
   await useAuthStore.getState().clearAuth();
-  router.replace('/user/PhoneAuthPage'); // 로그인 페이지로 이동
+  router.replace('/common/SplashPage'); // 스플래시 화면을 거쳐 자연스럽게 전환
+}
+
+// ===============================
+// 토큰 리프레시 단일 비행(single-flight)
+// ===============================
+type RefreshResult = {
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+  user: any;
+};
+
+let refreshPromise: Promise<RefreshResult> | null = null;
+
+async function performRefresh(): Promise<RefreshResult> {
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) {
+    // 로그아웃 상태거나 초기 상태 - forceLogout 호출하지 않고 명확히 실패
+    throw new Error('LOGGED_OUT');
+  }
+  if (isTokenExpired(refreshToken, 'RefreshToken')) {
+    throw new Error('Refresh token expired');
+  }
+
+  const { data } = await axios.post(
+    `${API_BASE_URL}/api/user/refresh`,
+    {},
+    { headers: { Authorization: `Bearer ${refreshToken}` } },
+  );
+
+  const { accessToken, refreshToken: newRefreshToken, expiredIn, user } = data.data;
+  await useAuthStore.getState().setAuth(accessToken, newRefreshToken, expiredIn, user);
+  return { accessToken, refreshToken: newRefreshToken, expiredIn, user };
+}
+
+async function getOrCreateRefresh(): Promise<RefreshResult> {
+  if (!refreshPromise) {
+    refreshPromise = performRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
 }
 
 // ===============================
@@ -70,39 +109,15 @@ axiosInstance.interceptors.request.use(
   async (config) => {
     let token = await getAccessToken();
 
-    // 1. 토큰이 있고, 만료됐다면 → refresh 먼저
+    // 1) AccessToken 존재 + 만료된 경우 → 단일 refresh 수행 후 Authorization 셋업
     if (token && isTokenExpired(token, 'AccessToken')) {
-      console.log('🔄 AccessToken 만료 → refresh 진행');
-      const refreshToken = await getRefreshToken();
-
-      if (refreshToken) {
-        if (isTokenExpired(refreshToken, 'RefreshToken')) {
-          console.warn('⏰ RefreshToken도 만료 → 강제 로그아웃');
-          await forceLogout();
-          return config;
-        }
-
-        try {
-          const { data } = await axios.post(
-            `${API_BASE_URL}/api/user/refresh`,
-            {},
-            { headers: { Authorization: `Bearer ${refreshToken}` } },
-          );
-
-          const {
-            accessToken: newAccessToken,
-            refreshToken: newRefreshToken,
-            expiredIn,
-            user,
-          } = data.data;
-
-          await useAuthStore.getState().setAuth(newAccessToken, newRefreshToken, expiredIn, user);
-
-          token = newAccessToken;
-        } catch (e) {
-          console.error('❌ 요청 인터셉터 refresh 실패:', e);
-          await forceLogout();
-        }
+      try {
+        const refreshed = await getOrCreateRefresh();
+        token = refreshed.accessToken;
+      } catch (e) {
+        console.error('❌ 요청 인터셉터 refresh 실패:', e);
+        await forceLogout();
+        return Promise.reject(e);
       }
     }
 
@@ -124,41 +139,30 @@ axiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
 
+    // 계정 잠김 처리 (403 Forbidden)
+    if (error.response?.status === 403) {
+      const errorMessage = error.response?.data?.message;
+      if (errorMessage && errorMessage.includes('계정이 잠김') || errorMessage.includes('locked')) {
+        console.log('🔒 계정 잠김 감지 → AsyncStorage 저장');
+        await AsyncStorage.setItem('accountLocked', 'true');
+        await forceLogout(); // 현재 세션 종료
+        return Promise.reject(error);
+      }
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
-        const refreshToken = await getRefreshToken();
-        if (!refreshToken) {
-          console.warn('refreshToken 없음 → 로그아웃 상태');
-          await forceLogout();
-          return Promise.reject(error);
-        }
-
-        if (isTokenExpired(refreshToken, 'RefreshToken')) {
-          console.warn('⏰ RefreshToken 만료 → 강제 로그아웃');
-          await forceLogout();
-          return Promise.reject(error);
-        }
-
-        const { data } = await axios.post(
-          `${API_BASE_URL}/api/user/refresh`,
-          {},
-          { headers: { Authorization: `Bearer ${refreshToken}` } },
-        );
-
-        const {
-          accessToken: newAccessToken,
-          refreshToken: newRefreshToken,
-          expiredIn,
-          user,
-        } = data.data;
-
-        await useAuthStore.getState().setAuth(newAccessToken, newRefreshToken, expiredIn, user);
-
+        const { accessToken: newAccessToken } = await getOrCreateRefresh();
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axiosInstance(originalRequest);
-      } catch (refreshError) {
+      } catch (refreshError: any) {
+        // 로그아웃 상태에서 발생한 401은 조용히 처리
+        if (refreshError.message === 'LOGGED_OUT') {
+          console.debug('💡 로그아웃 상태에서 401 발생, 요청 중단');
+          return Promise.reject(error);
+        }
         console.error('❌ 응답 인터셉터 refresh 실패:', refreshError);
         await forceLogout();
         return Promise.reject(refreshError);

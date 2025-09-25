@@ -25,6 +25,7 @@ import IsLoading from '@/features/shared/components/ui/IsLoading';
 import TransactionHistory from '@/features/shared/components/ui/TransactionHistory/TransactionHistory';
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
+import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 import { groupByDate } from '@/features/shared/utils/groupByDate';
 
 import { useCardHeaderNavigation } from '../hooks/useCardMonthNavigation';
@@ -230,13 +231,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         <Pressable
           onPress={() => {
             setActiveModal('NONE');
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-account-link/MyAccountLinkPage',
-                from: 'assets',
-              },
-            });
+            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">
