@@ -11,7 +11,6 @@ import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,14 +18,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@Tag(name = "User", description = "일반 사용자 관련 API")
+@Tag(name = "사용자 계정", description = "일반 사용자 관련 API")
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
@@ -235,4 +233,41 @@ public class UserController {
 
         return userService.deleteUser(userId, request, authorization);
     }
+
+    @Operation(
+            summary = "내 정보 조회",
+            description = "AccessToken으로 인증된 사용자의 기본 회원 정보를 조회합니다.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    @GetMapping("/me")
+    public ApiResponseDTO<UserInfoResponseDTO> getMyInfo(HttpServletRequest request) {
+        // 1. Authorization 헤더에서 토큰 추출
+        String authHeader = request.getHeader("Authorization");
+        String accessToken = jwtUtil.resolveToken(authHeader);
+
+        if (accessToken == null || !jwtUtil.isValid(accessToken)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        // 2. 블랙리스트 확인
+        String jti = jwtUtil.getJti(accessToken);
+        if (redisService.isBlacklisted(jti)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        // 3. 토큰에서 userId 추출 (메서드명 변경됨)
+        Long userId = jwtUtil.getUserIdFromToken(accessToken);
+
+        // 4. DB에서 유저 조회
+        User user = userService.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 5. DTO 변환 후 반환
+        return ApiResponseDTO.success(
+                SuccessCode.USER_INFO_FETCH_SUCCESS,
+                UserInfoResponseDTO.from(user)
+        );
+    }
+
+
 }

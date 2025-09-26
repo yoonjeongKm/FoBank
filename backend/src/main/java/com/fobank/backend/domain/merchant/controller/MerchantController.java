@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Merchant", description = "가맹점 관련 API")
+@Tag(name = "가맹점", description = "가맹점 관련 API")
 @RestController
 @RequestMapping("/api/merchant")
 @RequiredArgsConstructor

@@ -21,7 +21,7 @@ import java.util.List;
 
 import static com.fobank.backend.common.response.SuccessCode.USER_CARD_PAYMENT_CREATED;
 
-@Tag(name = "Card", description = "카드 관련 API")
+@Tag(name = "카드 관리", description = "카드 관련 API")
 @RestController
 @RequestMapping("/api/users/me/cards")
 @RequiredArgsConstructor
