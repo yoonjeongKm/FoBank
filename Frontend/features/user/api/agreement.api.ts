@@ -1,11 +1,11 @@
 import axiosInstance from '@/features/shared/api/axiosInstance';
+import publicAxios from '@/features/shared/api/publicAxios';
 import type {
   AgreementResponse,
   UserAgreementResponse,
 } from '@/features/user/types/agreement.response.dto';
 
 import type { GetAgreementListRequest, UserAgreementRequest } from '../types/agreement.request.dto';
-import publicAxios from '@/features/shared/api/publicAxios';
 
 /**
  * 약관 목록 조회 API (공개 API, 토큰 불필요)

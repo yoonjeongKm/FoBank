@@ -1,10 +1,10 @@
-export interface BankInfo{
-    bankNmEn:string;
-    bankCode:string;
-    bankLogoUrl:string;
+export interface BankInfo {
+  bankNmEn: string;
+  bankCode: string;
+  bankLogoUrl: string;
 }
 export interface Accounts {
-  acctId:number;
+  acctId: number;
   acctNo: string;
   acctNick: string | null;
   acctPrdNmEn: string;
@@ -12,11 +12,11 @@ export interface Accounts {
   isPrimary: boolean;
   bank: BankInfo;
 }
-export interface MyAccountListResponse{
-    status:number;
-    message:string;
-    data:{
-        totalBalance: string;
-        accounts:Accounts[];
-    }
+export interface MyAccountListResponse {
+  status: number;
+  message: string;
+  data: {
+    totalBalance: string;
+    accounts: Accounts[];
+  };
 }

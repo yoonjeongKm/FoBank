@@ -1,23 +1,23 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Text, View, Pressable, ImageSourcePropType, Image } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import type { ImageSourcePropType } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { colors } from '@/constants/colors';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { Keypad } from '@/features/shared/components/layout/KeyPad';
+import { useAuthStore } from '@/features/shared/store/authStore';
+
 import QuickChip from '../components/QuickChip';
+import { formatKRW } from '../constants/commonfunction';
+import type { AccountInputBank, BankItem, TransferAccountItem } from '../constants/typestorage';
+import { useBankList } from '../hooks/useBankQuery';
+import { useMyAccountDetail, useMyAccountList } from '../hooks/useMyAccountQuery';
+import AccountInputModal from './AccountInputModal';
 import AccountsSheet from './AccountSheet';
 import BankChooseModal from './BankChooseModal';
-import AccountInputModal from './AccountInputModal';
-import { useMyAccountDetail, useMyAccountList } from '../hooks/useMyAccountQuery';
-import { useBankList } from '../hooks/useBankQuery';
-import { useAuthStore } from '@/features/shared/store/authStore';
-import { MaterialIcons } from '@expo/vector-icons';
-import { colors } from '@/constants/colors';
-import { formatKRW} from '../constants/commonfunction';
-import { AccountInputBank, BankItem, TransferAccountItem } from '../constants/typestorage';
-
-
-
 
 export default function TransferScreen() {
   const { acctNo } = useLocalSearchParams();
@@ -149,7 +149,18 @@ export default function TransferScreen() {
         fromAcctNo: acct?.acctNo,
       },
     });
-  }, [isAmountEmpty, recipient, exceeds, amountRaw]);
+  }, [
+    isAmountEmpty,
+    recipient,
+    exceeds,
+    fromLogoSrc,
+    amountRaw,
+    loginUser,
+    fromLabel,
+    fromBackNum,
+    acct?.bank.bankCode,
+    acct?.acctNo,
+  ]);
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">

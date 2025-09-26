@@ -5,19 +5,17 @@ export const formatKRW = (raw?: string) => {
   return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
- export const formatAcctNo = (raw?: string) => {
+export const formatAcctNo = (raw?: string) => {
   if (!raw) return '';
   const digits = raw.replace(/\D/g, '');
   if (digits.length === 15) return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
   return digits.replace(/(\d{4})(?=\d)/g, '$1-');
 };
 
+export const formatAccount = (raw: string) =>
+  raw.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
 
- export const formatAccount = (raw: string) =>
-  raw.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-
-
- export function formatDT(v?: string | number) {
+export function formatDT(v?: string | number) {
   if (v == null) return '-';
   const d =
     typeof v === 'number'

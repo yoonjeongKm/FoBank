@@ -1,19 +1,20 @@
 import type { AxiosResponse } from 'axios';
-import axios, { isAxiosError } from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import axiosInstance from '@/features/shared/api/axiosInstance';
+import publicAxios from '@/features/shared/api/publicAxios';
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
-
 import type { PinLoginRequest } from '@/features/user/types/auth.request.dto';
 import type { PinLoginResponse } from '@/features/user/types/auth.response.dto';
-import type { SignupRequest } from '@/features/user/types/signup.request.dto';
-import type { SignupResponse } from '@/features/user/types/signup.response.dto';
 import type { EmailCheckResponse } from '@/features/user/types/email.response.dto';
 import type { ResetPinRequest } from '@/features/user/types/resetPin.request.dto';
 import type { ResetPinResponse } from '@/features/user/types/resetPin.response.dto';
-import type { UserInfoResponseDTO, UserInfoApiResponse } from '@/features/user/types/userInfo.response.dto';
-import publicAxios from '@/features/shared/api/publicAxios';
+import type { SignupRequest } from '@/features/user/types/signup.request.dto';
+import type { SignupResponse } from '@/features/user/types/signup.response.dto';
+import type {
+  UserInfoApiResponse,
+  UserInfoResponseDTO,
+} from '@/features/user/types/userInfo.response.dto';
 
 /**
  * ===============================

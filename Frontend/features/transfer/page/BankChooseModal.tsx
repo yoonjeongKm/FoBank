@@ -1,27 +1,27 @@
-import React, { useState } from "react";
-import { View, FlatList, Text } from "react-native";
-import ModalBottom from "@/features/shared/components/layout/modal-bottom/ModalBottom";
-import BankTile from "@/features/transfer/components/BankTile";
-import { BankChooseModalProps } from "../constants/typestorage";
+import React, { useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
+
+import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
+import BankTile from '@/features/transfer/components/BankTile';
+
+import type { BankChooseModalProps } from '../constants/typestorage';
 
 export default function BankChooseModal({
   visible,
   onClose,
-  title = "금융기관 선택",
+  title = '금융기관 선택',
   data,
   onSelect,
   selectedId,
   numColumns = 3,
-  snapPoints = ["75%"],
-  emptyText = "No banks",
+  snapPoints = ['75%'],
+  emptyText = 'No banks',
 }: BankChooseModalProps) {
   const [listWidth, setListWidth] = useState(0);
-  const GAP = 12;                
-  const H_PADDING = 4;            
+  const GAP = 12;
+  const H_PADDING = 4;
   const itemWidth =
-    listWidth > 0
-      ? (listWidth - H_PADDING * 2 - GAP * (numColumns - 1)) / numColumns
-      : 0;
+    listWidth > 0 ? (listWidth - H_PADDING * 2 - GAP * (numColumns - 1)) / numColumns : 0;
 
   return (
     <ModalBottom
@@ -58,8 +58,8 @@ export default function BankChooseModal({
           </View>
         )}
         ListEmptyComponent={
-          <View className="py-12 items-center">
-            <Text className="body-sm-medium text-neutral-400">{emptyText}</Text>
+          <View className="items-center py-12">
+            <Text className="text-neutral-400 body-sm-medium">{emptyText}</Text>
           </View>
         }
         contentContainerStyle={{ paddingBottom: 12, paddingHorizontal: H_PADDING }}

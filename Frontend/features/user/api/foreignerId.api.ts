@@ -1,4 +1,5 @@
 import axiosInstance from '@/features/shared/api/axiosInstance';
+
 import type { ForeignerIdVerifyRequest } from '../types/foreignerId.request.dto';
 import type { ForeignerIdVerifyResponse } from '../types/foreignerId.response.dto';
 

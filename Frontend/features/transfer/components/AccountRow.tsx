@@ -11,18 +11,16 @@ export type AccountRowProps = {
 
 const getUri = (src?: string | ImageSourcePropType) => {
   if (!src) return undefined;
-  if (typeof src === "string") return src;
+  if (typeof src === 'string') return src;
   return (src as any)?.uri as string | undefined; // require(...)면 undefined
 };
 
-const isSvg = (uri?: string) =>
-  !!uri && uri.split("?")[0].toLowerCase().endsWith(".svg");
+const isSvg = (uri?: string) => !!uri && uri.split('?')[0].toLowerCase().endsWith('.svg');
 
 export default function AccountRow({ bankLogoUrl, acctNick, acctNo, logoSize }: AccountRowProps) {
   const uri = getUri(bankLogoUrl);
   const isSvgUri = isSvg(uri);
-  const imgSource =
-    typeof bankLogoUrl === "string" ? { uri: bankLogoUrl } : bankLogoUrl;
+  const imgSource = typeof bankLogoUrl === 'string' ? { uri: bankLogoUrl } : bankLogoUrl;
   return (
     <View className="flex-row items-center">
       {/* 로고 */}

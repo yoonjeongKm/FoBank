@@ -1,7 +1,7 @@
-export interface BankInfo{
-    bankNmEn:string;
-    bankCode:string;
-    bankLogoUrl:string;
+export interface BankInfo {
+  bankNmEn: string;
+  bankCode: string;
+  bankLogoUrl: string;
 }
 
 export interface MyAccountDetailResponse {

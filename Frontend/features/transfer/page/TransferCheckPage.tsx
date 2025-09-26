@@ -1,18 +1,17 @@
+import { Entypo } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Image, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, router } from 'expo-router';
-import DetailLayout from '@/features/shared/components/layout/DetailLayout';
-import { Entypo } from '@expo/vector-icons';
-import QuickChip from '../components/QuickChip';
-import RecipientMemoModal from './RecipientMemoModal';
 import { SvgUri } from 'react-native-svg';
-import { useCheckAccountHolder } from '../hooks/useCheckAccountHolderQuery';
-import { CheckPageParams } from '../constants/typestorage';
+
+import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+
+import QuickChip from '../components/QuickChip';
 import { formatAcctNo, formatKRW } from '../constants/commonfunction';
-
-
-
+import type { CheckPageParams } from '../constants/typestorage';
+import { useCheckAccountHolder } from '../hooks/useCheckAccountHolderQuery';
+import RecipientMemoModal from './RecipientMemoModal';
 
 export default function TransferCheckScreen() {
   // ✅ 한 번만 구조분해 + 충돌 방지를 위해 별칭 사용(선택)
@@ -81,31 +80,29 @@ export default function TransferCheckScreen() {
   const isSvgUri = (u?: string) => !!u && u.split('?')[0].toLowerCase().endsWith('.svg');
   const fromLogoUri = typeof fromLogo === 'string' ? fromLogo : undefined;
   const toLogoUri = typeof toLogo === 'string' ? toLogo : undefined;
-  
+
   const alertShownRef = useRef(false);
   useEffect(() => {
-  if (!holderParams || holderLoading) return;
+    if (!holderParams || holderLoading) return;
 
-  const noMatched = !!holderError || !holderData?.acctHolder;
+    const noMatched = !!holderError || !holderData?.acctHolder;
 
-  if (noMatched && !alertShownRef.current) {
-    alertShownRef.current = true;
-    Alert.alert(
-      'Account not found',
-      'The account holder could not be verified.\nPlease check the bank and account number.',
-      [
-        { text: 'Edit', onPress: () => router.back() },
-      ],
-      { cancelable: false }
-    );
-  }
-}, [holderParams, holderLoading, holderError, holderData, router]);
+    if (noMatched && !alertShownRef.current) {
+      alertShownRef.current = true;
+      Alert.alert(
+        'Account not found',
+        'The account holder could not be verified.\nPlease check the bank and account number.',
+        [{ text: 'Edit', onPress: () => router.back() }],
+        { cancelable: false },
+      );
+    }
+  }, [holderParams, holderLoading, holderError, holderData]);
 
-const canProceed = !!resolvedToName && !holderLoading && !holderError;
-const handleNext = () => {
+  const canProceed = !!resolvedToName && !holderLoading && !holderError;
+  const handleNext = () => {
     if (!canProceed) return;
     const finishParams = {
-      acctTxntBalance: Number(amountParam), 
+      acctTxntBalance: Number(amountParam),
       toName: resolvedToName ?? '',
       toBankName: resolvedBankName,
       fromBankCode,
@@ -115,7 +112,7 @@ const handleNext = () => {
       acctHolder: receiverMemo,
       fromAcctLabel,
       fromAcctLast4,
-      memo: receiverMemo ?? '', 
+      memo: receiverMemo ?? '',
       feeLabel: 'No fee',
     };
     router.push({
@@ -178,7 +175,7 @@ const handleNext = () => {
         {/* 본문: 금액/수취정보 */}
         <View className="mt-10 items-center px-8">
           <Text className="title-xl-bold">
-              {holderLoading ? 'Checking...' : resolvedToName ? `To ${resolvedToName}` : 'No Matched'}
+            {holderLoading ? 'Checking...' : resolvedToName ? `To ${resolvedToName}` : 'No Matched'}
           </Text>
 
           <Text className="mt-2 title-lg-medium">

@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View } from 'react-native';
 
 export function Row({ label, value }: { label: string; value: string; isLast?: boolean }) {
   return (
