@@ -39,13 +39,7 @@ export default function UserLayout() {
           title: '외국인 등록증 인증 화면',
         }}
       />
-      <Stack.Screen
-        name="AssetLinkPage"
-        options={{
-          headerShown: false,
-          title: '자산 연결 사작 화면',
-        }}
-      />
+
       <Stack.Screen
         name="ConnectAllAssetsPage"
         options={{

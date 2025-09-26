@@ -31,6 +31,13 @@ export default function CommonLayout() {
           title: '온보딩 화면',
         }}
       />
+      <Stack.Screen
+        name="AssetLinkPage"
+        options={{
+          headerShown: false,
+          title: '자산 연결 사작 화면',
+        }}
+      />
     </Stack>
   );
 }
