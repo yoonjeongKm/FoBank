@@ -30,6 +30,11 @@ public class Merchant {
     @Column(name = "mcht_nm", nullable = false, length = 100)
     private String mchtNm;
 
+    @Size(max = 100)
+    @NotNull
+    @Column(name="mcht_nm_en", nullable = false, length = 100)
+    private String mchtNmEn;
+
     @NotNull
     @Column(name = "mcht_unique_no", nullable = false, length = 100)
     private Long mchtUniqueNo;
