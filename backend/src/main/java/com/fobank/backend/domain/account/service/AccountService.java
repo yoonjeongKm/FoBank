@@ -10,10 +10,8 @@ import com.fobank.backend.common.util.SsafyOpenApiUtil;
 import com.fobank.backend.domain.account.dto.*;
 import com.fobank.backend.domain.bank.entity.Bank;
 import com.fobank.backend.domain.bank.repository.BankRepository;
-import com.fobank.backend.domain.transaction.dto.TransactionListResponseDTO;
 import com.fobank.backend.domain.transaction.entity.AccountTransaction;
 import com.fobank.backend.domain.transaction.repository.AccountTransactionRepository;
-import com.fobank.backend.domain.transfer.entity.Transfer;
 import com.fobank.backend.domain.transfer.repository.TransferRepository;
 import com.fobank.backend.domain.user.entity.User;
 import com.fobank.backend.domain.user.repository.UserRepository;
@@ -27,12 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
-import static org.apache.tomcat.util.http.FastHttpDateFormat.getCurrentDate;
 
 /**
  * 계좌 정보 조회 서비스
@@ -54,6 +48,7 @@ public class AccountService {
     private static final String DEPOSIT_PATH = "/edu/demandDeposit/updateDemandDepositAccountDeposit";
     private static final String WITHDRAWAL_PATH = "/edu/demandDeposit/updateDemandDepositAccountWithdrawal";
     private static final String TRANSACTION_HISTORY_PATH = "/edu/demandDeposit/inquireTransactionHistoryList";
+
     /**
      * 계좌 예금주명 조회
      * 은행코드와 계좌번호를 받아서 SSAFY API 호출 후 이메일 검증하여 예금주 정보를 반환합니다.
@@ -109,20 +104,22 @@ public class AccountService {
                 throw new CustomException(ErrorCode.BANK_ACCOUNT_MISMATCH);
             }
 
-            // 5. 사용자 이메일에서 @ 앞부분 추출하여 SSAFY API 결과와 비교
-            String userEmailPrefix = extractEmailPrefix(user.getEmail());
+            // 5. SSAFY API에서 반환된 userName(이메일 앞부분)과 일치하는 사용자 찾기
+            Optional<User> accountOwnerOpt = userRepository.findByEmailPrefix(ssafyUserName);
 
-            if (!userEmailPrefix.equals(ssafyUserName)) {
-                log.warn("사용자 이메일 불일치 - DB: {}, SSAFY API: {}", userEmailPrefix, ssafyUserName);
+            if (accountOwnerOpt.isEmpty()) {
+                log.warn("해당 계좌의 예금주를 우리 DB에서 찾을 수 없습니다 - userName: {}", ssafyUserName);
                 throw new CustomException(ErrorCode.ACCOUNT_HOLDER_MISMATCH);
             }
 
-            // 6. 성공 응답 생성 (우리 DB의 fullNm 사용)
+            User accountOwner = accountOwnerOpt.get();
+
+            // 6. 성공 응답 생성 (찾은 사용자의 fullNm 사용)
             return AccountHolderResponseDTO.builder()
                     .acctNo(accountNo)
                     .bankCode(actualBankCode)
                     .bankNmEn(requestedBank.getBankNmEn())
-                    .acctHolder(user.getFullNm()) // 우리 DB의 fullNm 사용
+                    .acctHolder(accountOwner.getFullNm()) // 찾은 사용자의 fullNm 사용
                     .build();
 
         } catch (WebClientResponseException e) {
