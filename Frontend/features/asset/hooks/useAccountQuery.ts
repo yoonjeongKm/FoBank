@@ -174,7 +174,7 @@ export function useUpdatePrimaryAccount(acctId: number) {
     onSuccess: () => {
       // Zustand에 주계좌 ID 업데이트
       setPrimaryAccount(acctId);
-      
+
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },
@@ -191,7 +191,7 @@ export function useUpdateMyAccountNickname() {
     onSuccess: (_data, variables) => {
       const acctNo = variables.acctNo;
 
-      // ✅ Account list, asset list
+      // ✅ Account list, mypage list
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
 

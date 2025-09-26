@@ -50,10 +50,7 @@ export default function HomeMainPage() {
 
   return (
     <SafeAreaView className="h-full flex-1 bg-gray-50">
-      <MainHeader
-        mainTitle={<Image source={MainLogoImage} />}
-        onPress={() => router.push('/test/TestPage')}
-      />
+      <MainHeader mainTitle={<Image source={MainLogoImage} />} />
 
       <View className="h-full flex-1 items-center justify-center space-y-6 px-6">
         {isAuthenticated && user ? (
