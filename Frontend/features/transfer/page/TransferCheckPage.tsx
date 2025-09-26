@@ -12,6 +12,10 @@ import { formatAcctNo, formatKRW } from '../constants/commonfunction';
 import type { CheckPageParams } from '../constants/typestorage';
 import { useCheckAccountHolder } from '../hooks/useCheckAccountHolderQuery';
 import RecipientMemoModal from './RecipientMemoModal';
+import {
+  requirePinVerification,
+  requirePinVerificationPayload,
+} from '@/features/shared/utils/authRedirect';
 
 export default function TransferCheckScreen() {
   // ✅ 한 번만 구조분해 + 충돌 방지를 위해 별칭 사용(선택)
@@ -99,10 +103,10 @@ export default function TransferCheckScreen() {
   }, [holderParams, holderLoading, holderError, holderData]);
 
   const canProceed = !!resolvedToName && !holderLoading && !holderError;
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!canProceed) return;
     const finishParams = {
-      acctTxntBalance: Number(amountParam),
+      acctTxntBalance: String(amountParam), // string 타입으로 변환
       toName: resolvedToName ?? '',
       toBankName: resolvedBankName,
       fromBankCode,
@@ -115,13 +119,14 @@ export default function TransferCheckScreen() {
       memo: receiverMemo ?? '',
       feeLabel: 'No fee',
     };
-    router.push({
-      pathname: `/payment/VerificationPage`,
-      params: {
-        successRoute: '/transfer/TransferFinishPage',
-        successPayload: encodeURIComponent(JSON.stringify(finishParams)),
-      },
-    });
+
+    console.log('📤 TransferCheckPage - finishParams:', finishParams);
+
+    try {
+      await requirePinVerificationPayload('/transfer/TransferFinishPage', finishParams);
+    } catch (error) {
+      console.error('❌ requirePinVerificationPayload 오류:', error);
+    }
   };
 
   return (

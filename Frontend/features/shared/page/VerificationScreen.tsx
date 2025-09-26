@@ -37,7 +37,10 @@ export default function VerificationScreen() {
   const { mutate: resetPinMutation, isPending: isResetPending } = useResetPin();
 
   // ✅ 쿼리 파라미터 읽기
-  const params = useLocalSearchParams<{ mode?: string; redirect?: string; resetPin?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; redirect?: string; resetPin?: string; payload?: string; payloadKey?: string }>();
+  
+  // 디버깅용 로그
+  console.log('🔍 VerificationPage - 받은 params:', params);
   
   // resetPin 파라미터나 mode=reset이면 reset 모드로 설정
   useEffect(() => {
@@ -190,7 +193,52 @@ export default function VerificationScreen() {
 
           // 리다이렉트 경로가 있으면 해당 경로로, 없으면 홈으로
           const redirectPath = params.redirect ? decodeURIComponent(params.redirect) : '/';
-          router.replace(redirectPath as any);
+          
+          // payloadKey가 있으면 AsyncStorage에서 payload를 읽어서 전달
+          if (params.payloadKey) {
+            try {
+              console.log('📦 VerificationPage - payloadKey:', params.payloadKey);
+              const storedPayload = await AsyncStorage.getItem(params.payloadKey);
+              
+              if (storedPayload) {
+                const decodedPayload = JSON.parse(storedPayload);
+                console.log('📦 VerificationPage - AsyncStorage에서 읽은 payload:', decodedPayload);
+                
+                // 사용 후 AsyncStorage에서 삭제
+                await AsyncStorage.removeItem(params.payloadKey);
+                
+                router.replace({
+                  pathname: redirectPath as any,
+                  params: decodedPayload
+                });
+              } else {
+                console.error('❌ AsyncStorage에서 payload를 찾을 수 없음');
+                router.replace(redirectPath as any);
+              }
+            } catch (error) {
+              console.error('❌ Payload 처리 실패:', error);
+              router.replace(redirectPath as any);
+            }
+          } else if (params.payload) {
+            // 기존 방식 (URL 파라미터)도 지원
+            try {
+              console.log('📦 VerificationPage - 원본 payload:', params.payload);
+              const decodedPayload = JSON.parse(decodeURIComponent(params.payload));
+              console.log('📦 VerificationPage - 디코딩된 payload:', decodedPayload);
+              
+              router.replace({
+                pathname: redirectPath as any,
+                params: decodedPayload
+              });
+            } catch (error) {
+              console.error('❌ Payload 파싱 실패:', error);
+              console.error('❌ 원본 payload:', params.payload);
+              router.replace(redirectPath as any);
+            }
+          } else {
+            console.log('📦 VerificationPage - payload 없음, 기본 리다이렉트');
+            router.replace(redirectPath as any);
+          }
         } else {
           setError(res.message || '로그인에 실패했습니다.');
           setPin('');
