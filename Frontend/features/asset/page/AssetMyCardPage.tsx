@@ -178,7 +178,7 @@ export default function AssetMyCardPage() {
         <Pressable
           onPress={() => {
             setIsModalVisible(false);
-            requirePinVerification('/mypage/my-card-link/MyCardLinkPage');
+            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">

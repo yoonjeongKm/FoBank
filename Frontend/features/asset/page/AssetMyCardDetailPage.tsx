@@ -227,7 +227,7 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
         <Pressable
           onPress={() => {
             setActiveModal('NONE');
-            requirePinVerification('/mypage/my-card-link/MyCardLinkPage');
+            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">
