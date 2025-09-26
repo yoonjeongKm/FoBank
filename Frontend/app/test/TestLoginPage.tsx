@@ -9,33 +9,29 @@ import { useAuthStore } from '@/features/shared/store/authStore'; // Zustand 스
 
 export default function TestLoginPage() {
   const [pin, setPin] = useState('');
-  const { tempKey } = useAuthStore(); // PhoneAuthPage에서 저장한 tempKey 가져오기
 
   const handleSubmit = async () => {
     try {
+      const { tempKey } = useAuthStore.getState(); // 현재 상태에서 tempKey 확인
+
       if (!tempKey) {
-        // 하드코딩된 tempKey 없음 메시지 제거
+        Alert.alert('알림', '휴대폰 인증을 먼저 진행해주세요.');
+        router.replace('/user/PhoneAuthPage');
         return;
       }
 
-      // loginPin API 요청
-      const res = await loginPin({
-        pinCode: pin,
-        tempKey,
-      });
+      // loginPin API 요청 - pinCode만 전달
+      const res = await loginPin(pin);
 
       console.log('로그인 성공', res);
 
-      // 하드코딩된 로그인 성공 메시지 제거
-
-      // TODO: 로그인 성공 후 원하는 화면으로 이동
+      // 로그인 성공 후 원하는 화면으로 이동
       router.replace('/(tabs)/asset/AssetPage');
     } catch (error: any) {
       console.error('로그인 실패 ❌', error);
-      // 백엔드 응답 메시지만 표시, 하드코딩 부분 제거
-      if (error.response?.data?.message) {
-        Alert.alert('로그인 실패', error.response.data.message);
-      }
+      // 백엔드 응답 메시지만 표시
+      const errorMessage = error.response?.data?.message || '로그인에 실패했습니다.';
+      Alert.alert('로그인 실패', errorMessage);
     }
   };
 

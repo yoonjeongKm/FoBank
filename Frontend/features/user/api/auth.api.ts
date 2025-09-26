@@ -1,5 +1,6 @@
 import type { AxiosResponse } from 'axios';
 import axios, { isAxiosError } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosInstance from '@/features/shared/api/axiosInstance';
 import queryClient from '@/features/shared/providers/QueryProvider';
 import { useAuthStore } from '@/features/shared/store/authStore';
@@ -11,6 +12,7 @@ import type { SignupResponse } from '@/features/user/types/signup.response.dto';
 import type { EmailCheckResponse } from '@/features/user/types/email.response.dto';
 import type { ResetPinRequest } from '@/features/user/types/resetPin.request.dto';
 import type { ResetPinResponse } from '@/features/user/types/resetPin.response.dto';
+import type { UserInfoResponseDTO, UserInfoApiResponse } from '@/features/user/types/userInfo.response.dto';
 import publicAxios from '@/features/shared/api/publicAxios';
 
 /**
@@ -77,12 +79,16 @@ export async function logout() {
   const { clearAuth } = useAuthStore.getState();
 
   try {
+    // 1️⃣ 서버 로그아웃 API 먼저 호출 (토큰 가지고)
     const res = await axiosInstance.post('/api/user/logout');
+
+    // 2️⃣ 서버 성공 후에 토큰 제거
     await clearAuth();
     queryClient.removeQueries();
+
     return res.data;
   } catch (err) {
-    // 서버 오류여도 클라이언트는 무조건 초기화
+    // 3️⃣ 서버 오류여도 클라이언트는 무조건 초기화
     await clearAuth();
     queryClient.removeQueries();
     throw err;
@@ -115,5 +121,21 @@ export async function resetPin(reqBody: ResetPinRequest): Promise<ResetPinRespon
  */
 export async function checkEmailAvailable(email: string): Promise<EmailCheckResponse> {
   const { data } = await publicAxios.get('/api/user/email', { params: { email } });
+  return data.data;
+}
+
+/**
+ * ===============================
+ *  사용자 정보 조회 API
+ * ===============================
+ */
+export async function getMyInfo(): Promise<UserInfoResponseDTO> {
+  const { data } = await axiosInstance.get<UserInfoApiResponse>('/api/user/me');
+
+  if (!data.data || !data.status) {
+    const message = data?.message || '사용자 정보 조회 실패';
+    throw new Error(message);
+  }
+
   return data.data;
 }

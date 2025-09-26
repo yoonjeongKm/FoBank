@@ -18,6 +18,8 @@ export default function HomeMainPage() {
     console.log('🟢 Zustand 상태 확인:');
     console.log('isAuthenticated:', isAuthenticated);
     console.log('user:', user);
+    console.log('주계좌 ID:', user?.primaryAcctId);
+    console.log('주카드 ID:', user?.primaryCardId);
     console.log('accessToken:', accessToken);
     console.log('refreshToken:', refreshToken);
   }, [isAuthenticated, user, accessToken, refreshToken]);
@@ -30,10 +32,10 @@ export default function HomeMainPage() {
       setLoading(true);
       const res = await logout();
       console.log('로그아웃 성공 ✅', res);
-      
+
       // ✅ 초기화
       setTempKey('');
-      
+
       // ✅ 스플래시 화면으로 이동
       router.replace('/common/SplashPage');
     } catch (err) {
