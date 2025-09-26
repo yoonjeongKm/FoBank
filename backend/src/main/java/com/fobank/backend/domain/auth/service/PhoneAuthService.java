@@ -94,8 +94,10 @@ public class PhoneAuthService {
                 .otp(code)
                 .verified(false)
                 .build();
-        redisTemplate.opsForValue().set("phoneAuth:" + phoneNo, session, OTP_TTL);
-
+        //( 폰번호 양식 정규화 )
+        String normalized = normalizePhone(phoneNo);
+        String key = "phoneAuth:" + normalized;
+        redisTemplate.opsForValue().set(key, session, OTP_TTL);
 
         // SMS 발송
         Message message = new Message();
@@ -115,29 +117,48 @@ public class PhoneAuthService {
     }
 
     public SmsVerifyResponseDTO verifySmsCode(String phoneNo, String code) {
-        String key = "phoneAuth:" + phoneNo;
+        //검증 로직 ( 폰번호 양식 정규화 )
+        String normalized = normalizePhone(phoneNo);
+        String key = "phoneAuth:" + normalized;
         PhoneAuthSession session = (PhoneAuthSession) redisTemplate.opsForValue().get(key);
+
 
         if (session == null || session.getOtp() == null) {
             throw new CustomException(ErrorCode.PHONE_AUTH_EXPIRED);
         }
-
         if(!code.equals(session.getOtp())){
             throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
         }
-
-
         redisTemplate.delete(key); // 재사용 방지 위해 삭제
+
+        //tempKey 생성 및 저장
+        String tempKey = UUID.randomUUID().toString();
+        PhoneAuthSession paSession = PhoneAuthSession.builder()
+                .phoneNo(phoneNo)
+                .verified(true) // 핸드폰 인증 API 성공 시 결과 반영
+                .build();
+
+        redisTemplate.opsForValue().set("phoneAuth:" + tempKey, session);
+
+        //반환 : 번호, newUser, tempkey
         return SmsVerifyResponseDTO.builder()
                 .phoneNo(phoneNo)
-                .correct(true)
                 .newUser(!userRepository.existsByPhoneNo(phoneNo))
+                .tempKey(tempKey)
                 .build();
     }
 
     private String generate6DigitCode() {
         // 000000~999999
         return String.format("%06d", RND.nextInt(1_000_000));
+    }
+
+    //폰번호 양식 정규화
+    private String normalizePhone(String raw) {
+        if (raw == null) return null;
+        String s = raw.replaceAll("\\D", ""); // 숫자만
+        if (s.startsWith("82")) s = "0" + s.substring(2); // +82 → 0
+        return s;
     }
 
 }

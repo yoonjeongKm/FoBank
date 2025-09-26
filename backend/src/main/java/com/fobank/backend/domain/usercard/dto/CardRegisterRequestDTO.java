@@ -9,8 +9,6 @@ import java.util.List;
 @Getter
 public class CardRegisterRequestDTO {
 
-    private String primaryCardNo;
-
     @NotEmpty(message = "cardList는 비어 있을 수 없습니다.")
     @Valid
     private List<Item> cardList;
