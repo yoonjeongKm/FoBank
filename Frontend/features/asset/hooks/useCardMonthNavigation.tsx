@@ -35,7 +35,9 @@ export function useCardHeaderNavigation({ onPressMenu }: UseCardHeaderNavigation
           <Pressable onPress={goToPreviousMonth} hitSlop={10}>
             <FontAwesome5 name="caret-left" size={18} />
           </Pressable>
-          <Text className="title-lg-bold">{selectedMonth.month() + 1}월</Text>
+          <Text className="title-lg-bold">
+            {selectedMonth.format('MMMM')} {/* 예: January */}
+          </Text>
           <Pressable
             onPress={goToNextMonth}
             hitSlop={10}

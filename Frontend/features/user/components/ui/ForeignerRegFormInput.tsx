@@ -43,13 +43,13 @@ export default function ForeignerRegFormInput({
       {/* 1. 외국인등록번호 */}
       <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
-          외국인등록번호 <Text className="text-errorColor">*</Text>
+          Foreign Registration Number <Text className="text-errorColor">*</Text>
         </Text>
         <View className="flex-row items-center gap-3">
           {/* 앞 6자리 */}
           <TextInput
             className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
-            placeholder="앞 6자리 (예: 900101)"
+            placeholder="First 6 digits (e.g., 900101)"
             placeholderTextColor={colors.customGray1}
             keyboardType="number-pad"
             maxLength={6}
@@ -66,7 +66,7 @@ export default function ForeignerRegFormInput({
           {/* 뒤 7자리 */}
           <TextInput
             className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
-            placeholder="뒤 7자리"
+            placeholder="Last 7 digits"
             placeholderTextColor={colors.customGray1}
             keyboardType="number-pad"
             maxLength={7}
@@ -90,7 +90,7 @@ export default function ForeignerRegFormInput({
       {/* 2. 발급일자 */}
       <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
-          발급일자 <Text className="text-errorColor">*</Text>
+          Issue Date <Text className="text-errorColor">*</Text>
         </Text>
         <TextInput
           className="rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
@@ -105,18 +105,18 @@ export default function ForeignerRegFormInput({
 
       {/* 3. 일련번호 */}
       <View className="mb-3 space-y-3">
-        <Text className="text-customGray1 body-xs-medium">일련번호</Text>
+        <Text className="text-customGray1 body-xs-medium">Serial Number</Text>
         <TextInput
           className="rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
-          placeholder="일련번호 입력"
+          placeholder="Enter serial number"
           placeholderTextColor={colors.customGray1}
           keyboardType="number-pad"
           value={serialNo}
           onChangeText={(t) => onChangeSerialNo(t.replace(/\D/g, ''))}
         />
         <Text className="leading-snug text-customGray2 body-xxs-regular">
-          일련번호는 카드 뒷면에 표기되어 있습니다.{'\n'}
-          2011년 1월 1일 이전 발급된 등록증은 입력하지 않아도 인증이 가능합니다.
+          The serial number is printed on the back of the card.{'\n'}
+          Registration cards issued before January 1, 2011 can be verified without entering the serial number.
         </Text>
       </View>
 

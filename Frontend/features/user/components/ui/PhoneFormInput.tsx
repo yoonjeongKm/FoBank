@@ -14,7 +14,7 @@ export default function PhoneFormInput({
   required = false,
   value,
   onChangeText,
-  placeholder = '휴대폰 번호 입력',
+  placeholder = 'Enter phone number',
   keyboardType = 'phone-pad',
   errorMessage,
   className,

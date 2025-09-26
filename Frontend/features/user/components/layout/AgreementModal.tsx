@@ -59,13 +59,13 @@ export default function AgreementModal({
           onPress={() => onChangeAll(!allChecked)}
         >
           <CheckBox checked={allChecked} onToggle={() => onChangeAll(!allChecked)} size={22} />
-          <Text className="title-md-bold ml-3 flex-1 text-black">모두 동의하기</Text>
+          <Text className="title-md-bold ml-3 flex-1 text-black">Agree to All</Text>
         </Pressable>
 
         {/* 필수 약관 */}
         {requiredAgreements.length > 0 && (
           <>
-            <Text className="mb-2 text-black body-md-bold">[필수] 약관</Text>
+            <Text className="mb-2 text-black body-md-bold">[Required] Terms</Text>
             {requiredAgreements.map((item) => (
               <AgreementItem
                 key={item.agrmId}
@@ -81,7 +81,7 @@ export default function AgreementModal({
         {/* 선택 약관 */}
         {optionalAgreements.length > 0 && (
           <>
-            <Text className="mb-2 mt-4 text-black body-md-bold">[선택] 약관</Text>
+            <Text className="mb-2 mt-4 text-black body-md-bold">[Optional] Terms</Text>
             {optionalAgreements.map((item) => (
               <AgreementItem
                 key={item.agrmId}
@@ -104,7 +104,7 @@ export default function AgreementModal({
           disabled={!allRequiredAgreed}
           onPress={handleComplete}
         >
-          <Text className="text-white body-md-bold">동의하고 진행하기</Text>
+          <Text className="text-white body-md-bold">Agree and Continue</Text>
         </Button>
       </View>
     </View>

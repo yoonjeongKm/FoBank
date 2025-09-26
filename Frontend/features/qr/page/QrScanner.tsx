@@ -16,9 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // 초기 화면 크기 기준 (원본과 동일)
 const { width: SW, height: SH } = Dimensions.get('window');
 const EDGE = Math.min(SW * 0.82, SH * 0.46, 300); // 한 변(기존보다 큼)
-const CROP_TOP = Math.max( SH * 0.22, 80 );       // 살짝 더 위로(여백 확보)
+const CROP_TOP = Math.max(SH * 0.22, 80); // 살짝 더 위로(여백 확보)
 const CROP_LEFT = (SW - EDGE) / 2;
-
 
 export default function QrPage() {
   const router = useRouter();
@@ -38,87 +37,87 @@ export default function QrPage() {
   if (!permission.granted) {
     return (
       <View className="flex-1 items-center justify-center bg-black">
-        <Text className="mb-3 text-base text-white">카메라 권한이 필요합니다</Text>
+        <Text className="mb-3 text-base text-white">Camera permission is required</Text>
         <TouchableOpacity
           className="rounded-xl bg-indigo-600 px-4 py-2"
           onPress={requestPermission}
         >
-          <Text className="font-bold text-white">권한 허용</Text>
+          <Text className="font-bold text-white">Allow permission</Text>
         </TouchableOpacity>
       </View>
     );
   }
   const getCodeFromResult = (res: BarcodeScanningResult): string => {
-  const anyRes = res as any;
-  if (typeof anyRes.data === "string") return anyRes.data;
-  if (Array.isArray(anyRes.data)) {
-    return anyRes.data[0]?.rawValue || anyRes.data[0]?.displayValue || "";
-  }
-  return anyRes.rawValue || anyRes.displayValue || "";
-};
+    const anyRes = res as any;
+    if (typeof anyRes.data === 'string') return anyRes.data;
+    if (Array.isArray(anyRes.data)) {
+      return anyRes.data[0]?.rawValue || anyRes.data[0]?.displayValue || '';
+    }
+    return anyRes.rawValue || anyRes.displayValue || '';
+  };
 
-// 문자열이 JSON이면 파싱, 아니면 URL/쿼리에서 키값을 추출
-const parsePayload = (raw: string) => {
-  let s = (raw || "").trim();
-  if (!s) return null;
+  // 문자열이 JSON이면 파싱, 아니면 URL/쿼리에서 키값을 추출
+  const parsePayload = (raw: string) => {
+    let s = (raw || '').trim();
+    if (!s) return null;
 
-  // 퍼센트 인코딩 된 JSON (%7B...%7D)도 지원
-  if (s.startsWith("%7B") || s.startsWith("%7b")) s = decodeURIComponent(s);
+    // 퍼센트 인코딩 된 JSON (%7B...%7D)도 지원
+    if (s.startsWith('%7B') || s.startsWith('%7b')) s = decodeURIComponent(s);
 
-  // 1) JSON 시도
-  try {
-    const obj = JSON.parse(s);
-    return {
-      mchtUniqueNo: obj.mchtUniqueNo,
-      mchtNm: obj.mchtNm,
-      cardTxntBalance: obj.cardTxntBalance,
-    };
-  } catch {}
+    // 1) JSON 시도
+    try {
+      const obj = JSON.parse(s);
+      return {
+        mchtUniqueNo: obj.mchtUniqueNo,
+        mchtNm: obj.mchtNm,
+        cardTxntBalance: obj.cardTxntBalance,
+      };
+    } catch {}
 
-  // 2) URL/쿼리 스트링 시도 (예: https://x?mchtUniqueNo=A&mchtNm=B&cardTxntBalance=7000)
-  const qs = s.includes("?") ? s.split("?")[1] : s;
-  if (qs.includes("=")) {
-    const params = Object.fromEntries(
-      qs.split("&").map((p) => {
-        const [k, v = ""] = p.split("=");
-        return [decodeURIComponent(k), decodeURIComponent(v)];
-      })
-    );
-    return {
-      mchtUniqueNo: params.mchtUniqueNo,
-      mchtNm: params.mchtNm,
-      cardTxntBalance: params.cardTxntBalance,
-    };
-  }
+    // 2) URL/쿼리 스트링 시도 (예: https://x?mchtUniqueNo=A&mchtNm=B&cardTxntBalance=7000)
+    const qs = s.includes('?') ? s.split('?')[1] : s;
+    if (qs.includes('=')) {
+      const params = Object.fromEntries(
+        qs.split('&').map((p) => {
+          const [k, v = ''] = p.split('=');
+          return [decodeURIComponent(k), decodeURIComponent(v)];
+        }),
+      );
+      return {
+        mchtUniqueNo: params.mchtUniqueNo,
+        mchtNm: params.mchtNm,
+        cardTxntBalance: params.cardTxntBalance,
+      };
+    }
 
-  return null;
-};
+    return null;
+  };
 
-const onScanned = (res: BarcodeScanningResult) => {
-  if (handlingRef.current) return;
-  handlingRef.current = true;
+  const onScanned = (res: BarcodeScanningResult) => {
+    if (handlingRef.current) return;
+    handlingRef.current = true;
 
-  const code = getCodeFromResult(res);
-  const payload = parsePayload(code);
+    const code = getCodeFromResult(res);
+    const payload = parsePayload(code);
 
-  // 필수 키 검증
-  if (!payload?.mchtUniqueNo || !payload?.mchtNm || payload.cardTxntBalance == null) {
-    handlingRef.current = false;
-    // 필요하면 안내:
-    // Alert.alert("스캔 실패", "유효한 QR이 아닙니다.");
-    return;
-  }
+    // 필수 키 검증
+    if (!payload?.mchtUniqueNo || !payload?.mchtNm || payload.cardTxntBalance == null) {
+      handlingRef.current = false;
+      // 필요하면 안내:
+      // Alert.alert("스캔 실패", "유효한 QR이 아닙니다.");
+      return;
+    }
 
-  // 스캐너로 돌아오지 않게 replace 사용 (push 써도 OK)
-  router.replace({
-    pathname: "/payment/CardSelectPage",
-    params: {
-      mchtUniqueNo: String(payload.mchtUniqueNo),
-      mchtNm: String(payload.mchtNm),
-      cardTxntBalance: String(payload.cardTxntBalance),
-    },
-  });
-};
+    // 스캐너로 돌아오지 않게 replace 사용 (push 써도 OK)
+    router.replace({
+      pathname: '/payment/CardSelectPage',
+      params: {
+        mchtUniqueNo: String(payload.mchtUniqueNo),
+        mchtNm: String(payload.mchtNm),
+        cardTxntBalance: String(payload.cardTxntBalance),
+      },
+    });
+  };
 
   // 가운데만 구멍나는 오버레이
   const overlayPath = `
@@ -203,37 +202,38 @@ const onScanned = (res: BarcodeScanningResult) => {
         />
       </View>
       <Svg
-    pointerEvents="none"
-    width={EDGE}
-    height={EDGE}
-    style={{ position: 'absolute', top: CROP_TOP, left: CROP_LEFT, zIndex: 50 }}
-  >
-    <Line
-      x1={EDGE / 2}
-      y1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
-      x2={EDGE / 2}
-      y2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
-      stroke={colors.primaryBlue1}
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeOpacity={0.95}
-    />
-    <Line
-      x1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
-      y1={EDGE / 2}
-      x2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
-      y2={EDGE / 2}
-      stroke={colors.primaryBlue1}
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeOpacity={0.95}
-    />
-  </Svg>
-       
+        pointerEvents="none"
+        width={EDGE}
+        height={EDGE}
+        style={{ position: 'absolute', top: CROP_TOP, left: CROP_LEFT, zIndex: 50 }}
+      >
+        <Line
+          x1={EDGE / 2}
+          y1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
+          x2={EDGE / 2}
+          y2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
+          stroke={colors.primaryBlue1}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeOpacity={0.95}
+        />
+        <Line
+          x1={EDGE / 2 - Math.min(EDGE * 0.18, 28)}
+          y1={EDGE / 2}
+          x2={EDGE / 2 + Math.min(EDGE * 0.18, 28)}
+          y2={EDGE / 2}
+          stroke={colors.primaryBlue1}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeOpacity={0.95}
+        />
+      </Svg>
 
       {/* 하단 X 닫기 (원본과 동일 위치: bottom: 200) */}
-      <View className="absolute inset-x-0 items-center"
-        style={{ bottom: Math.max(insets.bottom + 24, 48) }}>
+      <View
+        className="absolute inset-x-0 items-center"
+        style={{ bottom: Math.max(insets.bottom + 24, 48) }}
+      >
         <TouchableOpacity
           onPress={() => router.back()}
           hitSlop={20}

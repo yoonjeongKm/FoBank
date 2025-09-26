@@ -79,7 +79,12 @@ export default function AssetMyCardPage() {
                     image={
                       <Image
                         source={{ uri: card.cardPrdImgUrl! }}
-                        style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                        resizeMode="contain"
+                        style={{
+                          width: 40,
+                          height: 40,
+                          transform: [{ rotate: '90deg' }], // 👉 오른쪽 90도 회전
+                        }}
                       />
                     }
                     title={card.cardNick}

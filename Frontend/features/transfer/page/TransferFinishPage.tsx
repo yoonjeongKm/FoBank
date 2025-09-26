@@ -18,9 +18,9 @@ export default function TransferFinishScreen() {
   const prettyAmount = useMemo(() => formatKRW(params.acctTxntBalance), [params.acctTxntBalance]);
   const prettyAcct = useMemo(() => formatAcctNo(params.toAcctNo), [params.toAcctNo]);
 
-  const toName = params.toName ?? '수취인';
+  const toName = params.toName ?? 'Recipient';
   const toBankName = params.toBankName ?? '-';
-  const fromAcctLabel = params.fromAcctLabel ?? '내 계좌';
+  const fromAcctLabel = params.fromAcctLabel ?? 'My Account';
   const fromAcctLast4 = params.fromAcctLast4 ? `(${params.fromAcctLast4})` : '';
   const memo = params.memo ?? '—';
   const feeLabel = params.feeLabel ?? 'No fee';

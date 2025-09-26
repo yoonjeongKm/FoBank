@@ -24,7 +24,7 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
 
   if (isLoading) {
     return (
-      <DetailLayout buttonText="본문 보러가기" onPress={() => {}}>
+      <DetailLayout buttonText="View Content" onPress={() => {}}>
         <View className="flex-1 items-center justify-center py-10">
           <ActivityIndicator size="large" color="#007AFF" />
           <Text className="mt-3 text-customGray1">Loading notice...</Text>
@@ -35,7 +35,7 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
 
   if (isError || !data) {
     return (
-      <DetailLayout buttonText="본문 보러가기" onPress={() => {}}>
+      <DetailLayout buttonText="View Content" onPress={() => {}}>
         <SafeAreaView className="flex-1 items-center justify-center py-10">
           <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
           <Text className="title-md-medium mt-4 text-customGray1">Failed to load notice</Text>
@@ -46,10 +46,10 @@ export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
 
   return (
     <DetailLayout
-      buttonText="본문 보러가기"
+      buttonText="View Content"
       onPress={() => {
         if (data?.srcUrl) {
-          Linking.openURL(data.srcUrl).catch((err) => console.error('링크 열기 실패:', err));
+          Linking.openURL(data.srcUrl).catch((err) => console.error('Failed to open link:', err));
         }
       }}
       paddingBottom={100}

@@ -11,7 +11,7 @@ export default function NameInputPage() {
 
   const handleNext = () => {
     if (!isNameValid) {
-      setCommonError('성(Last Name)과 이름(First Name)을 올바르게 입력해주세요.');
+      setCommonError('Please enter your last name and first name correctly.');
       return;
     }
 
@@ -22,9 +22,9 @@ export default function NameInputPage() {
 
   return (
     <SignupLayout
-      title="이름을 입력해주세요"
-      subTitle="여권 혹은 신분증에 기재된 이름과 동일하게 입력해주세요."
-      buttonText="다음"
+      title="Please enter your name"
+      subTitle="Please enter the same name as shown on your passport or ID card."
+      buttonText="Next"
       onPress={handleNext}
       isButtonDisabled={!isNameValid} // 유효하지 않으면 비활성화
     >

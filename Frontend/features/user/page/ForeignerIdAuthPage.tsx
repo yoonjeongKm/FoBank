@@ -25,7 +25,7 @@ export default function ForeignerIdAuthPage() {
    */
   const handleNext = async () => {
     if (!user.arcNo || !user.arcIssueDate) {
-      setError('외국인등록번호와 발급일자는 필수입니다.');
+      setError('Foreign registration number and issue date are required.');
       return;
     }
     setError(undefined);
@@ -57,7 +57,7 @@ export default function ForeignerIdAuthPage() {
         }, 2000);
       }, 1500);
     } catch (e) {
-      setError('인증 중 오류가 발생했습니다.');
+      setError('An error occurred during verification.');
       setLoading(false);
     }
   };
@@ -66,7 +66,7 @@ export default function ForeignerIdAuthPage() {
   if (loading) {
     return (
       <LoadingPage
-        content={'ooo님의 신분증이 맞는지\n 확인하고 있어요'}
+        content={'Verifying if this is\nyour ID card'}
         components={<FoFoSvg />}
       />
     );
@@ -75,18 +75,18 @@ export default function ForeignerIdAuthPage() {
   // 성공 화면
   if (success) {
     return (
-      <CompletePage content={'ooo님의 신분증을\n 모두 확인했어요.'} />
+      <CompletePage content={'We have verified\nyour ID card.'} />
     );
   }
 
   // 기본 입력 화면
   return (
     <SignupLayout
-      title="외국인 등록증 정보를 입력해주세요"
+      title="Please enter your foreign registration information"
       subTitle={
-        '정확한 정보 입력이 확인되지 않으면 \nFoBank의 모든 서비스 이용이 제한될 수 있어요.'
+        'If accurate information is not confirmed, \nall FoBank services may be restricted.'
       }
-      buttonText="신분증 인증하기"
+      buttonText="Verify ID"
       onPress={handleNext}
       isButtonDisabled={!user.arcNo || !user.arcIssueDate}
     >

@@ -22,7 +22,7 @@ interface AlertModalProps {
 export default function AlertModal({
   isVisible,
   onClose,
-  title = '알림',
+  title = 'Notification',
   children,
   variant,
   onConfirm,
@@ -73,7 +73,7 @@ export default function AlertModal({
         return (
           <View className="mt-6">
             <Pressable className="w-full rounded bg-gray-200 py-3" onPress={onClose}>
-              <Text className="text-center">닫기</Text>
+              <Text className="text-center">Close</Text>
             </Pressable>
           </View>
         );

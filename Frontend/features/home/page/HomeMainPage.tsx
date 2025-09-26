@@ -55,17 +55,17 @@ export default function HomeMainPage() {
       <View className="h-full flex-1 items-center justify-center space-y-6 px-6">
         {isAuthenticated && user ? (
           <View className="items-center space-y-4">
-            <Text className="text-xl font-bold">✅ 로그인 상태</Text>
-            <Text>이메일: {user.email}</Text>
-            <Text>이름: {user.fullNm}</Text>
-            <Text>언어: {user.preferredLang}</Text>
-            <Text>주계좌 ID: {user.primaryAcctId ?? '없음'}</Text>
-            <Text>주카드 ID: {user.primaryCardId ?? '없음'}</Text>
+            <Text className="text-xl font-bold">✅ Logged In</Text>
+            <Text>Email: {user.email}</Text>
+            <Text>Name: {user.fullNm}</Text>
+            <Text>Language: {user.preferredLang}</Text>
+            <Text>Primary Account ID: {user.primaryAcctId ?? 'None'}</Text>
+            <Text>Primary Card ID: {user.primaryCardId ?? 'None'}</Text>
             <Text className="mt-2 text-xs text-gray-500">AccessToken: {accessToken}</Text>
             <Text className="mt-2 text-xs text-gray-500">RefreshToken: {refreshToken}</Text>
           </View>
         ) : (
-          <Text className="text-lg font-semibold text-gray-600">로그인이 필요합니다.</Text>
+          <Text className="text-lg font-semibold text-gray-600">Login required.</Text>
         )}
 
         {/* 로그아웃 버튼은 항상 노출 */}
@@ -77,7 +77,7 @@ export default function HomeMainPage() {
           {loading ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-center font-semibold text-white">로그아웃</Text>
+            <Text className="text-center font-semibold text-white">Logout</Text>
           )}
         </TouchableOpacity>
       </View>
