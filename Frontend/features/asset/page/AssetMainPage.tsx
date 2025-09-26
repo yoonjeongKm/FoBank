@@ -15,8 +15,6 @@ import IsLoading from '@/features/shared/components/ui/IsLoading';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 
-// 더미 데이터 총액
-
 export default function AssetMainPage() {
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
@@ -70,7 +68,10 @@ export default function AssetMainPage() {
           >
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="text-lg font-bold text-gray-900">Accounts</Text>
-              <Pressable onPress={() => router.push('/asset/my-account/MyAccountPage')}>
+              <Pressable
+                className={'py-2 pl-10'}
+                onPress={() => router.push('/asset/my-account/MyAccountPage')}
+              >
                 <AntDesign name="right" />
               </Pressable>
             </View>
@@ -119,7 +120,10 @@ export default function AssetMainPage() {
           >
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="text-lg font-bold text-gray-900">Cards</Text>
-              <Pressable onPress={() => router.push('/asset/my-card/MyCardPage')}>
+              <Pressable
+                className={'py-2 pl-10'}
+                onPress={() => router.push('/asset/my-card/MyCardPage')}
+              >
                 <AntDesign name="right" />
               </Pressable>
             </View>
@@ -162,11 +166,7 @@ export default function AssetMainPage() {
       </ScrollView>
 
       {/* 자산 연결 모달 */}
-      <SettingModal
-        isVisible={isMenuModalVisible}
-        onClose={closeMenuModal}
-        setTitle="자산 연결하기"
-      >
+      <SettingModal isVisible={isMenuModalVisible} onClose={closeMenuModal} setTitle="Link">
         {/* 계좌 연결 */}
         <Pressable
           onPress={() => {

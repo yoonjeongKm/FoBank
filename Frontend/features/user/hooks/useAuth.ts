@@ -54,8 +54,8 @@ export function useResetPin() {
 
   return useMutation<ResetPinResponse['data'], Error, ResetPinRequest>({
     mutationFn: resetPin,
-    
-    onSuccess: (res) => {      
+
+    onSuccess: (res) => {
       if (!res.accessToken || !res.refreshToken || !res.user) {
         return;
       }

@@ -9,7 +9,11 @@ import { useAuthStore } from '@/features/shared/store/authStore';
 import { Keypad } from '@/features/shared/components/layout/KeyPad';
 import { useSignup, useResetPin } from '@/features/user/hooks/useAuth';
 import { loginPin } from '@/features/user/api/auth.api';
-import { getPinLoginErrorMessage, getPinResetErrorMessage, getSignupErrorMessage } from '@/features/shared/utils/errorMessages';
+import {
+  getPinLoginErrorMessage,
+  getPinResetErrorMessage,
+  getSignupErrorMessage,
+} from '@/features/shared/utils/errorMessages';
 import { requireReLogin } from '@/features/shared/utils/authRedirect';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -32,16 +36,22 @@ export default function VerificationScreen() {
 
   // 회원가입 mutation 훅
   const { mutate: signup, isPending } = useSignup();
-  
+
   // PIN 재설정 mutation 훅
   const { mutate: resetPinMutation, isPending: isResetPending } = useResetPin();
 
   // ✅ 쿼리 파라미터 읽기
-  const params = useLocalSearchParams<{ mode?: string; redirect?: string; resetPin?: string; payload?: string; payloadKey?: string }>();
-  
+  const params = useLocalSearchParams<{
+    mode?: string;
+    redirect?: string;
+    resetPin?: string;
+    payload?: string;
+    payloadKey?: string;
+  }>();
+
   // 디버깅용 로그
   console.log('🔍 VerificationPage - 받은 params:', params);
-  
+
   // resetPin 파라미터나 mode=reset이면 reset 모드로 설정
   useEffect(() => {
     if (params.resetPin === 'true' || params.mode === 'reset') {
@@ -61,13 +71,16 @@ export default function VerificationScreen() {
           : 'signup';
 
   // 숫자 버튼 입력
-  const onNumberPress = useCallback((d: string) => {
-    // 로딩 중이거나 계정이 잠긴 상태면 입력 차단
-    if (isPending || isResetPending || failureCount >= 5) {
-      return;
-    }
-    setPin((prev) => (prev.length < LENGTH ? prev + d : prev));
-  }, [isPending, isResetPending, failureCount]);
+  const onNumberPress = useCallback(
+    (d: string) => {
+      // 로딩 중이거나 계정이 잠긴 상태면 입력 차단
+      if (isPending || isResetPending || failureCount >= 5) {
+        return;
+      }
+      setPin((prev) => (prev.length < LENGTH ? prev + d : prev));
+    },
+    [isPending, isResetPending, failureCount],
+  );
 
   // 백스페이스
   const onBackspace = useCallback(() => {
@@ -126,7 +139,7 @@ export default function VerificationScreen() {
 
       console.log('📱 실제 전화번호:', actualPhoneNo);
       setPin(''); // API 호출 전 즉시 PIN 리셋하여 무한 요청 방지
-      
+
       resetPinMutation(
         { phoneNo: actualPhoneNo, newPinCode },
         {
@@ -144,7 +157,7 @@ export default function VerificationScreen() {
             setFirstPin('');
             setPin('');
           },
-        }
+        },
       );
     },
     [resetPinMutation, params],
@@ -162,7 +175,7 @@ export default function VerificationScreen() {
   const handleLogin = useCallback(
     async (pinCode: string) => {
       setPin(''); // API 호출 전 즉시 PIN 리셋하여 무한 요청 방지
-      
+
       try {
         const res = await loginPin(pinCode);
         console.log('📥 로그인 응답:', res);
@@ -193,23 +206,23 @@ export default function VerificationScreen() {
 
           // 리다이렉트 경로가 있으면 해당 경로로, 없으면 홈으로
           const redirectPath = params.redirect ? decodeURIComponent(params.redirect) : '/';
-          
+
           // payloadKey가 있으면 AsyncStorage에서 payload를 읽어서 전달
           if (params.payloadKey) {
             try {
               console.log('📦 VerificationPage - payloadKey:', params.payloadKey);
               const storedPayload = await AsyncStorage.getItem(params.payloadKey);
-              
+
               if (storedPayload) {
                 const decodedPayload = JSON.parse(storedPayload);
                 console.log('📦 VerificationPage - AsyncStorage에서 읽은 payload:', decodedPayload);
-                
+
                 // 사용 후 AsyncStorage에서 삭제
                 await AsyncStorage.removeItem(params.payloadKey);
-                
+
                 router.replace({
                   pathname: redirectPath as any,
-                  params: decodedPayload
+                  params: decodedPayload,
                 });
               } else {
                 console.error('❌ AsyncStorage에서 payload를 찾을 수 없음');
@@ -225,10 +238,10 @@ export default function VerificationScreen() {
               console.log('📦 VerificationPage - 원본 payload:', params.payload);
               const decodedPayload = JSON.parse(decodeURIComponent(params.payload));
               console.log('📦 VerificationPage - 디코딩된 payload:', decodedPayload);
-              
+
               router.replace({
                 pathname: redirectPath as any,
-                params: decodedPayload
+                params: decodedPayload,
               });
             } catch (error) {
               console.error('❌ Payload 파싱 실패:', error);
@@ -250,7 +263,7 @@ export default function VerificationScreen() {
           message: err.response?.data?.message,
           code: err.response?.data?.code,
         });
-        
+
         // 실패 횟수 증가
         const newFailureCount = failureCount + 1;
         setFailureCount(newFailureCount);
@@ -307,7 +320,17 @@ export default function VerificationScreen() {
         handleLogin(pin);
       }
     }
-  }, [pin, step, firstPin, handleSignup, handleLogin, handleResetPin, mode, isPending, isResetPending]);
+  }, [
+    pin,
+    step,
+    firstPin,
+    handleSignup,
+    handleLogin,
+    handleResetPin,
+    mode,
+    isPending,
+    isResetPending,
+  ]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#F5F7FB]">
@@ -330,12 +353,8 @@ export default function VerificationScreen() {
           }
           value={pin}
         />
-        {error && (
-          <Text className="mt-4 text-errorColor text-center body-sm-regular">
-            {error}
-          </Text>
-        )}
-        
+        {error && <Text className="mt-4 text-center text-errorColor body-sm-regular">{error}</Text>}
+
         {/* 비밀번호를 몰라요 버튼 - 로그인 모드일 때만 표시 (회원가입, PIN 재설정 모드에서는 숨김) */}
         {mode === 'login' && (
           <TouchableOpacity
@@ -343,11 +362,9 @@ export default function VerificationScreen() {
               // 휴대폰 인증을 위해 PhoneAuthPage로 이동
               router.push('/user/PhoneAuthPage?resetPin=true');
             }}
-            className="mt-12 border border-black rounded-md px-4 py-2"
+            className="mt-12 rounded-md border border-black px-4 py-2"
           >
-            <Text className="text-black body-xs-medium text-center">
-              비밀번호를 몰라요
-            </Text>
+            <Text className="text-center text-black body-xs-medium">I don’t know the password</Text>
           </TouchableOpacity>
         )}
       </View>

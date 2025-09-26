@@ -36,11 +36,11 @@ export default function PhoneAuthPage() {
   const validatePhoneNumber = (phoneNumber: string) => {
     const cleanNumber = phoneNumber.replace(/[^0-9]/g, '');
     if (cleanNumber.length === 0) {
-      setErrorMessage('휴대폰 번호를 입력해주세요');
+      setErrorMessage('Please enter your phone number');
     } else if (cleanNumber.length < 11) {
-      setErrorMessage('휴대폰 번호는 11자리로 입력해주세요');
+      setErrorMessage('Please enter an 11-digit phone number');
     } else if (cleanNumber.length > 11) {
-      setErrorMessage('휴대폰 번호는 11자리 이하로 입력해주세요');
+      setErrorMessage('Please enter a phone number with 11 digits or less');
     } else {
       setErrorMessage('');
     }
@@ -95,7 +95,7 @@ export default function PhoneAuthPage() {
       // 네트워크 연결 확인
       const isConnected = await checkNetworkConnection();
       if (!isConnected) {
-        setErrorMessage('네트워크 연결을 확인해주세요.');
+        setErrorMessage('Please check your network connection.');
         return;
       }
 
@@ -114,13 +114,13 @@ export default function PhoneAuthPage() {
 
       // iOS 특화 에러 처리
       if (error?.code === 'NETWORK_ERROR' || error?.message?.includes('Network Error')) {
-        setErrorMessage('네트워크 연결을 확인해주세요.');
+        setErrorMessage('Please check your network connection.');
       } else if (error?.response?.status === 403) {
-        setErrorMessage('서버 접근이 거부되었습니다.');
+        setErrorMessage('Server access denied.');
       } else if (error?.response?.status === 500) {
-        setErrorMessage('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        setErrorMessage('A server error occurred. Please try again later.');
       } else if (error?.message?.includes('timeout')) {
-        setErrorMessage('요청 시간이 초과되었습니다. 다시 시도해주세요.');
+        setErrorMessage('Request timeout. Please try again.');
       } else {
         // 백엔드 에러 메시지가 있으면 사용, 없으면 기본 처리
         const errorMsg = error?.response?.data?.message || error?.message;
@@ -128,7 +128,7 @@ export default function PhoneAuthPage() {
           setErrorMessage(errorMsg);
         } else {
           // API가 완성되지 않은 상태에서만 임시 메시지
-          setErrorMessage(isResend ? '재전송에 실패했습니다.' : '인증 요청에 실패했습니다.');
+          setErrorMessage(isResend ? 'Resend failed.' : 'Authentication request failed.');
         }
       }
     } finally {
@@ -138,7 +138,7 @@ export default function PhoneAuthPage() {
 
   const handleVerifyOtp = async () => {
     if (code.length !== 6) {
-      setErrorMessage('인증번호는 6자리로 입력해주세요.');
+      setErrorMessage('Please enter a 6-digit verification code.');
       return;
     }
 
@@ -168,10 +168,10 @@ export default function PhoneAuthPage() {
 
       // 사용자 상태에 따라 알림 메시지 설정
       if (res.data?.newUser) {
-        setAlertMessage('신규 회원입니다. 회원가입을 진행해주세요.');
+        setAlertMessage('You are a new user. Please proceed with registration.');
         setIsNewUser(true);
       } else {
-        setAlertMessage('기존 회원입니다. 로그인을 진행해주세요.');
+        setAlertMessage('You are an existing user. Please proceed with login.');
         setIsNewUser(false);
       }
 
@@ -182,20 +182,20 @@ export default function PhoneAuthPage() {
 
       // iOS 특화 에러 처리
       if (error?.code === 'NETWORK_ERROR' || error?.message?.includes('Network Error')) {
-        setErrorMessage('네트워크 연결을 확인해주세요.');
+        setErrorMessage('Please check your network connection.');
       } else if (error?.response?.status === 400) {
-        setErrorMessage('인증번호가 올바르지 않습니다.');
+        setErrorMessage('Invalid verification code.');
       } else if (error?.response?.status === 403) {
-        setErrorMessage('인증 시간이 만료되었습니다. 다시 요청해주세요.');
+        setErrorMessage('Verification time expired. Please request again.');
       } else if (error?.response?.status === 500) {
-        setErrorMessage('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        setErrorMessage('A server error occurred. Please try again later.');
       } else {
         // 백엔드 에러 메시지가 있으면 사용, 없으면 기본 처리
         const errorMsg = error?.response?.data?.message || error?.message;
         if (errorMsg) {
           setErrorMessage(errorMsg);
         } else {
-          setErrorMessage('인증번호 검증에 실패했습니다.');
+          setErrorMessage('Verification code validation failed.');
         }
       }
     } finally {
@@ -207,14 +207,14 @@ export default function PhoneAuthPage() {
   return (
     <>
       <SignupLayout
-        title="휴대폰 번호를 입력해주세요."
-        subTitle="본인 인증을 위해 필요합니다."
-        buttonText={isLoading ? '인증 요청 중...' : '확인'}
+        title="Please enter your phone number."
+        subTitle="Required for identity verification."
+        buttonText={isLoading ? 'Requesting verification...' : 'Confirm'}
         isButtonDisabled={phone.length !== 11 || errorMessage !== '' || isLoading}
         onPress={() => sendOtp(false)}
       >
         <PhoneFormInput
-          label="휴대폰 번호"
+          label="Phone Number"
           required
           value={phone}
           onChangeText={handlePhoneChange}
@@ -223,9 +223,9 @@ export default function PhoneAuthPage() {
 
         {/* ✅ 개발용 토글 */}
         <View className="mt-4 flex-row items-center gap-2">
-          <Text className="body-md-bold">신규 회원 여부:</Text>
+          <Text className="body-md-bold">New User Status:</Text>
           <Switch value={isNewUser} onValueChange={setIsNewUser} />
-          <Text>{isNewUser ? '신규 회원' : '기존 회원'}</Text>
+          <Text>{isNewUser ? 'New User' : 'Existing User'}</Text>
         </View>
       </SignupLayout>
 
@@ -236,7 +236,7 @@ export default function PhoneAuthPage() {
           setTimeLeft(180);
           setCode('');
         }}
-        title="인증번호 입력"
+        title="Enter Verification Code"
         showBackdrop
       >
         <View className="mb-3 flex-row items-center justify-between">
@@ -249,7 +249,7 @@ export default function PhoneAuthPage() {
         <View className="mb-3 flex-row items-center gap-2">
           <TextInput
             className="flex-1 rounded-md border border-gray-300 p-3"
-            placeholder="인증번호 6자리"
+            placeholder="6-digit verification code"
             keyboardType="number-pad"
             maxLength={6}
             value={code}
@@ -264,7 +264,7 @@ export default function PhoneAuthPage() {
             onPress={() => sendOtp(true)}
             disabled={timeLeft > 150 || isLoading}
           >
-            <Text className="body-sm-bold">{isLoading ? '전송 중...' : '재전송'}</Text>
+            <Text className="body-sm-bold">{isLoading ? 'Sending...' : 'Resend'}</Text>
           </Button>
         </View>
 
@@ -275,16 +275,16 @@ export default function PhoneAuthPage() {
           disabled={code.length !== 6 || isLoading}
           onPress={handleVerifyOtp}
         >
-          <Text className="text-white body-md-bold">{isLoading ? '검증 중...' : '다음'}</Text>
+          <Text className="text-white body-md-bold">{isLoading ? 'Verifying...' : 'Next'}</Text>
         </Button>
       </ModalBottom>
 
       <AlertModal
         isVisible={alertVisible}
         onClose={() => setAlertVisible(false)}
-        title="알림"
+        title="Notification"
         variant="single-confirm-btn"
-        confirmText="확인"
+        confirmText="Confirm"
         onConfirm={() => {
           setAlertVisible(false);
           if (params.resetPin === 'true') {

@@ -21,12 +21,12 @@ export default function EmailInputPage() {
   // 이메일 중복 검사
   const checkEmailDuplicate = async () => {
     if (!user.email) {
-      setError('이메일을 입력해주세요.');
+      setError('Please enter your email.');
       setSuccess(undefined);
       return;
     }
     if (!isValidEmail(user.email)) {
-      setError('올바른 이메일 주소를 입력해주세요.');
+      setError('Please enter a valid email address.');
       setSuccess(undefined);
       return;
     }
@@ -42,13 +42,13 @@ export default function EmailInputPage() {
 
       if (data?.data?.available) {
         setEmailChecked(true);
-        setSuccess('사용 가능한 이메일입니다.');
+        setSuccess('This email is available.');
       } else {
         setEmailChecked(false);
-        setError('이미 사용 중인 이메일입니다.');
+        setError('This email is already in use.');
       }
     } catch (err) {
-      setError('이메일 중복 검사에 실패했습니다.');
+      setError('Email duplicate check failed.');
       setEmailChecked(false);
     } finally {
       setLoading(false);
@@ -58,17 +58,17 @@ export default function EmailInputPage() {
   // 다음 단계
   const handleNext = () => {
     if (!user.email) {
-      setError('이메일은 필수 입력 항목입니다.');
+      setError('Email is a required field.');
       setSuccess(undefined);
       return;
     }
     if (!isValidEmail(user.email)) {
-      setError('올바른 이메일 주소를 입력해주세요.');
+      setError('Please enter a valid email address.');
       setSuccess(undefined);
       return;
     }
     if (!emailChecked) {
-      setError('이메일 중복 검사를 완료해주세요.');
+      setError('Please complete the email duplicate check.');
       setSuccess(undefined);
       return;
     }
@@ -80,9 +80,9 @@ export default function EmailInputPage() {
 
   return (
     <SignupLayout
-      title="이메일을 입력해주세요"
-      subTitle={'회원 확인 및 가입 진행을 위해 이메일을 \n입력해 주세요'}
-      buttonText="다음"
+      title="Please enter your email"
+      subTitle={'Please enter your email for \nmember verification and registration'}
+      buttonText="Next"
       onPress={handleNext}
       isButtonDisabled={!user.email || !emailChecked}
     >

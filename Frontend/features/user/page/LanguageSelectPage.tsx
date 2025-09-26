@@ -16,9 +16,9 @@ type LanguageCode = 'ko-KR' | 'en-US' | 'zh-CN';
 
 // 선택 가능한 언어 목록
 const languages = [
-  { code: 'ko-KR' as LanguageCode, label: '한국어', flag: require('@/assets/png/kr.png') },
-  { code: 'en-US' as LanguageCode, label: '영어', flag: require('@/assets/png/us.png') },
-  { code: 'zh-CN' as LanguageCode, label: '중국어', flag: require('@/assets/png/cn.png') },
+  { code: 'ko-KR' as LanguageCode, label: 'Korean', flag: require('@/assets/png/kr.png') },
+  { code: 'en-US' as LanguageCode, label: 'English', flag: require('@/assets/png/us.png') },
+  { code: 'zh-CN' as LanguageCode, label: 'Chinese', flag: require('@/assets/png/cn.png') },
 ];
 
 export default function LanguageSelectPage() {
@@ -82,7 +82,7 @@ export default function LanguageSelectPage() {
     return (
       <View className="flex-1 items-center justify-center">
         <ActivityIndicator size="large" color="#007AFF" />
-        <Text className="mt-2 text-gray-600">약관을 불러오는 중...</Text>
+        <Text className="mt-2 text-gray-600">Loading terms...</Text>
       </View>
     );
   }
@@ -90,7 +90,7 @@ export default function LanguageSelectPage() {
   if (isError) {
     return (
       <View className="flex-1 items-center justify-center">
-        <Text className="text-red-500">약관 불러오기 실패. 다시 시도해주세요.</Text>
+        <Text className="text-red-500">Failed to load terms. Please try again.</Text>
       </View>
     );
   }
@@ -99,8 +99,8 @@ export default function LanguageSelectPage() {
     <>
       {/* 상단 레이아웃 */}
       <SignupLayout
-        title={'FoBank에서\n어떤 언어를 쓸까요?'}
-        buttonText="언어 선택하기"
+        title={'What language would you like\nto use in FoBank?'}
+        buttonText="Select Language"
         isButtonDisabled={!selectedLang}
         onPress={() => setAgreementVisible(true)}
       >
@@ -141,7 +141,7 @@ export default function LanguageSelectPage() {
       <ModalBottom
         isVisible={isAgreementVisible}
         onClose={() => setAgreementVisible(false)}
-        title="약관 동의"
+        title="Terms Agreement"
       >
         <AgreementModal
           agreements={agreements}

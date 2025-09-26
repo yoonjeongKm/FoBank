@@ -221,7 +221,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
       <SettingModal
         isVisible={activeModal === 'SETTING'}
         onClose={() => setActiveModal('NONE')}
-        setTitle="설정"
+        setTitle="Setting"
       >
         <Pressable onPress={() => setActiveModal('PRIMARY')}>
           <View className="pb-3">
