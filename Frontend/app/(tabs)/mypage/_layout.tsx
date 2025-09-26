@@ -2,12 +2,12 @@ import { Stack } from 'expo-router';
 
 export default function AssetLayout() {
   return (
-    <Stack initialRouteName="AssetPage">
+    <Stack initialRouteName="MyPage">
       <Stack.Screen
-        name="AssetPage"
+        name="MyPage"
         options={{
           headerShown: false,
-          title: '자산 홈 화면',
+          title: '마이페이지',
         }}
       />
     </Stack>

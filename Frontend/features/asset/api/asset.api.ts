@@ -1,4 +1,4 @@
-// src/features/asset/api/asset.api.ts
+// src/features/mypage/api/mypage.api.ts
 import axiosInstance from '@/features/shared/api/axiosInstance';
 import type {
   AccountNickPatchRequest,

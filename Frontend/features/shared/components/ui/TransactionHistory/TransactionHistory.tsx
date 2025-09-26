@@ -42,6 +42,14 @@ function TransactionHistory<T extends TransactionItem>({
     return (bill as AccountTransactionItem).displayName || '';
   };
 
+  const getMerchantNameEn = (bill: TransactionItem): string => {
+    if (type === 'card') {
+      const cardBill = bill as CardTransactionItem;
+      return cardBill.mchtNmEn || '';
+    }
+    return (bill as AccountTransactionItem).displayName || '';
+  };
+
   // groupedBills가 비어있으면 로딩 표시
   if (groupedBills.length === 0) {
     return <IsError content={'No transactions found.'} />;
@@ -84,8 +92,11 @@ function TransactionHistory<T extends TransactionItem>({
                 {/* 거래 내역 내용 */}
                 <View className="ml-2 flex-1 flex-row items-center justify-between px-2 py-2">
                   <View>
-                    <Text className="body-sm-medium">{getMerchantName(bill)}</Text>
+                    <Text className="body-sm-medium">{getMerchantNameEn(bill)}</Text>
                     <Text className="text-customGray1 body-xs-regular">
+                      ({getMerchantName(bill)})
+                    </Text>
+                    <Text className="text-black body-xs-regular">
                       {formatDateTime(getTransactionCreatedAt(bill) || '').time}
                     </Text>
                   </View>
