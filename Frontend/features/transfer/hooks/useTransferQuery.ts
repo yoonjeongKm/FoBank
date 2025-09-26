@@ -1,25 +1,17 @@
-import { useMutation, UseMutationOptions, useQueryClient } from "@tanstack/react-query";
-import { TransferResponse } from "../types/transfer.response";
-import { TransferRequest } from "../types/transfer.request";
-import { requestTransfer } from "../api/transfer.api";
-import { invalidateAccountQueries } from "./invalidateAccountQueries";
+import type { UseMutationOptions } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { requestTransfer } from '../api/transfer.api';
+import type { TransferRequest } from '../types/transfer.request';
+import type { TransferResponse } from '../types/transfer.response';
+import { invalidateAccountQueries } from './invalidateAccountQueries';
 
 export function useTransfer(
-  options?: UseMutationOptions<
-    TransferResponse["data"],
-    unknown,
-    TransferRequest,
-    unknown
-  >
+  options?: UseMutationOptions<TransferResponse['data'], unknown, TransferRequest>,
 ) {
   const qc = useQueryClient();
 
-  return useMutation<
-    TransferResponse["data"],
-    unknown,
-    TransferRequest,
-    unknown
-  >({
+  return useMutation<TransferResponse['data'], unknown, TransferRequest, unknown>({
     mutationFn: requestTransfer,
     ...options,
     onSuccess: (data, vars, ctx, mutation) => {

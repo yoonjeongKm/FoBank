@@ -1,7 +1,7 @@
-import axiosInstance from '@/features/shared/api/axiosInstance';
+import publicAxios from '@/features/shared/api/publicAxios';
+
 import type { OtpSendRequest, OtpVerifyRequest } from '../types/phone.request.dto';
 import type { OtpSendResponse, OtpVerifyResponse } from '../types/phone.response.dto';
-import publicAxios from '@/features/shared/api/publicAxios';
 
 /** POST /api/auth/otp/sms 인증번호 발송 */
 export async function sendOtpSms(body: OtpSendRequest) {
@@ -22,9 +22,17 @@ export async function verifyOtpSms(body: OtpVerifyRequest) {
  * @returns { tempKey: string }
  */
 export async function mockVerify(phoneNo: string) {
-  const { data } = await axiosInstance.post<{
-    data: any;
-    tempKey: string;
-  }>(`/api/auth/otp/mock-verify?phoneNo=${phoneNo}`);
-  return data;
+  try {
+    console.log('📱 iOS 휴대폰 인증 요청:', { phoneNo });
+    const { data } = await publicAxios.post<{
+      data: any;
+      tempKey: string;
+    }>(`/api/auth/otp/mock-verify?phoneNo=${phoneNo}`);
+
+    console.log('📱 iOS 휴대폰 인증 응답:', data);
+    return data;
+  } catch (error) {
+    console.error('❌ iOS 휴대폰 인증 실패:', error);
+    throw error;
+  }
 }

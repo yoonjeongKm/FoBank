@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import { getBankList } from "../api/bank.api";
-import { BankListResponse } from "../types/banklist.response";
+import { useQuery } from '@tanstack/react-query';
+
+import { getBankList } from '../api/bank.api';
+import type { BankListResponse } from '../types/banklist.response';
 
 export const bankQueryKeys = {
-  BANK: "bank",
-  LIST: "list",
+  BANK: 'bank',
+  LIST: 'list',
 } as const;
 
 export function useBankList() {

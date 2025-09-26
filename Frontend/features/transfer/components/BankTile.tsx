@@ -23,13 +23,12 @@ export type BankTileProps = {
 };
 
 function isSvgUrl(v: unknown): v is string {
-  return typeof v === "string" && v.toLowerCase().endsWith(".svg");
+  return typeof v === 'string' && v.toLowerCase().endsWith('.svg');
 }
 
 export default function BankTile({
   logo,
   name,
-  bankCode,
   onPress,
   disabled,
   className = '',
@@ -65,12 +64,16 @@ export default function BankTile({
         isSvgUrl(logo) ? (
           <SvgUri uri={logo} width={logoSize} height={logoSize} />
         ) : (
-          <Image source={imgSource!} style={{ width: logoSize, height: logoSize }} resizeMode="contain" />
+          <Image
+            source={imgSource!}
+            style={{ width: logoSize, height: logoSize }}
+            resizeMode="contain"
+          />
         )
       ) : (
         <View style={{ width: logoSize, height: logoSize }} />
       )}
-      
+
       {/* 은행명 */}
       <Text
         numberOfLines={1}

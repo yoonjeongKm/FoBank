@@ -1,11 +1,10 @@
-import { ASSET_QUERY_KEYS } from "@/features/asset/constants/assetQueryKeys";
-import { QueryClient } from "@tanstack/react-query";
-import { accountQueryKeys } from "./useMyAccountQuery";
+import type { QueryClient } from '@tanstack/react-query';
 
-export function invalidateAccountQueries(
-  qc: QueryClient,
-  opts?: { fromAcctNo?: string }
-) {
+import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
+
+import { accountQueryKeys } from './useMyAccountQuery';
+
+export function invalidateAccountQueries(qc: QueryClient, opts?: { fromAcctNo?: string }) {
   const from = opts?.fromAcctNo;
 
   // 0) 상단 집계/요약 먼저
@@ -35,14 +34,12 @@ export function invalidateAccountQueries(
         Array.isArray(q.queryKey) &&
         q.queryKey[0] === 'ASSET' &&
         q.queryKey[1] === 'ACCOUNT' &&
-        (
-          // TRANSACTIONS(acctNo, start, end, type?)
-          (q.queryKey[2] === 'TRANSACTIONS' && q.queryKey[3] === from) ||
+        // TRANSACTIONS(acctNo, start, end, type?)
+        ((q.queryKey[2] === 'TRANSACTIONS' && q.queryKey[3] === from) ||
           // TRANSACTION_DETAIL(acctNo, txntNo)
           (q.queryKey[2] === 'TRANSACTION_DETAIL' && q.queryKey[3] === from) ||
           // TX_AND_DETAIL(acctNo, start, end, type?) — 만약 네임스페이스로 옮긴 경우
-          (q.queryKey[2] === 'TX_AND_DETAIL' && q.queryKey[3] === from)
-        ),
+          (q.queryKey[2] === 'TX_AND_DETAIL' && q.queryKey[3] === from)),
     });
 
     // 6) 합성쿼리를 과거에 커스텀 키로 썼다면(예: 'my-account-tx-and-detail') 백호환
@@ -52,6 +49,5 @@ export function invalidateAccountQueries(
         q.queryKey[0] === 'my-account-tx-and-detail' &&
         q.queryKey[1] === from,
     });
-
   }
 }

@@ -1,15 +1,16 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, router } from 'expo-router';
-import DetailLayout from '@/features/shared/components/layout/DetailLayout';
-import { CheckCircle } from '../../qr/components/CheckCircle';
-import { useTransfer } from '../hooks/useTransferQuery';
-import { TransferRequest } from '../types/transfer.request';
-import { FinishParams } from '../constants/typestorage';
-import { formatAcctNo, formatDT, formatKRW } from '../constants/commonfunction';
-import { Row } from '../components/Row';
 
+import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+
+import { CheckCircle } from '../../qr/components/CheckCircle';
+import { Row } from '../components/Row';
+import { formatAcctNo, formatDT, formatKRW } from '../constants/commonfunction';
+import type { FinishParams } from '../constants/typestorage';
+import { useTransfer } from '../hooks/useTransferQuery';
+import type { TransferRequest } from '../types/transfer.request';
 
 export default function TransferFinishScreen() {
   const params = useLocalSearchParams<Partial<FinishParams>>();
@@ -71,10 +72,9 @@ export default function TransferFinishScreen() {
   };
 
   const paidAtText = useMemo(() => {
-  if (isPending) return 'Processing...';
-  return data?.acctTxntCreatedAt ? formatDT(data.acctTxntCreatedAt) : '-';
-}, [isPending, data?.acctTxntCreatedAt]);
-
+    if (isPending) return 'Processing...';
+    return data?.acctTxntCreatedAt ? formatDT(data.acctTxntCreatedAt) : '-';
+  }, [isPending, data?.acctTxntCreatedAt]);
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
@@ -113,4 +113,3 @@ export default function TransferFinishScreen() {
     </SafeAreaView>
   );
 }
-

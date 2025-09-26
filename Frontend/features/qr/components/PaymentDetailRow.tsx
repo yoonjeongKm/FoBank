@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text } from "react-native";
+import React from 'react';
+import { Text, View } from 'react-native';
 
 type Props = {
   label: string;
@@ -8,9 +8,9 @@ type Props = {
 
 export function PaymentDetailRow({ label, value }: Props) {
   return (
-    <View className="flex-row justify-between py-4 px-6">
-      <Text className="text-customGray1 body-xs-mediumd">{label}</Text>
-      <Text className="text-customGray1 body-xs-mediumd">{value}</Text>
+    <View className="flex-row justify-between px-6 py-4">
+      <Text className="body-xs-mediumd text-customGray1">{label}</Text>
+      <Text className="body-xs-mediumd text-customGray1">{value}</Text>
     </View>
   );
 }

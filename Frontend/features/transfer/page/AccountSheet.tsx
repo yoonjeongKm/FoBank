@@ -1,8 +1,10 @@
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import AccountRow from '../components/AccountRow';
+
 import ModalBottomForTransfer from '@/features/shared/components/layout/modal-bottom/ModalBottomForTransfer';
-import { TransferAccountItem } from '../constants/typestorage';
+
+import AccountRow from '../components/AccountRow';
+import type { TransferAccountItem } from '../constants/typestorage';
 
 type AccountsSheetProps = {
   visible: boolean;
@@ -28,9 +30,9 @@ export default function AccountsSheet({
       isVisible={visible}
       onClose={onClose}
       title={title}
-      heightRatio={0.75}   // 모달 높이(75%)
-      scrollable={false}   // FlatList를 children으로 쓰므로 false
-      footer={footer}      // 고정 푸터
+      heightRatio={0.75} // 모달 높이(75%)
+      scrollable={false} // FlatList를 children으로 쓰므로 false
+      footer={footer} // 고정 푸터
     >
       <FlatList
         style={{ flex: 1 }}
@@ -64,4 +66,3 @@ export default function AccountsSheet({
     </ModalBottomForTransfer>
   );
 }
-

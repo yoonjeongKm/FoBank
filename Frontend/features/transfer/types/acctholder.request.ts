@@ -1,4 +1,4 @@
-export interface AcctHolderRequest{
-    bankCode: string;
-    acctNo: string;
+export interface AcctHolderRequest {
+  bankCode: string;
+  acctNo: string;
 }
