@@ -26,13 +26,13 @@ public class PinAuthResponseDTO {
     @Schema(description = "액세스 토큰 만료 시간(초)", example = "3600")
     private Integer expiredIn;
 
-    @Schema(description = "마스킹된 사용자 정보 DTO")
-    private UserMaskedDTO user;
+    @Schema(description = "사용자 정보 DTO")
+    private UserInfoResponseDTO user;
 
     /**
      * 토큰 발급 케이스
      */
-    public static PinAuthResponseDTO issueToken(String access, String refresh, int expiredIn, UserMaskedDTO user) {
+    public static PinAuthResponseDTO issueToken(String access, String refresh, int expiredIn, UserInfoResponseDTO user) {
         return PinAuthResponseDTO.builder()
                 .accessToken(access)
                 .refreshToken(refresh)
@@ -44,8 +44,9 @@ public class PinAuthResponseDTO {
     /**
      * 단순 성공 케이스 (JWT 있음 → 토큰 발급 X)
      */
-    public static PinAuthResponseDTO simpleSuccess() {
+    public static PinAuthResponseDTO simpleSuccess(UserInfoResponseDTO user) {
         return PinAuthResponseDTO.builder()
+                .user(user)
                 .build();
     }
 }
