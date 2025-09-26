@@ -24,13 +24,13 @@ public class SignupResponseDTO {
     @Schema(description = "액세스 토큰 만료 시간 (초)", example = "3600")
     private Integer expiredIn;
 
-    @Schema(description = "사용자 정보 (마스킹된 DTO)", implementation = UserMaskedDTO.class)
-    private UserMaskedDTO user;
+    @Schema(description = "사용자 정보 (마스킹된 DTO)", implementation = UserInfoResponseDTO.class)
+    private UserInfoResponseDTO user;
 
     /**
      * 토큰 발급 케이스
      */
-    public static SignupResponseDTO issueToken(String access, String refresh, int expiredIn, UserMaskedDTO user) {
+    public static SignupResponseDTO issueToken(String access, String refresh, int expiredIn, UserInfoResponseDTO user) {
         return SignupResponseDTO.builder()
                 .accessToken(access)
                 .refreshToken(refresh)
