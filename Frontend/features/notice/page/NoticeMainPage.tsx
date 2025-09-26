@@ -32,10 +32,7 @@ export default function NoticeMainPage() {
     <FormProvider {...methods}>
       <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
         {/* 헤더 */}
-        <MainHeader
-          mainTitle={<Text className="text-gray-900 title-xl-bold">Notice</Text>}
-          onPress={() => router.push('/test/TestPage')}
-        />
+        <MainHeader mainTitle={<Text className="text-gray-900 title-xl-bold">Notice</Text>} />
 
         <ScrollView
           className="flex-1 p-4"

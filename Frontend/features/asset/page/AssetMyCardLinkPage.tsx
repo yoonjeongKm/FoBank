@@ -13,7 +13,6 @@ import BankLogo from '@/features/asset/components/ui/BankLogo';
 export default function AssetMyCardLinkPage() {
   const { data, isLoading, isError } = useAvailableLinkCardList();
   const [showAll, setShowAll] = useState(false);
-  const [selectedCards, setSelectedCards] = useState<Set<string>>(new Set());
 
   // AlertModal 상태 관리
   const [alertModal, setAlertModal] = useState<{
@@ -38,15 +37,7 @@ export default function AssetMyCardLinkPage() {
   const displayedCards = showAll ? availableCardList : availableCardList?.slice(0, 5);
 
   // 카드 연동 뮤테이션
-  const linkingCardMutation = useLinkingCard({
-    cardList: Array.from(selectedCards).map((cardNo) => {
-      const card = availableCardList?.find((c) => c.cardNo === cardNo);
-      return {
-        cardNo,
-        cardNick: card?.cardName || 'Unknown Card',
-      };
-    }),
-  });
+  const linkingCardMutation = useLinkingCard();
 
   // 연동 성공/실패 처리
   React.useEffect(() => {
@@ -57,7 +48,6 @@ export default function AssetMyCardLinkPage() {
         message: 'Cards have been successfully linked.',
         variant: 'single-confirm-btn',
         onConfirm: () => {
-          setSelectedCards(new Set());
           setAlertModal((prev) => ({ ...prev, isVisible: false }));
           router.back();
         },
@@ -83,40 +73,12 @@ export default function AssetMyCardLinkPage() {
     }
   }, [linkingCardMutation.isError]);
 
-  // 카드 선택/해제 함수
-  const toggleCardSelection = (cardNo: string) => {
-    setSelectedCards((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(cardNo)) {
-        newSet.delete(cardNo);
-      } else {
-        newSet.add(cardNo);
-      }
-      return newSet;
-    });
-  };
-
   // 카드 연동 함수
   const handleLinkCards = () => {
-    if (selectedCards.size === 0) {
-      setAlertModal({
-        isVisible: true,
-        title: 'Notice',
-        message: 'Please select cards to link.',
-        variant: 'single-confirm-btn',
-        onConfirm: () => {
-          setAlertModal((prev) => ({ ...prev, isVisible: false }));
-        },
-        confirmText: 'OK',
-        cancelText: 'Cancel',
-      });
-      return;
-    }
-
     setAlertModal({
       isVisible: true,
       title: 'Link Cards',
-      message: `Do you want to link ${selectedCards.size} selected card(s)?`,
+      message: 'Do you want to link your cards?',
       variant: 'double-confirm-btn',
       onConfirm: () => {
         setAlertModal((prev) => ({ ...prev, isVisible: false }));
@@ -127,7 +89,6 @@ export default function AssetMyCardLinkPage() {
     });
   };
 
-  // 버튼 텍스트 & 액션 분기
   const isEmptyOrError = isError || (availableCardList?.length ?? 0) === 0;
   const isLinking = linkingCardMutation.isPending;
   const buttonText = isEmptyOrError ? 'Go Back' : isLinking ? 'Linking...' : 'Link Card';
@@ -150,11 +111,6 @@ export default function AssetMyCardLinkPage() {
           >
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-gray-900 title-lg-bold">Available Cards</Text>
-              {selectedCards.size > 0 && (
-                <Text className="text-primaryBlue1 body-sm-medium">
-                  {selectedCards.size} selected
-                </Text>
-              )}
             </View>
 
             <View className="flex gap-3">
@@ -165,34 +121,18 @@ export default function AssetMyCardLinkPage() {
               ) : (availableCardList?.length ?? 0) === 0 ? (
                 <IsError content="No available cards." />
               ) : (
-                displayedCards?.map((card) => {
-                  const isSelected = selectedCards.has(card.cardNo);
-                  return (
-                    <Pressable key={card.cardNo} onPress={() => toggleCardSelection(card.cardNo)}>
-                      <View
-                        className={`flex-row items-center rounded-xl border px-4 py-3 ${
-                          isSelected
-                            ? 'border-primaryBlue1 bg-blue-50'
-                            : 'border-gray-100 bg-gray-50'
-                        }`}
-                      >
-                        <BankLogo url={card.cardPrdImgUrl} size={50} />
-                        <View className={'ml-5 flex-1'}>
-                          <Text className="text-base text-black">{card.cardName}</Text>
-                          <Text className="text-sm text-customGray1">{card.cardNo}</Text>
-                        </View>
-                        {/* 선택 상태 표시 */}
-                        <View
-                          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
-                            isSelected ? 'border-primaryBlue1 bg-primaryBlue1' : 'border-gray-300'
-                          }`}
-                        >
-                          {isSelected && <Text className="text-xs text-white">✓</Text>}
-                        </View>
-                      </View>
-                    </Pressable>
-                  );
-                })
+                displayedCards?.map((card) => (
+                  <View
+                    key={card.cardNo}
+                    className="flex-row items-center rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                  >
+                    <BankLogo url={card.cardPrdImgUrl} size={50} />
+                    <View className={'ml-5 flex-1'}>
+                      <Text className="text-base text-black">{card.cardName}</Text>
+                      <Text className="text-sm text-customGray1">{card.cardNo}</Text>
+                    </View>
+                  </View>
+                ))
               )}
             </View>
 

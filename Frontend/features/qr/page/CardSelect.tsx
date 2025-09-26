@@ -9,6 +9,8 @@ import { Button } from '@/features/shared/components/ui/button/Button';
 import { useMyCardList } from '../hooks/useCardQuery';
 import type { CardInfo } from '../types/card/mycard';
 import { requirePinVerificationPayload } from '@/features/shared/utils/authRedirect';
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { FontAwesome } from '@expo/vector-icons';
 
 export default function CardSelect() {
   const { width: SW } = Dimensions.get('window');
@@ -33,35 +35,38 @@ export default function CardSelect() {
 
   const listRef = useRef<FlatList<CardInfo>>(null);
 
-  // 🔹 API 호출 (훅에서 바로 배열만 나오도록 select 해두면 더 깔끔)
-  const { data: apiData, isLoading, isFetching, error, refetch } = useMyCardList();
+  const { data: apiData, isLoading, error, refetch } = useMyCardList();
 
-  // 🔹 apiData가 페이지 객체라면 cardList를 꺼내서 배열 보장
+
+  const mainCardId = useAuthStore((s) => s.user?.primaryCardId);
+
+  // apiData → 배열 보장
   const rawList: CardInfo[] = useMemo(() => {
     if (!apiData) return [];
-    // 배열인 경우
     if (Array.isArray(apiData)) return apiData as CardInfo[];
-    // 페이지객체인 경우
     return (apiData.cardList ?? []) as CardInfo[];
   }, [apiData]);
 
-  // 이후 .map은 rawList에 대해 수행
-  const cards = useMemo(() => {
-    return rawList.map((c) => ({
-      cardNo: c.cardNo,
-      acctNo: c.acctNo,
-      wthdDate: c.wthdDate,
-      cardNick: c.cardNick,
-      cvc: c.cvc,
-      cardPrdImgUrl: c.cardPrdImgUrl,
-    }));
-  }, [rawList]);
+  const cards = useMemo<CardInfo[]>(() => rawList, [rawList]); 
+
+  // 주카드 먼저 + 나머지 기존 순서 유지(안정적 파티션)
+  const orderedCards = useMemo<CardInfo[]>(() => {
+    if (!cards.length || !mainCardId) return cards;
+    const mid = String(mainCardId);
+    const primary = cards.filter((c) => String(c.cardId) === mid);
+    const others  = cards.filter((c) => String(c.cardId) !== mid);
+    return [...primary, ...others];
+  }, [cards, mainCardId]);
 
   const [selectedCardNo, setSelectedCardNo] = useState<string | null>(null);
 
+  // 목록/주카드가 바뀌면 항상 첫 카드로 동기화
   useEffect(() => {
-    if (cards.length && !selectedCardNo) setSelectedCardNo(cards[0].cardNo);
-  }, [cards, selectedCardNo]);
+    const first = orderedCards[0];
+    if (first && first.cardNo !== selectedCardNo) {
+      setSelectedCardNo(first.cardNo);
+    }
+  }, [orderedCards, selectedCardNo]);
 
   const maskCard = (no?: string) => (no ? `**** **** **** ${no.slice(-4)}` : '');
 
@@ -73,14 +78,15 @@ export default function CardSelect() {
   });
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const oc = orderedCards; 
     const offsetX = e.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / ITEM_SIZE);
-    const clamped = Math.max(0, Math.min(index, cards.length - 1));
-    const center = cards[clamped];
+    const clamped = Math.max(0, Math.min(index, oc.length - 1));
+    const center = oc[clamped];
     if (center && center.cardNo !== selectedCardNo) setSelectedCardNo(center.cardNo);
   };
 
-  if (isLoading && cards.length === 0) {
+  if (isLoading && orderedCards.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-white">
         <View className="p-6">
@@ -103,7 +109,7 @@ export default function CardSelect() {
     );
   }
 
-  if (cards.length === 0) {
+  if (orderedCards.length === 0) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-white px-8">
         <Text className="title-md-bold mb-3">등록된 결제 카드가 없어요</Text>
@@ -125,9 +131,9 @@ export default function CardSelect() {
           <View className="w-full">
             <FlatList
               ref={listRef}
-              data={cards}
+              data={orderedCards}
               horizontal
-              keyExtractor={(item) => item.cardNo}
+              keyExtractor={(item) => String(item.cardId)}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: SIDE_PAD }}
               ItemSeparatorComponent={() => <View style={{ width: GAP }} />}
@@ -150,9 +156,23 @@ export default function CardSelect() {
                 >
                   {/* 카드 텍스트: 이미지 '위쪽'에 노출 */}
                   <View className="mb-3 items-center px-2">
-                    <Text className="body-md-bold" numberOfLines={1}>
-                      {item.cardNick || 'my card'}
-                    </Text>
+                    {/* 닉네임 + 별을 가로 정렬 */}
+                    <View className="flex-row items-center">
+                      <Text className="body-md-bold" numberOfLines={1}>
+                        {item.cardNick || 'my card'}
+                      </Text>
+
+                      {String(item.cardId) === String(mainCardId) && (
+                        <FontAwesome
+                          name="star"
+                          size={16}
+                          color="gold"
+                          style={{ marginLeft: 4 }}
+                        />
+                      )}
+                    </View>
+
+                    {/* 카드번호 */}
                     <Text className="text-customGray1">{maskCard(item.cardNo)}</Text>
                   </View>
 
@@ -201,7 +221,7 @@ export default function CardSelect() {
       >
         <View className="w-full flex-row items-center">
           <Button
-            onPress={() => router.back()}
+            onPress={() => router.replace('/(tabs)/qr/QrPage')}
             size="sm"
             variant="secondary"
             className="mr-2 h-12 flex-1"
@@ -211,9 +231,9 @@ export default function CardSelect() {
           <Button
             onPress={async () => {
               if (!selectedCardNo) return;
-              const selected = cards.find((c) => c.cardNo === selectedCardNo);
+              const selected = orderedCards.find((c) => c.cardNo === selectedCardNo);
               if (!selected) return;
-              
+
               const payload = {
                 cardNo: selected.cardNo,
                 mchtUniqueNo: String(mchtUniqueNo ?? ''),
@@ -222,9 +242,8 @@ export default function CardSelect() {
                 autoPay: 'true',
                 cardNick: selected.cardNick,
               };
-              
-              console.log('📤 CardSelectPage - payload:', payload);
-              
+
+
               try {
                 await requirePinVerificationPayload<any>('/payment/PayCompletePage', payload);
               } catch (error) {

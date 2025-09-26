@@ -172,7 +172,7 @@ export default function AssetMyAccountPage() {
         <Pressable
           onPress={() => {
             setIsModalVisible(false);
-            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
+            requirePinVerification('/mypage/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">

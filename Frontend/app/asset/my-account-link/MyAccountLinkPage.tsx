@@ -6,7 +6,7 @@ import { useOverrideBackNavigation } from '@/features/shared/utils/useOverrideBa
 export default function MyAccountLinkScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
 
-  useOverrideBackNavigation('/(tabs)/asset/AssetPage', from === 'tabs');
+  useOverrideBackNavigation('/(tabs)/mypage/MyPage', from === 'tabs');
 
   return <AssetMyAccountLinkPage />;
 }
