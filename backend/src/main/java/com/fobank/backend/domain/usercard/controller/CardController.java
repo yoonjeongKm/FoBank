@@ -98,19 +98,16 @@ public class CardController {
     @Operation(
             summary = "내 카드 등록",
             description = """
-                    주 거래 카드번호(primaryCardNo)와 카드 목록(cardList)을 등록합니다.
-                    cardList의 각 항목은 cardNo/accNo/wthdDate(4)/cardNick를 포함합니다.
-                    primaryCardNo와 일치하는 cardNo가 주 카드로 저장됩니다.
+                    등록 가능한 모든 카드를 등록합니다.
                     """
     )
     @PostMapping
     public ResponseEntity<ApiResponseDTO<CardRegisterResponseDTO>> registerMyCards(
-            @AuthenticationPrincipal UserDetails user,
-            @Parameter(description = "내 카드 등록 요청 바디", required = true)
-            @Valid @RequestBody CardRegisterRequestDTO request
+            @AuthenticationPrincipal UserDetails user
     ) {
         Long userId = Long.valueOf(user.getUsername());
-        CardRegisterResponseDTO data = cardService.registerMyCards(userId, request);
+        CardRegisterResponseDTO data = cardService.registerMyCards(userId);
+
         return ResponseEntity
                 .status(SuccessCode.USER_CARD_REGISTERED.getHttpStatus())
                 .body(ApiResponseDTO.success(SuccessCode.USER_CARD_REGISTERED, data));
