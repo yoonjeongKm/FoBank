@@ -39,7 +39,6 @@ export default function AssetMainPage() {
               <FontAwesome5 name="ellipsis-h" size={24} />
             </Pressable>
           }
-          onPress={() => router.push('/test/TestPage')}
         />
 
         <View className="gap-4 px-3 pb-6">
@@ -145,7 +144,7 @@ export default function AssetMainPage() {
                       image={
                         <Image
                           source={{ uri: card.cardPrdImgUrl! }}
-                          style={{ width: 40, height: 80, resizeMode: 'contain' }}
+                          style={{ width: 60, height: 40, resizeMode: 'contain' }}
                         />
                       }
                       title={card.cardNick}
@@ -172,7 +171,7 @@ export default function AssetMainPage() {
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
+            requirePinVerification('/mypage/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">
@@ -184,7 +183,7 @@ export default function AssetMainPage() {
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
+            requirePinVerification('/mypage/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">

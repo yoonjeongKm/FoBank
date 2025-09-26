@@ -16,7 +16,7 @@ import { requireReLogin } from '@/features/shared/utils/authRedirect';
 export default function PhoneAuthPage() {
   // ------------------- 쿼리 파라미터 -------------------
   const params = useLocalSearchParams<{ resetPin?: string }>();
-  
+
   // ------------------- Zustand -------------------
   const setUserField = useSignupStore((s) => s.setUserField);
 
@@ -71,9 +71,9 @@ export default function PhoneAuthPage() {
   const checkNetworkConnection = async () => {
     try {
       // 간단한 네트워크 연결 테스트
-      const response = await fetch('https://www.google.com', { 
+      const response = await fetch('https://www.google.com', {
         method: 'HEAD',
-        timeout: 5000 
+        // timeout: 5000
       });
       return response.ok;
     } catch (error) {
@@ -85,23 +85,23 @@ export default function PhoneAuthPage() {
   // ------------------- API -------------------
   const sendOtp = async (isResend = false) => {
     if (isLoading) return; // 중복 요청 방지
-    
+
     setIsLoading(true);
     setErrorMessage(''); // 이전 에러 메시지 초기화
-    
+
     try {
       console.log('📱 iOS 휴대폰 인증 시작:', { phone, isResend });
-      
+
       // 네트워크 연결 확인
       const isConnected = await checkNetworkConnection();
       if (!isConnected) {
         setErrorMessage('네트워크 연결을 확인해주세요.');
         return;
       }
-      
+
       const res = await mockVerify(phone); // MockResponse
       console.log('📱 iOS 휴대폰 인증 성공:', res);
-      
+
       const tempKey = res.tempKey; // ✅ 응답값에서 tempKey 추출
       useAuthStore.getState().setTempKey(tempKey); // zustand에 저장
 
@@ -111,7 +111,7 @@ export default function PhoneAuthPage() {
       setErrorMessage(''); // 성공 시 에러 메시지 초기화
     } catch (error: any) {
       console.error('❌ iOS 휴대폰 인증 실패:', error);
-      
+
       // iOS 특화 에러 처리
       if (error?.code === 'NETWORK_ERROR' || error?.message?.includes('Network Error')) {
         setErrorMessage('네트워크 연결을 확인해주세요.');
@@ -143,24 +143,24 @@ export default function PhoneAuthPage() {
     }
 
     if (isLoading) return; // 중복 요청 방지
-    
+
     setIsLoading(true);
     setErrorMessage(''); // 이전 에러 메시지 초기화
 
     try {
       console.log('📱 iOS 인증번호 검증 시작:', { phone, code });
-      
+
       // 실제 인증번호 검증 API 호출
       const res = await verifyOtpSms({
         phoneNo: phone,
-        verificationCode: code
+        verificationCode: code,
       });
-      
+
       console.log('📱 iOS 인증번호 검증 성공:', res);
-      
+
       // 휴대폰 번호를 SignupStore에 저장
       setUserField('phoneNo', phone);
-      
+
       // tempKey를 AuthStore에 저장 (API 응답에서 받은 값 사용)
       if (res.data?.tempKey) {
         useAuthStore.getState().setTempKey(res.data.tempKey);
@@ -174,13 +174,12 @@ export default function PhoneAuthPage() {
         setAlertMessage('기존 회원입니다. 로그인을 진행해주세요.');
         setIsNewUser(false);
       }
-      
+
       setAlertVisible(true);
       setIsModalVisible(false); // 모달 닫기
-      
     } catch (error: any) {
       console.error('❌ iOS 인증번호 검증 실패:', error);
-      
+
       // iOS 특화 에러 처리
       if (error?.code === 'NETWORK_ERROR' || error?.message?.includes('Network Error')) {
         setErrorMessage('네트워크 연결을 확인해주세요.');
@@ -210,7 +209,7 @@ export default function PhoneAuthPage() {
       <SignupLayout
         title="휴대폰 번호를 입력해주세요."
         subTitle="본인 인증을 위해 필요합니다."
-        buttonText={isLoading ? "인증 요청 중..." : "확인"}
+        buttonText={isLoading ? '인증 요청 중...' : '확인'}
         isButtonDisabled={phone.length !== 11 || errorMessage !== '' || isLoading}
         onPress={() => sendOtp(false)}
       >
@@ -265,7 +264,7 @@ export default function PhoneAuthPage() {
             onPress={() => sendOtp(true)}
             disabled={timeLeft > 150 || isLoading}
           >
-            <Text className="body-sm-bold">{isLoading ? "전송 중..." : "재전송"}</Text>
+            <Text className="body-sm-bold">{isLoading ? '전송 중...' : '재전송'}</Text>
           </Button>
         </View>
 
@@ -276,9 +275,7 @@ export default function PhoneAuthPage() {
           disabled={code.length !== 6 || isLoading}
           onPress={handleVerifyOtp}
         >
-          <Text className="text-white body-md-bold">
-            {isLoading ? "검증 중..." : "다음"}
-          </Text>
+          <Text className="text-white body-md-bold">{isLoading ? '검증 중...' : '다음'}</Text>
         </Button>
       </ModalBottom>
 

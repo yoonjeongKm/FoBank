@@ -1,6 +1,5 @@
 import 'dayjs/locale/ko';
 
-import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -70,6 +69,7 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
       cardTxntCreatedAt: item.cardTxntCreatedAt,
       ctgNmEn: item.ctgNmEn,
       mchtNm: item.mchtNm,
+      mchtNmEn: item.mchtNmEn,
       cardTxntStatus: false,
       cardBillStatementsStatus: false,
     })),
@@ -227,7 +227,7 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
         <Pressable
           onPress={() => {
             setActiveModal('NONE');
-            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
+            requirePinVerification('/mypage/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">

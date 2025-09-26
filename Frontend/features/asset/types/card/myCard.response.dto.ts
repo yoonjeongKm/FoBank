@@ -54,6 +54,7 @@ export interface GetCardTransactionListResponse {
       cardTxntCreatedAt: string;
       ctgNmEn: string;
       mchtNm: string;
+      mchtNmEn: string;
     }[];
   };
 }
@@ -65,8 +66,9 @@ export interface GetCardTransactionListResponse {
  * - cardTxntStatus : 거래 상태
  * - cardBillStatementsStatus : 결제 상태
  * - cardTxntCreatedAt : 거래 날짜
- * - txntCtgNm : 거래 카테고리 명
- * - Merchant : merchant[] 가맹점{mchtCtgNm	: 가맹점 카테고리명, mchtNm : 가맹점명 }
+ * - ctgNmEn : 거래 카테고리 영문명
+ * - mchtNm : 가맹점 한글명
+ * - mchtNmEn : 가맹점 영문명
  */
 export interface GetCardTransactionDetailResponse {
   status: number;
@@ -77,8 +79,9 @@ export interface GetCardTransactionDetailResponse {
     cardTxntStatus: boolean;
     cardBillStatementsStatus: boolean;
     cardTxntCreatedAt: string;
-    txntCtgNm: string;
-    merchant: merchant[];
+    ctgNmEn: string;
+    mchtNm: string;
+    mchtNmEn: string;
   };
 }
 
