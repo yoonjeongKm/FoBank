@@ -66,6 +66,8 @@ public class PhoneAuthController {
     @PostMapping("/sms/verify")
     public ResponseEntity<ApiResponseDTO<SmsVerifyResponseDTO>> verifySms(@RequestBody SmsVerifyRequestDTO dto){
         SmsVerifyResponseDTO responseDTO = phoneAuthService.verifySmsCode(dto.getPhoneNo(), dto.getVerificationCode());
+
+
         ApiResponseDTO<SmsVerifyResponseDTO> body = ApiResponseDTO.success(SuccessCode.SMS_VERIFIED, responseDTO);
         return ResponseEntity.status(body.httpStatus()).body(body);
     }

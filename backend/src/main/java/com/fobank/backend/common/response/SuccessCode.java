@@ -100,6 +100,8 @@ public enum SuccessCode {
     USER_AGREEMENT_FETCH_SUCCESS(200, HttpStatus.OK, "사용자 약관 동의 조회가 완료되었습니다."),
     AGREEMENT_CREATE_SUCCESS(201, HttpStatus.CREATED, "약관이 성공적으로 등록되었습니다."),
 
+    // 회원정보 조회
+    USER_INFO_FETCH_SUCCESS(200, HttpStatus.OK, "회원 정보 조회 성공"),
     ;
 
 
