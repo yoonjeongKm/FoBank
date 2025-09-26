@@ -18,6 +18,7 @@ import { useMyAccountDetail, useMyAccountList } from '../hooks/useMyAccountQuery
 import AccountInputModal from './AccountInputModal';
 import AccountsSheet from './AccountSheet';
 import BankChooseModal from './BankChooseModal';
+import Chip from '../components/Chip';
 
 export default function TransferScreen() {
   const { acctNo } = useLocalSearchParams();
@@ -225,28 +226,28 @@ export default function TransferScreen() {
 
         {/* QuickChip + Keypad */}
         <View className="mt-20 px-6 pb-6">
-          <View className="mb-4 flex-row flex-wrap justify-center gap-2">
-            <QuickChip
-              label="+1K KRW"
+          <View className="mb-4 flex-1 flex-row justify-start gap-2">
+            <Chip
+              label="+1K"
               onPress={() => handleQuickAdd(1_000)}
-              className="bg-grayBackground"
+              className=" bg-grayBackground"
             />
-            <QuickChip
-              label="+10K KRW"
+            <Chip
+              label="+10K"
               onPress={() => handleQuickAdd(10_000)}
-              className="bg-grayBackground"
+              className=" bg-grayBackground"
             />
-            <QuickChip
-              label="+50K KRW"
+            <Chip
+              label="+50K"
               onPress={() => handleQuickAdd(50_000)}
-              className="bg-grayBackground"
+              className=" bg-grayBackground"
             />
-            <QuickChip
-              label="+100K KRW"
+            <Chip
+              label="+100K"
               onPress={() => handleQuickAdd(100_000)}
-              className="bg-grayBackground"
+              className=" bg-grayBackground"
             />
-          </View>
+          </View> 
 
           <View className="bg-white pt-2">
             <Keypad
