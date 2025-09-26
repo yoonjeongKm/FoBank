@@ -59,7 +59,7 @@ public class UserController {
                 accessToken,
                 refreshToken,
                 (int) expiredIn,
-                UserMaskedDTO.from(user)
+                UserInfoResponseDTO.from(user)
         );
 
         return ApiResponseDTO.success(SuccessCode.USER_SIGNUP_SUCCESS, response);
@@ -98,7 +98,8 @@ public class UserController {
         }
 
         // 5. 토큰이 유효하고 블랙리스트도 아니면 단순 성공
-        return ApiResponseDTO.success(SuccessCode.PIN_AUTH_SUCCESS, PinAuthResponseDTO.simpleSuccess());
+        UserInfoResponseDTO infoUser = UserInfoResponseDTO.from(user);
+        return ApiResponseDTO.success(SuccessCode.PIN_AUTH_SUCCESS, PinAuthResponseDTO.simpleSuccess(infoUser));
     }
 
     /**
@@ -115,7 +116,7 @@ public class UserController {
                 accessToken,
                 refreshToken,
                 jwtUtil.getAccessTokenExpiration().intValue() / 1000,
-                UserMaskedDTO.from(user)
+                UserInfoResponseDTO.from(user)
         );
 
         return ApiResponseDTO.success(SuccessCode.PIN_AUTH_SUCCESS, response);
