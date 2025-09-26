@@ -25,6 +25,7 @@ public enum SuccessCode {
     USER_CARD_TXNT_LIST(200,HttpStatus.OK,"사용자 카드 사용 내역 목록 조회 성공"),
     USER_CARD_TXNT_DETAIL(200,HttpStatus.OK,"사용자 카드 사용 내역 상세 조회 성공"),
     ACCOUNT_PRODUCT_DETAIL_RETRIEVED(200, HttpStatus.OK, "계좌 상품 상세 정보를 성공적으로 불러왔습니다."),
+    ARC_VERIFIED(200, HttpStatus.OK, "외국인등록증 진위여부 확인이 완료되었습니다."),
 
     BANK_LIST_RETRIEVED(200, HttpStatus.OK, "은행 목록을 성공적으로 불러왔습니다."),
     ACCOUNT_PRODUCT_LIST_RETRIEVED(200, HttpStatus.OK, "계좌 상품 목록을 성공적으로 불러왔습니다."),
