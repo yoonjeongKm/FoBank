@@ -247,48 +247,30 @@ public class CardService {
 
 
     @Transactional
-    public CardRegisterResponseDTO registerMyCards(Long userId, CardRegisterRequestDTO request){
+    public CardRegisterResponseDTO registerMyCards(Long userId) {
 
-        // 1) 사용자 조회
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 2) SSAFY에서 조회한 '내가 신청/보유 가능한 카드' 목록
-        List<AvailableUserCardResponseDTO> availableCards = getAvailableCards(userId);
-
-        // 3) 요청한 카드 목록을 빠르게 찾기 위해 Map으로 구성: cardNo -> cardNick
-        Map<String, String> reqCardNoToNick = request.getCardList().stream()
-                .collect(Collectors.toMap(CardRegisterRequestDTO.Item::getCardNo, CardRegisterRequestDTO.Item::getCardNick));
-
-        // 4) availableCards 중, 요청한 cardNo만 필터
-        List<AvailableUserCardResponseDTO> toRegister = availableCards.stream()
-                .filter(ac -> reqCardNoToNick.containsKey(ac.getCardNo()))
-                .toList();
+        List<AvailableUserCardResponseDTO> toRegister = getAvailableCards(userId);
 
         if (toRegister.isEmpty()) {
-            // 요청한 카드번호들이 SSAFY 조회결과와 매칭되지 않으면 예외
-            throw new CustomException(ErrorCode.CARD_NOT_FOUND);
+            return CardRegisterResponseDTO.builder()
+                    .cardList(Collections.emptyList())
+                    .build();
         }
 
-        // 5) UserCard 엔티티로 매핑
-        List<UserCard> entities = new ArrayList<>();
+        List<UserCard> entities = new ArrayList<>(toRegister.size());
         for (AvailableUserCardResponseDTO ac : toRegister) {
 
-            // 5-1) 카드 상품 (CardProduct) 조회: cardUniqueNo로 매핑한다고 가정
             CardProduct cardProduct = cardProductRepository.findByCardUniqueNo(ac.getCardUniqueNo())
                     .orElseThrow(() -> new CustomException(ErrorCode.CARD_PRODUCT_NOT_FOUND));
-
 
             UserAccount acct = userAccountRepository.findByAcctNo(ac.getWithdrawalAccountNo())
                     .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND));
 
-            // 5-2) 요청에서 받은 cardNick 적용 (없는 경우 카드명 사용)
-            String cardNick = Optional.ofNullable(reqCardNoToNick.get(ac.getCardNo()))
-                    .filter(s -> !s.isBlank())
-                    .orElse(ac.getCardName());
+            String cardNick = ac.getCardName();
 
-
-            // 5-4) 엔티티 생성
             UserCard userCard = UserCard.builder()
                     .cardPrd(cardProduct)
                     .acct(acct)
@@ -302,11 +284,8 @@ public class CardService {
             entities.add(userCard);
         }
 
-        // 6) 저장 (일괄)
         List<UserCard> saved = cardRepository.saveAll(entities);
 
-
-        // 7) 응답 DTO 구성 (예시)
         List<CardRegisterResponseDTO.card> resp = saved.stream()
                 .map(uc -> CardRegisterResponseDTO.card.builder()
                         .cardNo(uc.getCardNo())
