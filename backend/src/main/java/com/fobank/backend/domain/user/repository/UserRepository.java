@@ -1,7 +1,9 @@
 package com.fobank.backend.domain.user.repository;
 
 import com.fobank.backend.domain.user.entity.User;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -51,6 +53,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     boolean existsByPhoneNoAndUserIdNot(String phoneNo, Long userId);
 
+
+    /**
+     * 이메일 앞부분(@ 이전 문자열)으로 활성 사용자를 조회합니다.
+     * @param emailPrefix 이메일 @ 앞부분 문자열
+     * @return Optional<User> - 조회된 유저 객체 (없으면 Optional.empty 반환)
+     */
+    @Query("SELECT u FROM User u WHERE u.isActive = true AND SUBSTRING(u.email, 1, LOCATE('@', u.email) - 1) = :emailPrefix")
+    Optional<User> findByEmailPrefix(@Param("emailPrefix") String emailPrefix);
 
 
 }
