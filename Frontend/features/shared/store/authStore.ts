@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getMyInfo } from '@/features/user/api/auth.api';
 
 // ===============================
 // 🧑‍💻 User 타입 정의
@@ -81,9 +82,10 @@ export const useAuthStore = create<AuthState>()(
 
         console.log('🔄 로그인 시 사용자 정보 저장:', {
           primaryAcctId: user?.primaryAcctId,
-          primaryCardId: user?.primaryCardId
+          primaryCardId: user?.primaryCardId,
         });
 
+        // ✅ 로그인 성공 시 먼저 기본 사용자 정보 저장
         set({
           accessToken,
           refreshToken,
@@ -91,6 +93,31 @@ export const useAuthStore = create<AuthState>()(
           expiredAt,
           user,
           isAuthenticated: true, // ✅ 로그인 완료
+        });
+
+        // ✅ 추가: API 호출해서 완전한 사용자 정보 다시 받아오기 
+        // 비동기로 피처스 처리를 하고 상태 업데이트는 완료 후 수행
+        Promise.resolve().then(async () => {
+          try {
+            console.log('🔄 API를 통해 완전한 사용자 정보 획득 중...');
+            const fullUserInfo = await getMyInfo();
+            
+            console.log('📄 API에서 받은 완전한 사용자 정보:', {
+              primaryAcctId: fullUserInfo.primaryAcctId,
+              primaryCardId: fullUserInfo.primaryCardId,
+            });
+            
+            // 완전한 사용자 정보로 업데이트
+            set((state) => ({
+              ...state,
+              user: { ...fullUserInfo },
+            }));
+            
+            console.log('✅ 완전한 사용자 정보 저장 완료');
+          } catch (error) {
+            console.error('⚠️ API 사용자 정보 조회 실패 - 기본 정보 유지:', error);
+            // API 조회 실패 시 기본 정보 그대로 유지
+          }
         });
       },
 
@@ -119,28 +146,35 @@ export const useAuthStore = create<AuthState>()(
           if (!state.user) return state;
           console.log('🔄 주계좌 ID 업데이트:', accountId);
           return {
-            user: { ...state.user, primaryAcctId: accountId }
+            user: { ...state.user, primaryAcctId: accountId },
           };
         }),
 
-      // 주카드 ID 업데이트  
+      // 주카드 ID 업데이트
       setPrimaryCard: (cardId) =>
         set((state) => {
           if (!state.user) return state;
           console.log('🔄 주카드 ID 업데이트:', cardId);
           return {
-            user: { ...state.user, primaryCardId: cardId }
+            user: { ...state.user, primaryCardId: cardId },
           };
         }),
 
       // 사용자 정보 업데이트
       setUserInfo: (userInfo) =>
         set((state) => {
-          if (!state.user) return state;
           console.log('🔄 사용자 정보 업데이트:', userInfo);
-          return {
-            user: { ...state.user, ...userInfo }
-          };
+          if (state.user) {
+            // 기존 사용자가 있으면 병합
+            return {
+              user: { ...state.user, ...userInfo },
+            };
+          } else {
+            // 사용자가 없으면 새로 설정
+            return {
+              user: { ...userInfo },
+            };
+          }
         }),
     }),
     {
@@ -160,7 +194,7 @@ export const useAuthStore = create<AuthState>()(
 
         console.log('💾 AsyncStorage에 저장되는 데이터:', {
           primaryAcctId: state.user?.primaryAcctId,
-          primaryCardId: state.user?.primaryCardId
+          primaryCardId: state.user?.primaryCardId,
         });
 
         return persistedData;
