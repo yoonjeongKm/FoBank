@@ -17,6 +17,7 @@ public class UserCardListResponseDTO {
     @Getter @Setter
     @NoArgsConstructor @AllArgsConstructor @Builder
     public static class Item {
+        private Long cardId;
         private String cardNo;
         private String acctNo;
         private String wthdDate;

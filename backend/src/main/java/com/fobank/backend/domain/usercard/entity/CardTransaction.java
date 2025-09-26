@@ -49,11 +49,13 @@ public class CardTransaction {
 
     @NotNull
     @ColumnDefault("1")
+    @Builder.Default
     @Column(name = "card_txnt_status", nullable = false)
     private Boolean cardTxntStatus = false;
 
     @NotNull
     @ColumnDefault("0")
+    @Builder.Default
     @Column(name = "card_bill_statements_status", nullable = false)
     private Boolean cardBillStatementsStatus = false;
 

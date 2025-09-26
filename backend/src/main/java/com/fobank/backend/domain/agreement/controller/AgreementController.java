@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "Agreement", description = "약관 관리 API")
+@Tag(name = "약관", description = "약관 관리 API")
 @RestController
 @RequestMapping("/api/agreements")
 @RequiredArgsConstructor

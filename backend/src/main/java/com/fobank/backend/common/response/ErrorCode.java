@@ -14,6 +14,7 @@ public enum ErrorCode {
     INVALID_PAGINATION(400, HttpStatus.BAD_REQUEST, "잘못된 페이지네이션 값입니다."),
     INVALID_RATE_FORMAT(400, HttpStatus.BAD_REQUEST, "잘못된 금리 필터 형식입니다."),
     RATE_INDEX_OUT_OF_RANGE(400, HttpStatus.BAD_REQUEST, "금리 필터 인덱스는 0~4 사이여야 합니다."),
+    INVALID_BANK_CODE_FORMAT(400, HttpStatus.BAD_REQUEST, "은행 코드는 3자리 숫자여야 합니다."),
 
     // 401 UNAUTHORIZED
     USER_NOT_AUTHENTICATED(401, HttpStatus.UNAUTHORIZED, "인증되지 않은 사용자입니다."),
@@ -40,6 +41,7 @@ public enum ErrorCode {
     MERCHANT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"가맹점을 찾을 수 없습니다."),
     CARD_TXNT_NOT_FOUND(404,HttpStatus.NOT_FOUND,"거래 내역을 찾을 수 없습니다."),
     ACCOUNT_PRODUCT_NOT_FOUND(404, HttpStatus.NOT_FOUND, "계좌 상품을 찾을 수 없습니다."),
+    BANK_CODE_NOT_FOUND(404, HttpStatus.NOT_FOUND, "은행 코드를 찾을 수 없습니다."),
 
     //405 METHOD NOT ALLOWED
     METHOD_NOT_ALLOWED(405, HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 메소드입니다."),
@@ -59,6 +61,7 @@ public enum ErrorCode {
     USER_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 가입된 사용자입니다."),
     AGREEMENT_NOT_FOUND(409, HttpStatus.CONFLICT, "해당 약관을 찾을 수 없습니다."),
     EMAIL_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
+    INVALID_EMAIL_FORMAT(400, HttpStatus.BAD_REQUEST, "유효하지 않은 이메일 형식입니다."),
     // --- 회원가입 외부 API ---
     EXTERNAL_API_ERROR(502, HttpStatus.BAD_GATEWAY, "외부 API 연동 중 오류가 발생했습니다."),
 
@@ -109,7 +112,12 @@ public enum ErrorCode {
     AGREEMENT_ALREADY_EXISTS(409, HttpStatus.CONFLICT, "이미 존재하는 약관 코드입니다."),
     AGREEMENT_CREATE_FAILED(500, HttpStatus.INTERNAL_SERVER_ERROR, "약관 생성에 실패했습니다."),
 
+    // 423 Locked : 동시성 제어
+    PAYMENT_CONCURRENTLY_IN_PROGRESS(423, HttpStatus.LOCKED, "다른 결제 요청과 충돌이 발생했습니다."),
     ;
+
+
+
     private final int code;
     private final HttpStatus httpStatus;
     private final String message;

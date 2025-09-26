@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "Auth", description = "인증/인가 관련 API")
+@Tag(name = "인증", description = "인증/인가 관련 API")
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor

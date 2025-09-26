@@ -51,6 +51,7 @@ public class Bank {
 
     @NotNull
     @ColumnDefault("CURRENT_TIMESTAMP")
+    @Builder.Default
     @Column(name = "bank_logo_created_at", nullable = false)
     private LocalDateTime bankLogoCreatedAt = LocalDateTime.now();
 

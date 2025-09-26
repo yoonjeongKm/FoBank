@@ -105,10 +105,12 @@ public class UserAccountController {
             @Parameter(description = "페이지 번호 (1부터 시작, 없으면 전체 조회)", example = "1")
             @RequestParam(required = false) Integer page,
             @Parameter(description = "페이지 크기 (없으면 전체 조회)", example = "10")
-            @RequestParam(required = false) Integer size
+            @RequestParam(required = false) Integer size,
+            @Parameter(description = "제외할 계좌번호 (송금 시 출금 계좌 제외용)", example = "001-1234-5678")
+            @RequestParam(required = false) String excludeAcctNo
     ) {
         Long userId = Long.valueOf(user.getUsername());
-        UserAccountListResponseDTO response = userAccountService.getUserAccounts(userId, page, size);
+        UserAccountListResponseDTO response = userAccountService.getUserAccounts(userId, page, size, excludeAcctNo);
 
         return ResponseEntity
                 .status(SuccessCode.USER_ACCOUNT_LIST.getHttpStatus())
