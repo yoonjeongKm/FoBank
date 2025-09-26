@@ -553,5 +553,13 @@ public class UserService {
             throw new CustomException(ErrorCode.PIN_RESET_FAILED);
         }
     }
+
+    /**
+     * userId로 회원 조회
+     */
+    public Optional<User> findById(Long userId) {
+        return userRepository.findById(userId);
+    }
+
     }
 
