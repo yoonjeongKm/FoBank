@@ -21,9 +21,7 @@ export default function AssetMyAccountPage() {
 
   const { data, isLoading, isError } = useMyAccountList({});
 
-  const accountSortList = data?.accounts?.sort(
-    (a, b) => Number(b.acctBalance) - Number(a.acctBalance),
-  );
+  const accountSortList = data?.accounts;
 
   useLayoutEffect(() => {
     navigation.setOptions({

@@ -49,6 +49,7 @@ export default function PayComplete() {
     cardNick?: string; // 선택: 카드 별칭 전달한 경우
   }>();
 
+
   // 결제 요청 본문 구성
   const req: PayRequest | null = useMemo(() => {
     if (!cardNo || !cvc || !mchtUniqueNo || !cardTxntBalance) return null;
@@ -96,7 +97,15 @@ export default function PayComplete() {
       reset();
       firedRef.current = false;
       firedRef.current = true;
-      pay(req);
+      pay(req, {
+        onError: (err: any) => {
+          console.log('PAY ERROR >>>', {
+            status: err?.response?.status,
+            data: err?.response?.data,
+            req,
+          });
+        },
+      });
       return;
     }
     router.replace('/');
