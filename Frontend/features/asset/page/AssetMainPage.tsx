@@ -183,7 +183,7 @@ export default function AssetMainPage() {
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-            requirePinVerification('/mypage/my-card-link/MyCardLinkPage');
+            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">
