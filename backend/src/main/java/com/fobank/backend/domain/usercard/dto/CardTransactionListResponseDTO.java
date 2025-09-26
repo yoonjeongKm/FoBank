@@ -28,5 +28,6 @@ public class CardTransactionListResponseDTO {
 
         private String ctgNmEn;
         private String mchtNm;
+        private String mchtNmEn;
     }
 }
