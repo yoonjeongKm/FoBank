@@ -537,7 +537,7 @@ public class UserService {
             int expiredIn = jwtUtil.getAccessTokenValiditySeconds();
 
             ResetPinResponseDTO response =
-                    ResetPinResponseDTO.of(accessToken, refreshToken, expiredIn, UserMaskedDTO.from(user));
+                    ResetPinResponseDTO.of(accessToken, refreshToken, expiredIn, UserInfoResponseDTO.from(user));
 
             // 5. 응답
             return wasLocked
