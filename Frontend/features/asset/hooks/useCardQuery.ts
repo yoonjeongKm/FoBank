@@ -106,10 +106,10 @@ export function useMyCardTxAndDetail(
   });
 }
 
-export function useLinkingCard(cardList: PostCardLinkRequest) {
+export function useLinkingCard() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => LinkCard(cardList),
+    mutationFn: () => LinkCard(),
     onSuccess: () => {
       // 카드 목록 갱신
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.CARD.LIST });
@@ -132,7 +132,7 @@ export function useUpdatePrimaryCard(cardId: number) {
     onSuccess: () => {
       // Zustand에 주카드 ID 업데이트
       setPrimaryCard(cardId);
-      
+
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.CARD.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },

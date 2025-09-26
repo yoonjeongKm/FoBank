@@ -69,8 +69,8 @@ export async function getAvailableLinkCardList() {
   return data.data;
 }
 
-export async function LinkCard(cardList: PostCardLinkRequest) {
-  const { data } = await axiosInstance.post<PostCardLinkResponse>('/api/users/me/cards', cardList);
+export async function LinkCard() {
+  const { data } = await axiosInstance.post<PostCardLinkResponse>('/api/users/me/cards');
   return data.data;
 }
 
