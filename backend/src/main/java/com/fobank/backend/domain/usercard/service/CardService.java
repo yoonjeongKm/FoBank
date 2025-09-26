@@ -676,6 +676,7 @@ User user = userRepository.findById(userId)
                 .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
                 .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
                 .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .mchtNmEn(tx.getMerchant() != null ? tx.getMerchant().getMchtNmEn() : null)
                 .build();
     }
 
