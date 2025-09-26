@@ -563,9 +563,12 @@ User user = userRepository.findById(userId)
 
             CardTransaction saved = cardTransactionRepository.save(cardTransaction);
 
+
+
             // 9) 응답 DTO 구성
             return CardPaymentResponseDTO.builder()
                     .cardNo(userCard.getCardNo())
+                    .mchtNmEn(merchant.getMchtNmEn())
                     .mchtNm(merchantName)
                     .cardTxntBalance(String.valueOf(saved.getCardTxntBalance()))
                     .cardTxntCreatedAt(saved.getCardTxntCreatedAt().toString())
@@ -588,6 +591,7 @@ User user = userRepository.findById(userId)
                 .cardTxntCreatedAt(tx.getCardTxntCreatedAt())
                 .ctgNmEn(tx.getCategory() != null ? tx.getCategory().getCtgNmEn() : null)
                 .mchtNm(tx.getMerchant() != null ? tx.getMerchant().getMchtNm() : null)
+                .mchtNmEn(tx.getMerchant() != null ? tx.getMerchant().getMchtNmEn() : null)
                 .build();
     }
 

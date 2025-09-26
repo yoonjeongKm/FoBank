@@ -12,6 +12,9 @@ public class CardPaymentResponseDTO {
     @Schema(description = "가맹점명", example = "oo주유소")
     private String mchtNm;
 
+    @Schema(description = "가맹점 영문명",example = "Hyundai Oilbank")
+    private String mchtNmEn;
+
     @Schema(description = "거래금액", example = "70000")
     private String cardTxntBalance;
 
