@@ -28,8 +28,10 @@ export default function SplashPage() {
       typeof userData.isActive === 'boolean' &&
       typeof userData.anonymized === 'boolean' &&
       typeof userData.isLocked === 'boolean' &&
-      typeof userData.primaryAcctId !== 'undefined' &&
-      typeof userData.primaryCardId !== 'undefined'
+      userData.primaryAcctId !== null &&
+      userData.primaryAcctId !== undefined &&
+      userData.primaryCardId !== null &&
+      userData.primaryCardId !== undefined
     );
 
     console.log('🔍 회원정보 조회 API 응답 완성도 확인:', {
@@ -52,8 +54,8 @@ export default function SplashPage() {
         primaryCardId: userData.primaryCardId,
       },
       assetFieldsDefined: {
-        primaryAcctIdDefined: typeof userData.primaryAcctId !== 'undefined',
-        primaryCardIdDefined: typeof userData.primaryCardId !== 'undefined',
+        primaryAcctIdDefined: userData.primaryAcctId !== null && userData.primaryAcctId !== undefined,
+        primaryCardIdDefined: userData.primaryCardId !== null && userData.primaryCardId !== undefined,
       },
     });
 
@@ -135,6 +137,16 @@ export default function SplashPage() {
             useAuthStore.getState().expiredIn,
             userInfoResponse,
           );
+
+          // 🔍 회원정보 조회 후에도 자산 정보가 없으면 자산 연결 페이지로 이동
+          if (!userInfoResponse.primaryAcctId || !userInfoResponse.primaryCardId) {
+            console.log('⚠️ 회원정보 조회 후에도 자산 정보 없음 → 자산 연결 페이지로 이동', {
+              primaryAcctId: userInfoResponse.primaryAcctId,
+              primaryCardId: userInfoResponse.primaryCardId,
+            });
+            router.replace('/common/AssetLinkPage');
+            return;
+          }
 
           console.log('✅ 회원정보 조회 API 성공 → 주스탄스에 담기 완료 → 비밀번호 입력으로 이동');
           router.replace('/payment/VerificationPage?mode=login');
