@@ -167,10 +167,14 @@ export function useLinkingAccount() {
 
 export function useUpdatePrimaryAccount(acctId: number) {
   const queryClient = useQueryClient();
+  const { setPrimaryAccount } = useAuthStore();
 
   return useMutation({
     mutationFn: () => updateMainAccount(acctId),
     onSuccess: () => {
+      // Zustand에 주계좌 ID 업데이트
+      setPrimaryAccount(acctId);
+      
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
     },

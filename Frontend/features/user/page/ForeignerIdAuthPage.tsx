@@ -57,7 +57,6 @@ export default function ForeignerIdAuthPage() {
         }, 2000);
       }, 1500);
     } catch (e) {
-      console.error(e);
       setError('인증 중 오류가 발생했습니다.');
       setLoading(false);
     }

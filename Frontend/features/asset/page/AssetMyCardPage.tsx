@@ -8,6 +8,7 @@ import FoFoImage from '@/assets/png/FoFoQue.png';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyCardList } from '@/features/asset/hooks/useCardQuery';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
+import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 
 export default function AssetMyCardPage() {
   const navigation = useNavigation();
@@ -172,13 +173,7 @@ export default function AssetMyCardPage() {
         <Pressable
           onPress={() => {
             setIsModalVisible(false);
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-card-link/MyCardLinkPage',
-                from: 'assets',
-              },
-            });
+            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">

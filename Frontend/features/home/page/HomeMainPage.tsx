@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import MainLogoImage from '@/assets/png/MainLogo.png';
@@ -18,6 +18,8 @@ export default function HomeMainPage() {
     console.log('🟢 Zustand 상태 확인:');
     console.log('isAuthenticated:', isAuthenticated);
     console.log('user:', user);
+    console.log('주계좌 ID:', user?.primaryAcctId);
+    console.log('주카드 ID:', user?.primaryCardId);
     console.log('accessToken:', accessToken);
     console.log('refreshToken:', refreshToken);
   }, [isAuthenticated, user, accessToken, refreshToken]);
@@ -30,13 +32,17 @@ export default function HomeMainPage() {
       setLoading(true);
       const res = await logout();
       console.log('로그아웃 성공 ✅', res);
-      Alert.alert('로그아웃 완료', '다시 로그인해주세요.');
 
       // ✅ 초기화
       setTempKey('');
+
+      // ✅ 스플래시 화면으로 이동
+      router.replace('/common/SplashPage');
     } catch (err) {
       console.error('로그아웃 실패 ❌', err);
-      Alert.alert('로그아웃 실패', '네트워크 오류 또는 이미 로그아웃된 상태입니다.');
+      // 하드코딩된 로그아웃 실패 메시지 제거
+      // 실패해도 클라이언트는 초기화되므로 스플래시로 이동
+      router.replace('/common/SplashPage');
     } finally {
       setLoading(false);
     }
