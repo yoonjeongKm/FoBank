@@ -31,8 +31,7 @@ export default function TestPage() {
   const handleLogout = async () => {
     try {
       setIsLoading(true);
-      await logout();
-      await clearAuth();
+      await logout(); // logout() 안에서 이미 clearAuth() 호출됨
       router.replace('/common/SplashPage');
     } catch (error) {
       console.error('로그아웃 실패:', error);
@@ -67,7 +66,7 @@ export default function TestPage() {
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* 프로필 섹션 */}
-        <View 
+        <View
           className="mx-4 bg-white p-6 rounded-2xl"
           style={{
             shadowColor: '#000',
@@ -87,7 +86,7 @@ export default function TestPage() {
         </View>
 
         {/* 내 정보 관리 */}
-        <View 
+        <View
           className="mx-4 mt-6 bg-white p-6 rounded-2xl"
           style={{
             shadowColor: '#000',
@@ -98,9 +97,9 @@ export default function TestPage() {
           }}
         >
           <Text className="mb-6 title-lg-bold text-gray-900">내 정보 관리</Text>
-          
+
           {/* 이름 */}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mb-3 flex-row items-center justify-between py-4 px-4 rounded-xl bg-gray-50"
             onPress={() => router.push('/')}
             activeOpacity={0.7}
@@ -116,7 +115,7 @@ export default function TestPage() {
           </TouchableOpacity>
 
           {/* 생년월일 */}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mb-3 flex-row items-center justify-between py-4 px-4 rounded-xl bg-gray-50"
             onPress={() => router.push('/')}
             activeOpacity={0.7}
@@ -132,7 +131,7 @@ export default function TestPage() {
           </TouchableOpacity>
 
           {/* 휴대폰 번호 */}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mb-3 flex-row items-center justify-between py-4 px-4 rounded-xl bg-gray-50"
             onPress={() => router.push('/')}
             activeOpacity={0.7}
@@ -148,7 +147,7 @@ export default function TestPage() {
           </TouchableOpacity>
 
           {/* 이메일 */}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mb-3 flex-row items-center justify-between py-4 px-4 rounded-xl bg-gray-50"
             onPress={() => router.push('/')}
             activeOpacity={0.7}
@@ -165,7 +164,7 @@ export default function TestPage() {
         </View>
 
         {/* 앱 관리 */}
-        <View 
+        <View
           className="mx-4 mt-6 bg-white p-6 rounded-2xl"
           style={{
             shadowColor: '#000',
@@ -176,9 +175,9 @@ export default function TestPage() {
           }}
         >
           <Text className="mb-6 title-lg-bold text-gray-900">앱 관리</Text>
-          
+
           {/* 언어 */}
-          <TouchableOpacity 
+          <TouchableOpacity
             className="flex-row items-center justify-between py-4 px-4 rounded-xl bg-gray-50"
             onPress={() => router.push('/')}
             activeOpacity={0.7}

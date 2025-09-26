@@ -3,11 +3,8 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import NameFormInput from '@/features/user/components/ui/NameFormInput';
-import { useSignupStore } from '@/features/user/store/useSignupStore';
 
 export default function NameInputPage() {
-  const user = useSignupStore((s) => s.user);
-  const setUserField = useSignupStore((s) => s.setUserField);
 
   const [commonError, setCommonError] = useState<string | undefined>(undefined);
   const [isNameValid, setIsNameValid] = useState(false); // NameFormInput에서 전달받음
@@ -33,12 +30,6 @@ export default function NameInputPage() {
     >
       <View className="mt-4">
         <NameFormInput
-          lastName={user.lastNm ?? ''}
-          middleName={user.middleNm ?? ''}
-          firstName={user.firstNm ?? ''}
-          onChangeLastName={(text) => setUserField('lastNm', text)}
-          onChangeMiddleName={(text) => setUserField('middleNm', text)}
-          onChangeFirstName={(text) => setUserField('firstNm', text)}
           required
           errorMessage={commonError}
           onValidityChange={setIsNameValid} // 유효성 결과 받음

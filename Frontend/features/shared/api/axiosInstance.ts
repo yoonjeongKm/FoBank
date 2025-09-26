@@ -48,6 +48,11 @@ function isTokenExpired(token: string, label: string = 'Token'): boolean {
 async function forceLogout() {
   // pending 중인 refresh 취소
   refreshPromise = null;
+
+  // AsyncStorage에서 토큰 제거 (로그아웃 상태 확실히 설정)
+  await AsyncStorage.removeItem('accessToken');
+  await AsyncStorage.removeItem('refreshToken');
+
   await useAuthStore.getState().clearAuth();
   router.replace('/common/SplashPage'); // 스플래시 화면을 거쳐 자연스럽게 전환
 }
@@ -152,6 +157,16 @@ axiosInstance.interceptors.response.use(
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
+
+      // 1. 로그아웃 상태인지 먼저 확인 (토큰이 없는 경우)
+      const accessToken = await getAccessToken();
+      const refreshToken = await getRefreshToken();
+      const isLoggedOut = !accessToken || !refreshToken;
+
+      if (isLoggedOut) {
+        console.debug('💡 로그아웃 상태에서 401 발생, 요청 중단');
+        return Promise.reject(error);
+      }
 
       try {
         const { accessToken: newAccessToken } = await getOrCreateRefresh();

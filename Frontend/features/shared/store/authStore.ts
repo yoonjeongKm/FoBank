@@ -53,6 +53,9 @@ interface AuthState {
 
   /** 주카드 ID 업데이트 */
   setPrimaryCard: (cardId: number) => void;
+
+  /** 사용자 정보 업데이트 */
+  setUserInfo: (userInfo: any) => void;
 }
 
 // ===============================
@@ -75,6 +78,11 @@ export const useAuthStore = create<AuthState>()(
 
         await AsyncStorage.setItem('accessToken', accessToken);
         await AsyncStorage.setItem('refreshToken', refreshToken);
+
+        console.log('🔄 로그인 시 사용자 정보 저장:', {
+          primaryAcctId: user?.primaryAcctId,
+          primaryCardId: user?.primaryCardId
+        });
 
         set({
           accessToken,
@@ -107,33 +115,56 @@ export const useAuthStore = create<AuthState>()(
 
       // 주계좌 ID 업데이트
       setPrimaryAccount: (accountId) =>
-        set((state) => ({
-          user: state.user
-            ? { ...state.user, primaryAcctId: accountId }
-            : state.user,
-        })),
+        set((state) => {
+          if (!state.user) return state;
+          console.log('🔄 주계좌 ID 업데이트:', accountId);
+          return {
+            user: { ...state.user, primaryAcctId: accountId }
+          };
+        }),
 
       // 주카드 ID 업데이트  
       setPrimaryCard: (cardId) =>
-        set((state) => ({
-          user: state.user
-            ? { ...state.user, primaryCardId: cardId }
-            : state.user,
-        })),
+        set((state) => {
+          if (!state.user) return state;
+          console.log('🔄 주카드 ID 업데이트:', cardId);
+          return {
+            user: { ...state.user, primaryCardId: cardId }
+          };
+        }),
+
+      // 사용자 정보 업데이트
+      setUserInfo: (userInfo) =>
+        set((state) => {
+          if (!state.user) return state;
+          console.log('🔄 사용자 정보 업데이트:', userInfo);
+          return {
+            user: { ...state.user, ...userInfo }
+          };
+        }),
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => AsyncStorage),
       // ✅ persisted state 복원 시 isAuthenticated 다시 계산
-      partialize: (state) => ({
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
-        expiredIn: state.expiredIn,
-        expiredAt: state.expiredAt,
-        user: state.user,
-        isAuthenticated: !!state.accessToken && !!state.user, // 여기 핵심!
-        tempKey: state.tempKey,
-      }),
+      partialize: (state) => {
+        const persistedData = {
+          accessToken: state.accessToken,
+          refreshToken: state.refreshToken,
+          expiredIn: state.expiredIn,
+          expiredAt: state.expiredAt,
+          user: state.user,
+          isAuthenticated: !!state.accessToken && !!state.user, // 여기 핵심!
+          tempKey: state.tempKey,
+        };
+
+        console.log('💾 AsyncStorage에 저장되는 데이터:', {
+          primaryAcctId: state.user?.primaryAcctId,
+          primaryCardId: state.user?.primaryCardId
+        });
+
+        return persistedData;
+      },
     },
   ),
 );
