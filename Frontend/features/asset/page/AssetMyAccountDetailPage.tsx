@@ -231,7 +231,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         <Pressable
           onPress={() => {
             setActiveModal('NONE');
-            requirePinVerification('/mypage/my-account-link/MyAccountLinkPage');
+            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">
