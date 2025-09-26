@@ -6,10 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useAvailableAccountList, useLinkingAccount } from '@/features/asset/hooks/useAccountQuery';
+import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 export default function AssetMyAccountLinkPage() {
   const { data, isLoading, isError } = useAvailableAccountList();
