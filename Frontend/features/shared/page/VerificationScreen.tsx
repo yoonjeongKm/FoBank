@@ -175,7 +175,7 @@ export default function VerificationScreen() {
             res.data.user &&
             typeof res.data.expiredIn === 'number' // ✅ 타입 가드
           ) {
-            // 신규 로그인 → 토큰 저장
+            // 신규 로그인 → 토큰 저장 및 완전한 사용자 정보 동기화 (AuthStore에서 처리됨)
             await setAuth(
               res.data.accessToken,
               res.data.refreshToken,
