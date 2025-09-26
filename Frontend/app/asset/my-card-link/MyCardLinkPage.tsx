@@ -6,7 +6,7 @@ import AssetMyCardLinkPage from '@/features/asset/page/AssetMyCardLinkPage';
 export default function MyCardLinkScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
 
-  useOverrideBackNavigation('/(tabs)/asset/AssetPage', from === 'tabs');
+  useOverrideBackNavigation('/(tabs)/mypage/MyPage', from === 'tabs');
 
   return <AssetMyCardLinkPage />;
 }

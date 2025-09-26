@@ -1,4 +1,7 @@
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
+
 import { colors } from '@/constants/colors';
 export default function TabsBottomLayout() {
   return (
@@ -40,7 +43,7 @@ export default function TabsBottomLayout() {
       <Tabs.Screen
         name="qr"
         options={{
-          tabBarShowLabel: false, // 라벨 숨기기 (선택)
+          tabBarShowLabel: false,
           tabBarIcon: ({ focused }) => (
             <View
               className={`
@@ -56,23 +59,10 @@ export default function TabsBottomLayout() {
       />
 
       <Tabs.Screen
-        name="asset"
-        options={{
-          title: 'Asset',
-          tabBarIcon: ({ focused }) => (
-            <MaterialIcons
-              name={'attach-money'}
-              size={25}
-              color={focused ? colors.black : colors.customGray1}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="notice"
         options={{
           title: 'Notice',
-          tabBarIcon: ({ color, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <AntDesign
               name={'notification'}
               size={25}
@@ -81,9 +71,19 @@ export default function TabsBottomLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="mypage"
+        options={{
+          title: 'MyPage',
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={'person-circle-outline'}
+              size={28}
+              color={focused ? colors.black : colors.customGray1}
+            ></Ionicons>
+          ),
+        }}
+      />
     </Tabs>
   );
 }
-
-import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { View } from 'react-native';
