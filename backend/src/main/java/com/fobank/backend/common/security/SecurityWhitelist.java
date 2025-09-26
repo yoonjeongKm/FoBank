@@ -19,7 +19,9 @@ public class SecurityWhitelist {
             "/api/qr/payment",
             "/api/account-products",
             "/api/account-products/**",
-            // "/api/user/foreigner/**"  // TODO: 외국인 등록증 인증 경로 추가 예정
+            "/api/arc/verify",
+            "/api/cards/products",
+            "/api/cards/products/**",
 
             // Swagger & Health Check
             "/swagger-ui/**",
@@ -29,10 +31,6 @@ public class SecurityWhitelist {
             "/actuator/health",
             "/api/actuator/health",
             "/error",
-
-            //test
-            "/api/cards/products",
-            "/api/cards/products/**",
 
             //데이터 저장용
             "/api/merchant/save"
