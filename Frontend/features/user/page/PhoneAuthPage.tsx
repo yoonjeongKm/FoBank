@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Text, TextInput, View, Switch } from 'react-native'; // ✅ Switch 추가
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
@@ -11,8 +11,12 @@ import { mockVerify } from '@/features/user/api/phone.api'; // ✅ mock API
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { useSignupStore } from '@/features/user/store/useSignupStore'; // ✅ Zustand 연결
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
+import { requireReLogin } from '@/features/shared/utils/authRedirect';
 
 export default function PhoneAuthPage() {
+  // ------------------- 쿼리 파라미터 -------------------
+  const params = useLocalSearchParams<{ resetPin?: string }>();
+  
   // ------------------- Zustand -------------------
   const setUserField = useSignupStore((s) => s.setUserField);
 
@@ -45,7 +49,6 @@ export default function PhoneAuthPage() {
     const cleanNumber = text.replace(/[^0-9]/g, '').slice(0, 11);
     setPhone(cleanNumber);
     validatePhoneNumber(cleanNumber);
-    setErrorMessage(''); // ✅ 입력 시 에러 초기화
   };
 
   // ------------------- 타이머 -------------------
@@ -68,24 +71,26 @@ export default function PhoneAuthPage() {
     try {
       const res = await mockVerify(phone); // MockResponse
       const tempKey = res.tempKey; // ✅ 응답값에서 tempKey 추출
-      useAuthStore.getState().setTempKey(tempKey); // ✅ zustand에 저장
-
-      console.log(isResend ? 'tempKey 재발급 완료:' : 'tempKey 발급 완료:', tempKey);
+      useAuthStore.getState().setTempKey(tempKey); // zustand에 저장
 
       setIsModalVisible(true);
       setTimeLeft(180);
       if (isResend) setCode('');
-    } catch (error) {
-      console.error(isResend ? '재전송 실패:' : 'mock 인증 실패:', error);
-      setErrorMessage(isResend ? '인증번호 재전송에 실패했습니다.' : '인증 요청에 실패했습니다.');
+    } catch (error: any) {
+      // 백엔드 에러 메시지가 있으면 사용, 없으면 기본 처리
+      const errorMsg = error?.response?.data?.message || error?.message;
+      if (errorMsg) {
+        setErrorMessage(errorMsg);
+      } else {
+        // API가 완성되지 않은 상태에서만 임시 메시지
+        setErrorMessage(isResend ? '재전송에 실패했습니다.' : '인증 요청에 실패했습니다.');
+      }
     }
   };
 
   const handleVerifyOtp = async () => {
     if (code.length === 6) {
       setUserField('phoneNo', phone);
-
-      console.log('📲 인증 성공, tempKey는 zustand에 이미 저장됨');
 
       if (isNewUser) {
         setAlertMessage('신규 회원입니다. 회원가입을 진행해주세요.');
@@ -94,7 +99,7 @@ export default function PhoneAuthPage() {
       }
       setAlertVisible(true);
     } else {
-      setErrorMessage('인증번호가 올바르지 않습니다.');
+      setErrorMessage('인증번호는 6자리로 입력해주세요.');
     }
   };
 
@@ -182,10 +187,13 @@ export default function PhoneAuthPage() {
         confirmText="확인"
         onConfirm={() => {
           setAlertVisible(false);
-          if (isNewUser) {
+          if (params.resetPin === 'true') {
+            // PIN 재설정 플로우
+            router.push('/payment/VerificationPage?mode=reset');
+          } else if (isNewUser) {
             router.push('/common/OnboardingPage'); // 신규 유저 → 회원가입 온보딩
           } else {
-            router.push('/payment/VerificationPage?mode=login'); // 기존 유저 → 비밀번호 입력
+            requireReLogin(); // 기존 유저 → PIN 로그인
           }
         }}
       >

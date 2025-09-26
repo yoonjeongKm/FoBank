@@ -35,7 +35,6 @@ export default function AgreementModal({
   const allRequiredAgreed = filteredAgreements.filter((a) => a.isRequired).every((a) => a.isAgreed);
 
   const handleComplete = () => {
-    console.log('약관 동의 완료:', filteredAgreements);
 
     if (onComplete) {
       onComplete();

@@ -12,16 +12,12 @@ export default function SignupFinalPage() {
       // Zustand에 저장된 데이터 → 최종 요청 DTO 생성
       const reqBody = useSignupStore.getState().buildSignupRequest();
 
-      console.log('📦 최종 회원가입 요청 DTO:', reqBody);
-
       // API 호출
       const res = await signup(reqBody);
-      console.log('✅ 회원가입 성공:', res);
 
-      // TODO: 성공 후 라우팅 (예: 로그인 화면 또는 홈 화면 이동)
+      // 성공 후 홈 화면으로 이동
       router.push('/');
     } catch (err) {
-      console.error('❌ 회원가입 실패:', err);
     }
   };
 

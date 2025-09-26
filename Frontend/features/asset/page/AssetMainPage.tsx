@@ -13,6 +13,7 @@ import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 import { useAuthStore } from '@/features/shared/store/authStore';
+import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 
 // 더미 데이터 총액
 
@@ -171,13 +172,7 @@ export default function AssetMainPage() {
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-account-link/MyAccountLinkPage',
-                from: 'tabs',
-              },
-            });
+            requirePinVerification('/asset/my-account-link/MyAccountLinkPage');
           }}
         >
           <View className="py-3">
@@ -189,13 +184,7 @@ export default function AssetMainPage() {
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
-            router.push({
-              pathname: '/payment/VerificationPage',
-              params: {
-                successRoute: '/asset/my-card-link/MyCardLinkPage',
-                from: 'tabs',
-              },
-            });
+            requirePinVerification('/asset/my-card-link/MyCardLinkPage');
           }}
         >
           <View className="py-3">
