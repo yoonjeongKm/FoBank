@@ -90,11 +90,7 @@ export default function AssetMyCardPage() {
                       }
                       title={
                         <View className="flex-row items-center gap-2">
-                          <Text
-                            className="flex-shrink text-gray-800 body-sm-bold"
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
+                          <Text className="flex-shrink text-black body-sm-bold" numberOfLines={1}>
                             {card.cardNick || `Card ${card.cardNo}`}
                           </Text>
                           {isMain && (

@@ -16,9 +16,7 @@ export default function MyAssetItem({ image, title, amount, className }: MyAccou
 
       {/* title + amount: 세로 정렬 */}
       <View className="ml-4 flex-1 flex-col justify-center">
-        <Text className="text-black body-sm-bold" numberOfLines={1} ellipsizeMode="tail">
-          {title}
-        </Text>
+        <Text>{title}</Text>
 
         {amount && (
           <Text

@@ -63,7 +63,7 @@ export default function EmailFormInput({
             isLoading={isChecking}
             disabled={disabledCheck}
           >
-            <Text className="text-white body-sm-bold">Check Duplicate</Text>
+            <Text className="text-white body-sm-bold">Check</Text>
           </Button>
         )}
       </View>

@@ -11,7 +11,7 @@ import { updateUserInfo } from '@/features/user/api/auth.api';
 export default function EmailInputPage() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const isEditMode = params.mode === 'edit'; // 수정 모드인지 확인
-  
+
   const { user: authUser, setUserInfo } = useAuthStore(); // 현재 로그인된 사용자 정보
   const user = useSignupStore((s) => s.user);
   const setUserField = useSignupStore((s) => s.setUserField);
@@ -93,14 +93,14 @@ export default function EmailInputPage() {
     if (isEditMode) {
       try {
         setSaveLoading(true);
-        
+
         // 회원정보 수정 API 호출
         const response = await updateUserInfo({
           email: user.email,
         });
-        
+
         console.log('✅ 이메일 수정 성공:', response);
-        
+
         // Zustand 상태 업데이트
         if (authUser) {
           setUserInfo({
@@ -108,11 +108,11 @@ export default function EmailInputPage() {
             email: user.email,
           });
         }
-        
+
         router.back(); // 마이페이지로 돌아가기
       } catch (error: any) {
         console.error('❌ 이메일 수정 실패:', error);
-        
+
         // HTTP 상태 코드별 에러 메시지 처리
         if (error.response?.status === 409) {
           // ALREADY_SAME_VALUE 또는 EMAIL_ALREADY_EXISTS 에러
@@ -140,9 +140,13 @@ export default function EmailInputPage() {
 
   return (
     <SignupLayout
-      title={isEditMode ? "Update your email" : "Please enter your email"}
-      subTitle={isEditMode ? 'Please enter your email for \nverification' : 'Please enter your email for \nmember verification and registration'}
-      buttonText={isEditMode ? (saveLoading ? "Saving..." : "Save") : "Next"}
+      title={isEditMode ? 'Update your email' : 'Please enter your email'}
+      subTitle={
+        isEditMode
+          ? 'Please enter your email for \nverification'
+          : 'Please enter your email for \nmember verification and registration'
+      }
+      buttonText={isEditMode ? (saveLoading ? 'Saving...' : 'Save') : 'Next'}
       onPress={handleNext}
       isButtonDisabled={!user.email || !emailChecked || saveLoading}
     >
