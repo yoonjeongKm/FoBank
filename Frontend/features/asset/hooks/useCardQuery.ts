@@ -119,6 +119,7 @@ export function useLinkingCard() {
 
       // 연결 가능한 카드 목록 갱신
       queryClient.invalidateQueries({ queryKey: ['available-link-cards'] });
+      queryClient.invalidateQueries({ queryKey: ['userInfo'] });
     },
   });
 }

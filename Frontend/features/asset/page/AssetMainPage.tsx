@@ -1,8 +1,9 @@
 import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
@@ -12,17 +13,38 @@ import MainHeader from '@/features/shared/components/layout/main-header/MainHead
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import { useAuthStore } from '@/features/shared/store/authStore';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
+import { useUserInfoQuery } from '@/features/user/hooks/useUserInfo';
 
 export default function AssetMainPage() {
+  // ✅ 사용자 정보 쿼리
+  const { data: userInfo, refetch } = useUserInfoQuery();
+
+  // ✅ 자산 목록 쿼리
   const { data, isLoading, isError } = useMyAssetList({}, {});
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
 
-  const userName = useAuthStore.getState().user?.fullNm ?? 'User';
-  const mainCardId = useAuthStore.getState().user?.primaryCardId;
-  const mainAccountId = useAuthStore.getState().user?.primaryAcctId;
+  // ✅ 유저 정보 상태
+  const [userName, setUserName] = useState('User');
+  const [mainAccountId, setMainAccountId] = useState<number | null>(null);
+  const [mainCardId, setMainCardId] = useState<number | null>(null);
+
+  // ✅ 화면 focus될 때마다 사용자 정보 refetch
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
+
+  // ✅ userInfo 갱신될 때마다 반영
+  useEffect(() => {
+    if (userInfo) {
+      setUserName(userInfo.fullNm ?? 'User');
+      setMainAccountId(userInfo.primaryAcctId ?? null);
+      setMainCardId(userInfo.primaryCardId ?? null);
+    }
+  }, [userInfo]);
 
   const totalBalance =
     data?.accounts.accounts
@@ -266,6 +288,17 @@ export default function AssetMainPage() {
         >
           <View className="py-3">
             <Text>Link Card</Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+            requirePinVerification('/user/ConnectAllAssetsPage');
+          }}
+        >
+          <View className="py-3">
+            <Text>테스트 링크</Text>
           </View>
         </Pressable>
       </SettingModal>
