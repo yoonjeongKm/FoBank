@@ -19,23 +19,23 @@ export default function AssetMyAccountLinkPage() {
   const displayedAccounts = showAll ? data : data?.slice(0, 5);
   const linkingAccountMutation = useLinkingAccount();
 
+  // 버튼 텍스트와 동작 분기
   const isEmptyOrError = isError || (data?.length ?? 0) === 0;
   const buttonText = isEmptyOrError ? 'Go Back' : 'Link Account';
   const buttonAction = isEmptyOrError
     ? () => router.push('/asset/my-account/MyAccountPage')
     : () =>
         linkingAccountMutation.mutate(undefined, {
-          onSuccess: (res) => {
+          onSuccess: () => {
             setIsSuccessModal(true);
           },
-          onError: (err) => console.error('❌ 계좌 연결 실패', err),
         });
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-gray-50">
       <DetailLayout buttonText={buttonText} onPress={buttonAction}>
         <ScrollView className="flex gap-6 p-4">
-          {/* 계좌 목록 섹션 */}
+          {/*  계좌 목록 섹션 */}
           <View
             className="flex-1 rounded-3xl bg-white p-6"
             style={{
@@ -49,45 +49,55 @@ export default function AssetMyAccountLinkPage() {
             <Text className="mb-4 text-gray-900 title-lg-bold">Available Accounts</Text>
 
             <View className="flex gap-3">
-              {isLoading ? (
-                <IsLoading />
-              ) : isError ? (
-                <IsError />
-              ) : (data?.length ?? 0) === 0 ? (
-                <IsError content="No available accounts." />
-              ) : (
-                displayedAccounts?.map((account) => (
-                  <Pressable
-                    key={account.acctNo}
-                    onPress={() => console.log('✅ 선택:', account.acctNo)}
-                  >
-                    <MyAssetItem
-                      image={<BankLogo url={account.bankLogoUrl} size={50} />}
-                      title={account.acctPrdNmEn}
-                      amount={''}
-                      className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
-                    />
-                  </Pressable>
-                ))
+              {/* 로딩 */}
+              {isLoading && <IsLoading />}
+
+              {/* 에러 */}
+              {!isLoading && isError && (
+                <IsError content="Failed to load available accounts. Please try again." />
+              )}
+
+              {/* 데이터 없음 */}
+              {!isLoading && !isError && (data?.length ?? 0) === 0 && (
+                <IsError content="No accounts available for linking." />
+              )}
+
+              {/* 정상 */}
+              {!isLoading && !isError && (data?.length ?? 0) > 0 && (
+                <>
+                  {displayedAccounts?.map((account) => (
+                    <Pressable
+                      key={account.acctNo}
+                      onPress={() => console.log('✅ 선택:', account.acctNo)}
+                    >
+                      <MyAssetItem
+                        image={<BankLogo url={account.bankLogoUrl} size={50} />}
+                        title={account.acctPrdNmEn}
+                        amount=""
+                        className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                      />
+                    </Pressable>
+                  ))}
+
+                  {/* 더보기 버튼 */}
+                  {data!.length > 5 && (
+                    <View className="mt-4 items-center">
+                      <Pressable
+                        onPress={() => setShowAll((prev) => !prev)}
+                        className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
+                      >
+                        <Text className="body-xss-medium text-primaryBlue1">
+                          {showAll ? 'Show Less ▲' : 'Show More ▼'}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </>
               )}
             </View>
-
-            {/* 더보기 버튼 */}
-            {Array.isArray(data) && data.length > 5 && (
-              <View className="mt-4 items-center">
-                <Pressable
-                  onPress={() => setShowAll((prev) => !prev)}
-                  className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
-                >
-                  <Text className="body-xss-medium text-primaryBlue1">
-                    {showAll ? 'Show Less ▲' : 'Show More ▼'}
-                  </Text>
-                </Pressable>
-              </View>
-            )}
           </View>
 
-          {/* 계좌 연동 안내 섹션 */}
+          {/*  계좌 연동 안내 섹션 */}
           <View
             className="mt-4 flex-1 rounded-3xl bg-white p-6"
             style={{
@@ -119,7 +129,7 @@ export default function AssetMyAccountLinkPage() {
         </ScrollView>
       </DetailLayout>
 
-      {/* 성공 모달 */}
+      {/*  성공 모달 */}
       <AlertModal
         isVisible={isSuccessModal}
         onClose={() => setIsSuccessModal(false)}
