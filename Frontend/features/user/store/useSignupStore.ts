@@ -18,6 +18,7 @@ interface SignupState {
     lastNm?: string; // 성
     fullNm?: string; // 풀네임 (조합용)
     nationality?: string; // 국적 (예: KOR)
+    arcNm?: string; // 외국인등록증 이름 (ARC에 표기된 정확한 이름)
     arcNo?: string; // 외국인 등록번호
     arcSerialNo?: string; // ARC 일련번호
     arcGender?: string; // 성별 (M/F 등)

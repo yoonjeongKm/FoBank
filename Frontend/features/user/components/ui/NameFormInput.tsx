@@ -7,12 +7,14 @@ interface NameFormInputProps {
   onValidityChange?: (isValid: boolean) => void; // 부모로 유효성 전달
   required?: boolean;
   errorMessage?: string;
+  isEditMode?: boolean; // 편집 모드 여부
 }
 
 export default function NameFormInput({
   onValidityChange,
   required = false,
   errorMessage,
+  isEditMode = false,
 }: NameFormInputProps) {
   const { user, setUserField } = useSignupStore();
 
@@ -40,8 +42,13 @@ export default function NameFormInput({
   const middleNameError =
     middleName && !isEnglish(middleName) ? 'Only English letters are allowed.' : null;
 
-  // 모든 필드 유효성 체크
-  const isValid = !lastNameError && !firstNameError && !middleNameError;
+  // 편집 모드와 회원가입 모드에 따른 유효성 체크
+  const isValid = isEditMode 
+    ? // 편집 모드: 각 필드에 에러가 없고, 최소 하나의 필드가 입력되어야 함
+      !lastNameError && !firstNameError && !middleNameError && 
+      (lastName.trim() || middleName.trim() || firstName.trim())
+    : // 회원가입 모드: 기존 로직 (모든 필수 필드가 유효해야 함)
+      !lastNameError && !firstNameError && !middleNameError;
 
   // 부모에 유효성 상태 전달
   useEffect(() => {

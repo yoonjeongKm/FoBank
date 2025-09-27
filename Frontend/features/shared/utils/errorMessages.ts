@@ -109,7 +109,7 @@ export function getPinResetErrorMessage(error: ErrorResponse): string {
 }
 
 /**
- * 회원가입 관련 에러를 사용자 친화적인 메시지로 변환
+ * 회원가입 관련 에러를 사용자 친화적인 메시지로 변환 (영어)
  */
 export function getSignupErrorMessage(error: ErrorResponse): string {
   const status = error.response?.status;
@@ -117,27 +117,101 @@ export function getSignupErrorMessage(error: ErrorResponse): string {
 
   switch (status) {
     case 400:
-      return '회원가입 정보가 올바르지 않습니다.';
+      // 백엔드 메시지를 영어로 번역
+      if (serverMessage) {
+        const translatedMessage = translateKoreanToEnglish(serverMessage);
+        return translatedMessage;
+      }
+      return 'Invalid signup information.';
 
     case 409:
-      return '이미 가입된 사용자입니다.';
+      return 'User already exists.';
 
     case 429:
-      return '너무 많은 시도를 했습니다.\n잠시 후 다시 시도해주세요.';
+      return 'Too many attempts.\nPlease try again later.';
 
     case 500:
     case 502:
     case 503:
-      return '서버에 문제가 발생했습니다.\n잠시 후 다시 시도해주세요.';
+      return 'Server error occurred.\nPlease try again later.';
 
     default:
-      // 서버에서 한국어 메시지를 보낸 경우 그대로 사용
-      if (serverMessage && isKoreanMessage(serverMessage)) {
-        return serverMessage;
+      // 백엔드 메시지가 있으면 영어로 번역해서 사용
+      if (serverMessage) {
+        const translatedMessage = translateKoreanToEnglish(serverMessage);
+        return translatedMessage;
       }
 
-      return '회원가입 중 오류가 발생했습니다.\n다시 시도해주세요.';
+      return 'An error occurred during signup.\nPlease try again.';
   }
+}
+
+/**
+ * 한국어 에러 메시지를 영어로 번역하는 함수
+ */
+function translateKoreanToEnglish(koreanMessage: string): string {
+  console.log('🌐 번역 전 한국어 메시지:', koreanMessage);
+
+  // 회원가입 관련 에러 메시지 번역 맵
+  const translations: Record<string, string> = {
+    // SMS 인증 관련
+    '사용자 sms 인증번호가 일치하지 않습니다': 'Phone verification failed. Please complete phone verification again.',
+    '인증번호가 일치하지 않습니다': 'Verification code does not match.',
+    '인증번호가 만료되었습니다': 'Verification code has expired.',
+    '인증 시간이 만료되었습니다': 'Verification time has expired.',
+    'sms 인증번호가 틀렸습니다': 'SMS verification code is incorrect.',
+    'Redis에서 인증 정보를 찾을 수 없습니다': 'Phone verification has expired. Please verify your phone number again.',
+    '휴대폰 인증이 만료되었습니다': 'Phone verification has expired. Please verify your phone number again.',
+    
+    // 회원가입 관련
+    '회원가입 정보가 올바르지 않습니다': 'Invalid signup information.',
+    '이미 가입된 사용자입니다': 'User already exists.',
+    '임시 키가 만료되었습니다': 'Temporary key has expired.',
+    'tempKey가 유효하지 않습니다': 'TempKey is invalid.',
+    
+    // 일반 에러
+    '서버 오류가 발생했습니다': 'Server error occurred.',
+    '잘못된 요청입니다': 'Invalid request.',
+    '권한이 없습니다': 'Access denied.',
+  };
+
+  // 완전 일치 번역
+  if (translations[koreanMessage]) {
+    console.log('✅ 완전 일치 번역:', translations[koreanMessage]);
+    return translations[koreanMessage];
+  }
+
+  // 부분 일치 번역 (핵심 키워드 기반)
+  if (koreanMessage.includes('sms') && koreanMessage.includes('인증번호')) {
+    if (koreanMessage.includes('일치하지') || koreanMessage.includes('틀렸습니다')) {
+      console.log('✅ 부분 일치 번역: SMS 인증 실패');
+      return 'Phone verification failed. Please complete phone verification again.';
+    }
+    if (koreanMessage.includes('만료')) {
+      console.log('✅ 부분 일치 번역: SMS 인증번호 만료');
+      return 'Phone verification has expired. Please verify your phone number again.';
+    }
+  }
+
+  if (koreanMessage.includes('인증번호')) {
+    if (koreanMessage.includes('일치하지') || koreanMessage.includes('맞지')) {
+      console.log('✅ 부분 일치 번역: 인증번호 불일치');
+      return 'Verification code does not match.';
+    }
+    if (koreanMessage.includes('만료')) {
+      console.log('✅ 부분 일치 번역: 인증번호 만료');
+      return 'Verification code has expired.';
+    }
+  }
+
+  if (koreanMessage.includes('tempKey') || koreanMessage.includes('임시')) {
+    console.log('✅ 부분 일치 번역: TempKey 관련');
+    return 'Temporary authentication key is invalid or expired.';
+  }
+
+  // 번역이 없으면 기본 에러 메시지
+  console.log('❌ 번역 실패, 기본 메시지 사용:', koreanMessage);
+  return 'An error occurred. Please try again.';
 }
 
 /**
