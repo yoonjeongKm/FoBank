@@ -2,6 +2,7 @@ package com.fobank.backend.domain.user.service;
 
 import com.fobank.backend.common.config.SsafyOpenApiConfig;
 import com.fobank.backend.common.exception.CustomException;
+import com.fobank.backend.common.exception.CustomExceptionWithData;
 import com.fobank.backend.common.redis.RedisService;
 import com.fobank.backend.common.response.ApiResponseDTO;
 import com.fobank.backend.common.response.ErrorCode;
@@ -247,7 +248,9 @@ public class UserService {
                 throw new CustomException(ErrorCode.USER_LOCKED);
             }
 
-            throw new CustomException(ErrorCode.INVALID_PIN);
+            // PIN 틀렸을 때 failCount 정보 포함하여 예외 발생
+            PinFailResponseDTO failData = PinFailResponseDTO.of(user.getPinFailCount());
+            throw new CustomExceptionWithData(ErrorCode.INVALID_PIN, failData);
         }
 
         // 4. 성공 → 실패 횟수 초기화 후 DB 반영
