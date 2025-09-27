@@ -1,11 +1,10 @@
-import {
+import type {
   GetCardTransactionDetailRequest,
   GetCardTransactionListRequest,
   GetMyCardDetailRequest,
   GetMyCardListRequest,
-  PostCardLinkRequest,
 } from '@/features/asset/types/card/myCard.request.dto';
-import {
+import type {
   GetAvailableLinkCardListResponse,
   GetCardTransactionDetailResponse,
   GetCardTransactionListResponse,
@@ -15,14 +14,30 @@ import {
   PrimaryCardPatchResponse,
 } from '@/features/asset/types/card/myCard.response.dto';
 import axiosInstance from '@/features/shared/api/axiosInstance';
-import { PrimaryAccountPatchResponse } from '@/features/asset/types/account/myAcct.response.dto';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 /** Get /api/users/me/cards 카드 목록 조회 */
 export async function getMyCardList(params: GetMyCardListRequest) {
   const { data } = await axiosInstance.get<GetMyCardListResponse>('/api/users/me/cards', {
     params,
   });
-  return data.data;
+
+  const mainCardId = useAuthStore.getState().user?.primaryCardId;
+  const cardList = data.data.cardList;
+
+  let sortedCardList = cardList;
+  if (mainCardId) {
+    sortedCardList = [...cardList].sort((a, b) => {
+      if (a.cardId === mainCardId) return -1;
+      if (b.cardId === mainCardId) return 1;
+      return 0;
+    });
+  }
+
+  return {
+    ...data.data,
+    cardList: sortedCardList,
+  };
 }
 
 /** Get /api/users/me/cards/{cardNo} 카드 상세 조회 */

@@ -7,9 +7,10 @@ import { Button } from '@/features/shared/components/ui/button/Button';
 import { router, Href } from 'expo-router';
 
 interface AgreementModalProps extends AgreementListProps {
-  nextRoute?: Href; // 완료 후 이동할 경로
-  onComplete?: () => void; // 완료 시 실행할 콜백
-  filterPrefixes?: string[]; // 약관 코드 접두사 필터링 (예: ['COMMON'])
+  nextRoute?: Href;
+  onComplete?: () => void;
+  filterPrefixes?: string[];
+  onPress?: () => void; // ✅ 외부 버튼 클릭 핸들러
 }
 
 export default function AgreementModal({
@@ -19,14 +20,14 @@ export default function AgreementModal({
   nextRoute,
   onComplete,
   filterPrefixes,
+  onPress, // ✅ 추가
 }: AgreementModalProps) {
   const [expanded, setExpanded] = useState<number | null>(null);
 
-  // filterPrefixes로 agreements 필터링
   const filteredAgreements =
     filterPrefixes && filterPrefixes.length > 0
       ? agreements.filter((a) => {
-          const prefix = a.agrmCode.split('_')[0]; // CODE_001 → CODE
+          const prefix = a.agrmCode.split('_')[0];
           return filterPrefixes.includes(prefix);
         })
       : agreements;
@@ -35,10 +36,7 @@ export default function AgreementModal({
   const allRequiredAgreed = filteredAgreements.filter((a) => a.isRequired).every((a) => a.isAgreed);
 
   const handleComplete = () => {
-
-    if (onComplete) {
-      onComplete();
-    }
+    onComplete?.();
 
     if (nextRoute) {
       setTimeout(() => {
@@ -52,7 +50,7 @@ export default function AgreementModal({
 
   return (
     <View className="max-h-[70vh] min-h-[400px]">
-      <ScrollView className="flex-1">
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
         {/* 모두 동의하기 */}
         <Pressable
           className="mb-4 flex-row items-center rounded-lg bg-customGray3 px-3 py-4"
@@ -102,7 +100,13 @@ export default function AgreementModal({
           variant="primary"
           size="lg"
           disabled={!allRequiredAgreed}
-          onPress={handleComplete}
+          onPress={() => {
+            if (onPress) {
+              onPress(); // ✅ 외부 핸들러 실행
+            } else {
+              handleComplete(); // ✅ 기존 로직 실행
+            }
+          }}
         >
           <Text className="text-white body-md-bold">Agree and Continue</Text>
         </Button>
