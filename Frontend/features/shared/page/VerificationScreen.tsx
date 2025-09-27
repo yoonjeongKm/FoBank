@@ -16,7 +16,7 @@ import {
   getPinResetErrorMessage,
   getSignupErrorMessage,
 } from '@/features/shared/utils/errorMessages';
-import { requireReLogin } from '@/features/shared/utils/authRedirect';
+import { requirePinVerification, requireReLogin } from '@/features/shared/utils/authRedirect';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function VerificationScreen() {
@@ -148,7 +148,7 @@ export default function VerificationScreen() {
         tempKeyLength: tempKey.length,
         tempKeyFull: tempKey, // 전체 tempKey (디버깅용)
         tempKeyType: tempKey.includes('-') ? 'UUID 형태' : '기타 형태',
-        requestTime: new Date().toISOString()
+        requestTime: new Date().toISOString(),
       });
 
       // 📊 회원가입 요청 데이터 상세 분석
@@ -171,23 +171,25 @@ export default function VerificationScreen() {
         pinCodeLength: finalRequest.pinCode?.length,
         hasAgreements: !!finalRequest.agreements,
         agreementsCount: finalRequest.agreements?.length || 0,
-        agreementsDetails: finalRequest.agreements?.map(a => ({
+        agreementsDetails: finalRequest.agreements?.map((a) => ({
           agrmId: a.agrmId,
           isAgreed: a.isAgreed,
-          hasAgreedAt: !!a.agreedAt
-        }))
+          hasAgreedAt: !!a.agreedAt,
+        })),
       });
 
       console.log('📤 회원가입 요청 DTO (일부):', {
         ...finalRequest,
-        tempKey: `${tempKey.substring(0, 10)}...` // 로그에서는 일부만
+        tempKey: `${tempKey.substring(0, 10)}...`, // 로그에서는 일부만
       });
 
       signup(finalRequest, {
         onSuccess: () => {
           console.log('🎉 회원가입 & 자동 로그인 성공');
+          console.log('accessToken', useAuthStore.getState().accessToken);
           setFailureCount(0); // Reset failure count on success
-          router.replace('/');
+          // 회원가입 성공 후 바로 ConnectAllAssetsPage로 이동 (PIN 검증 불필요)
+          router.replace('/user/ConnectAllAssetsPage');
         },
         onError: (err) => {
           const axiosErr = err as any; // Type assertion for axios error properties
@@ -217,7 +219,7 @@ export default function VerificationScreen() {
             isNetworkError: axiosErr?.code === 'NETWORK_ERROR',
             isTimeout: axiosErr?.code === 'ECONNABORTED',
 
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
           });
 
           // 500 에러인 경우 추가 분석
@@ -228,20 +230,20 @@ export default function VerificationScreen() {
                 'Database 연결 문제',
                 'ARC 암호화 실패',
                 'Agreement 처리 실패',
-                'User 생성 실패'
+                'User 생성 실패',
               ],
               troubleshooting: [
                 '백엔드 서버 로그 확인 필요',
                 'Database 연결 상태 확인',
                 '외부 API 상태 확인',
-                '요청 데이터 유효성 검증'
+                '요청 데이터 유효성 검증',
               ],
               requestDataSummary: {
                 email: finalRequest?.email,
                 phoneNo: finalRequest?.phoneNo,
                 arcNo: finalRequest?.arcNo ? `${finalRequest.arcNo.substring(0, 3)}***` : 'none',
-                agreementsCount: finalRequest?.agreements?.length || 0
-              }
+                agreementsCount: finalRequest?.agreements?.length || 0,
+              },
             });
           }
 
@@ -256,7 +258,9 @@ export default function VerificationScreen() {
           if (
             serverMessage.includes('sms') ||
             serverMessage.includes('인증번호') ||
-            serverMessage.includes('tempKey') || serverMessage.includes('임시')) {
+            serverMessage.includes('tempKey') ||
+            serverMessage.includes('임시')
+          ) {
             setTimeout(() => {
               console.log('🔄 tempKey 관련 에러로 전화번호 인증 페이지 이동 안내');
               // 3초 후 전화번호 인증 페이지로 자동 이동
@@ -318,12 +322,11 @@ export default function VerificationScreen() {
         console.log('✅ 회원탈퇴 성공:', response);
 
         // Initialize all states after account deletion completion
-        await clearAuth();                // Initialize Zustand
-        queryClient.removeQueries();      // Initialize React Query cache
+        await clearAuth(); // Initialize Zustand
+        queryClient.removeQueries(); // Initialize React Query cache
 
         // Navigate to account deletion completion page (or splash page)
         router.replace('/common/SplashPage');
-
       } catch (error: any) {
         console.error('❌ 회원탈퇴 실패:', error);
 
@@ -561,7 +564,9 @@ export default function VerificationScreen() {
       <Keypad
         onNumberPress={onNumberPress}
         onBackspace={onBackspace}
-        disabled={pin.length >= LENGTH || isPending || isResetPending || deleteLoading || failureCount >= 5}
+        disabled={
+          pin.length >= LENGTH || isPending || isResetPending || deleteLoading || failureCount >= 5
+        }
         className="shadow-[0px_-4px_16px_rgba(0,0,0,0.06)]"
       />
     </SafeAreaView>

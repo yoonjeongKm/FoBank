@@ -290,17 +290,6 @@ export default function AssetMainPage() {
             <Text>Link Card</Text>
           </View>
         </Pressable>
-
-        <Pressable
-          onPress={() => {
-            setIsMenuModalVisible(false);
-            requirePinVerification('/user/ConnectAllAssetsPage');
-          }}
-        >
-          <View className="py-3">
-            <Text>테스트 링크</Text>
-          </View>
-        </Pressable>
       </SettingModal>
     </SafeAreaView>
   );
