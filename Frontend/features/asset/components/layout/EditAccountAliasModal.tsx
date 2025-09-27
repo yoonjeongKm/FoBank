@@ -1,21 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
 import { Controller, FormProvider } from 'react-hook-form';
 import { Text, View } from 'react-native';
-import React, { useState } from 'react';
 
 import { colors } from '@/constants/colors';
 import AliasEditInputField from '@/features/asset/components/ui/AliasEditInputField';
-import { useEditAliasForm } from '@/features/asset/hooks/useEditAliasForm';
 import { useUpdateMyAccountNickname } from '@/features/asset/hooks/useAccountQuery';
+import { useEditAliasForm } from '@/features/asset/hooks/useEditAliasForm';
+import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import { Button } from '@/features/shared/components/ui/button/Button';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 
 interface EditAccountAliasModalProps {
   isVisible: boolean;
   onClose: () => void;
-  acctNo: string;
-  acctNick: string;
+  acctNo?: string;
+  acctNick?: string;
 }
 
 export default function EditAccountAliasModal({
@@ -24,7 +24,11 @@ export default function EditAccountAliasModal({
   acctNo,
   acctNick,
 }: EditAccountAliasModalProps) {
-  const methods = useEditAliasForm({ acctNo, acctNick });
+  const methods = useEditAliasForm({
+    acctNo: acctNo ?? '',
+    acctNick: acctNick ?? '',
+  });
+
   const {
     control,
     handleSubmit,
@@ -40,23 +44,29 @@ export default function EditAccountAliasModal({
   const [isSuccess, setIsSuccess] = useState(false);
 
   const submitHandler = handleSubmit(async (data) => {
+    if (!data.acctNo) {
+      setAlertMessage('Account number is missing. Cannot update alias.');
+      setIsSuccess(false);
+      setAlertVisible(true);
+      return;
+    }
+
     try {
       await updateNickname.mutateAsync({
         acctNo: data.acctNo,
-        acctNick: data.acctNick,
+        acctNick: data.acctNick?.trim() ?? '',
       });
 
-      // 성공 알림 모달 표시
       setAlertMessage('The account alias has been successfully updated.');
       setIsSuccess(true);
       setAlertVisible(true);
 
-      // 값 리셋
-      reset(data);
+      reset({
+        acctNo: data.acctNo,
+        acctNick: data.acctNick?.trim() ?? '',
+      });
     } catch (error) {
       console.error('Failed to update alias:', error);
-
-      // 실패 알림 모달 표시
       setAlertMessage('Failed to update the account alias. Please try again.');
       setIsSuccess(false);
       setAlertVisible(true);
@@ -64,9 +74,16 @@ export default function EditAccountAliasModal({
   });
 
   const handleClose = () => {
-    reset({ acctNo, acctNick });
+    reset({
+      acctNo: acctNo ?? '',
+      acctNick: acctNick ?? '',
+    });
     onClose();
   };
+
+  if (!acctNo) {
+    return null;
+  }
 
   return (
     <>
@@ -82,16 +99,17 @@ export default function EditAccountAliasModal({
               rules={{
                 required: 'Please enter an account alias.',
                 validate: (value) => {
-                  if (!value) return 'Please enter an account alias.';
-                  if (/^[가-힣]{1,15}$/.test(value)) return true; // 최대 15자 한글
-                  if (/^[A-Za-z0-9]{1,30}$/.test(value)) return true; // 최대 30자 영문+숫자
+                  const trimmed = value?.trim();
+                  if (!trimmed) return 'Please enter an account alias.';
+                  if (/^[가-힣]{1,15}$/.test(trimmed)) return true; // 최대 15자 한글
+                  if (/^[A-Za-z0-9]{1,30}$/.test(trimmed)) return true; // 최대 30자 영문+숫자
                   return 'Alias must be up to 15 Korean characters or 30 English letters/numbers.';
                 },
               }}
               render={({ field: { value, onChange } }) => (
                 <AliasEditInputField
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(text)}
                   onSubmitEditing={submitHandler}
                 />
               )}
@@ -105,7 +123,9 @@ export default function EditAccountAliasModal({
                 color={errors.acctNick ? 'red' : colors.customGray1}
               />
               <Text
-                className={`body-sm-medium ${errors.acctNick ? 'text-errorColor' : 'text-customGray1'}`}
+                className={`body-sm-medium ${
+                  errors.acctNick ? 'text-errorColor' : 'text-customGray1'
+                }`}
               >
                 {errors.acctNick
                   ? errors.acctNick.message?.toString()
@@ -116,7 +136,7 @@ export default function EditAccountAliasModal({
             <View className="mt-5">
               <Button
                 onPress={submitHandler}
-                className="w-full"
+                className={'w-full'}
                 disabled={updateNickname.isPending}
               >
                 <Text className="text-white body-md-bold">
@@ -133,19 +153,14 @@ export default function EditAccountAliasModal({
         isVisible={alertVisible}
         onClose={() => {
           setAlertVisible(false);
-          if (isSuccess) {
-            // 성공 시 계좌 모달도 닫음
-            onClose();
-          }
+          if (isSuccess) onClose();
         }}
         title="Notification"
         variant="single-confirm-btn"
         confirmText="Confirm"
         onConfirm={() => {
           setAlertVisible(false);
-          if (isSuccess) {
-            onClose();
-          }
+          if (isSuccess) onClose();
         }}
       >
         <Text className="body-md-medium">{alertMessage}</Text>

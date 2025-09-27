@@ -3,10 +3,9 @@ import 'dayjs/locale/ko';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
 import DeleteConfirmModal from '@/features/asset/components/layout/DeleteConfirmModal';
 import EditAccountAliasModal from '@/features/asset/components/layout/EditAccountAliasModal';
 import SetPrimaryItemModal from '@/features/asset/components/layout/SetPrimaryItemModal';
@@ -87,14 +86,8 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const txList = data?.transactionList.acctTxntList ?? [];
   const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
 
-  if (!detailValue) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-white">
-        <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
-        <Text className="mt-4 text-customGray1">No account information available.</Text>
-      </SafeAreaView>
-    );
-  }
+  // ✅ 월별 거래 총합 계산
+  const monthlyTotal = txList.reduce((sum, tx) => sum + Number(tx.acctTxntBalance ?? 0), 0);
 
   const handlePressItem = (tx: any) => {
     setSelectedTxId(tx.acctTxntUniqueNo);
@@ -104,7 +97,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
       <ScrollView className="flex-1 p-4">
-        {/* 계좌 기본 정보 카드 */}
+        {/* 📌 계좌 기본 정보 카드 */}
         <View
           className="mb-4 rounded-3xl bg-white p-6"
           style={{
@@ -115,48 +108,51 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
             elevation: 2,
           }}
         >
-          <View className="flex flex-row items-start justify-between">
-            <View className="flex-1">
-              <View className="flex flex-row items-center gap-1">
-                <Text className="max-w-[200px] body-md-regular" numberOfLines={1}>
-                  {detailValue.acctNick ?? detailValue.acctPrdNmEn}
+          {isLoading ? (
+            <IsLoading />
+          ) : isError ? (
+            <IsError content="Failed to load account details. Please try again." />
+          ) : !detailValue ? (
+            <IsError content="No account information available." />
+          ) : (
+            <View className="flex flex-row items-start justify-between">
+              <View className="flex-1">
+                <View className="flex flex-row items-center gap-1">
+                  <Text className="max-w-[200px] body-md-regular" numberOfLines={1}>
+                    {detailValue.acctNick ?? detailValue.acctPrdNmEn}
+                  </Text>
+                  <Pressable onPress={() => setActiveModal('ALIAS')}>
+                    <Ionicons name="create-outline" size={20} />
+                  </Pressable>
+                </View>
+                {/* ✅ 월별 거래 총합 표시 */}
+                <Text className="mt-1 text-gray-900 title-xl-bold">
+                  {monthlyTotal.toLocaleString()} KRW
                 </Text>
-                <Pressable onPress={() => setActiveModal('ALIAS')}>
-                  <Ionicons name="create-outline" size={20} />
-                </Pressable>
+                <View className="mt-1 flex flex-row items-center gap-1">
+                  <BankLogo url={detailValue.bank?.bankLogoUrl} size={20} />
+                  <Text className="text-gray-600 body-sm-regular">
+                    {detailValue.bank.bankNmEn} ({detailValue.acctNo})
+                  </Text>
+                </View>
               </View>
-              <Text className="mt-1 text-gray-900 title-xl-bold">
-                {Number(detailValue.acctBalance).toLocaleString()} KRW
-              </Text>
-              <View className="mt-1 flex flex-row items-center gap-1">
-                <BankLogo url={detailValue.bank?.bankLogoUrl} size={20} />
-                <Text className="text-gray-600 body-sm-regular">
-                  {detailValue.bank.bankNmEn} ({detailValue.acctNo})
-                </Text>
-              </View>
+              <Pressable
+                onPress={() => {
+                  router.push({
+                    pathname: '/transfer/TransferPage',
+                    params: { acctNo: String(detailValue.acctNo) },
+                  });
+                }}
+              >
+                <View className="rounded-md bg-primaryBlue1 px-4 py-2">
+                  <Text className="text-white body-sm-medium">Send</Text>
+                </View>
+              </Pressable>
             </View>
-            <Pressable
-              onPress={() => {
-                router.push({
-                  pathname: '/transfer/TransferPage',
-                  params: { acctNo: String(detailValue.acctNo) },
-                });
-              }}
-            >
-              <View className="rounded-md bg-primaryBlue1 px-4 py-2">
-                <Text className="text-white body-sm-medium">Send</Text>
-              </View>
-            </Pressable>
-          </View>
-
-          {/* 금리 정보 */}
-          <View className="mt-4 flex-row justify-between rounded-lg bg-gray-50 px-4 py-3">
-            <Text className="text-gray-500">Interest Rate</Text>
-            <Text className="font-semibold text-primaryBlue1">{detailValue.appliedInterRate}</Text>
-          </View>
+          )}
         </View>
 
-        {/* 거래 내역 카드 */}
+        {/* 📌 거래 내역 카드 */}
         <View
           className="rounded-3xl bg-white p-6"
           style={{
@@ -185,12 +181,9 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
           {isLoading ? (
             <IsLoading />
           ) : isError ? (
-            <IsError />
+            <IsError content="Failed to load account transactions. Please try again." />
           ) : groupedBills.length === 0 ? (
-            <View className="items-center justify-center py-10">
-              <Image source={FoFoImage} style={{ width: 150, height: 150 }} />
-              <Text className="mt-4 text-customGray1">No transactions found</Text>
-            </View>
+            <IsError content="There are no transactions for this month." />
           ) : (
             <TransactionHistory
               groupedBills={groupedBills}
@@ -214,8 +207,8 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
       <EditAccountAliasModal
         isVisible={activeModal === 'ALIAS'}
         onClose={() => setActiveModal('NONE')}
-        acctNo={detailValue.acctNo}
-        acctNick={detailValue.acctNick ?? detailValue.acctPrdNmEn}
+        acctNo={detailValue?.acctNo}
+        acctNick={detailValue?.acctNick ?? detailValue?.acctPrdNmEn}
       />
 
       <SettingModal
@@ -248,8 +241,8 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
       <DeleteConfirmModal
         isVisible={activeModal === 'DELETE'}
         type="ACCOUNT"
-        acctNo={detailValue.acctNo}
-        name={detailValue.acctNick ?? detailValue.acctPrdNmEn}
+        acctNo={detailValue?.acctNo}
+        name={detailValue?.acctNick ?? detailValue?.acctPrdNmEn}
         onClose={() => setActiveModal('NONE')}
       />
 
@@ -263,9 +256,9 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
           name: mainAccount?.acctPrdNmEn,
         }}
         targetItem={{
-          acctNo: detailValue.acctNo,
-          nick: detailValue.acctNick,
-          name: detailValue.acctPrdNmEn,
+          acctNo: detailValue?.acctNo,
+          nick: detailValue?.acctNick,
+          name: detailValue?.acctPrdNmEn,
         }}
         onClose={() => setActiveModal('NONE')}
         onConfirm={(acctId) => {

@@ -1,20 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { router } from 'expo-router';
 
+import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import { useDeleteMyAccount } from '@/features/asset/hooks/useAccountQuery';
+import type { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 import { useAuthStore } from '@/features/shared/store/authStore';
-import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
-import { GetMyAccountListResponse } from '@/features/asset/types/account/myAcct.response.dto';
 
 type DeleteType = 'ACCOUNT' | 'CARD';
 
 interface DeleteConfirmModalProps {
   isVisible: boolean;
   type: DeleteType;
-  acctNo: string;
+  acctNo?: string;
   name?: string | null;
   onClose: () => void;
 }
@@ -29,7 +29,6 @@ export default function DeleteConfirmModal({
   const queryClient = useQueryClient();
   const mainAccountId = useAuthStore.getState().user?.primaryAcctId;
 
-  // Cached account list → find acctNo of primary account
   const cachedAccountList = queryClient.getQueryData<GetMyAccountListResponse['data']>(
     ASSET_QUERY_KEYS.ACCOUNT.LIST,
   );
@@ -57,6 +56,10 @@ export default function DeleteConfirmModal({
     }
 
     if (type === 'ACCOUNT') {
+      if (!acctNo) {
+        return;
+      }
+
       accountDelete.mutate(acctNo, {
         onSuccess: () => {
           console.log('Account unlinked successfully:', acctNo);
