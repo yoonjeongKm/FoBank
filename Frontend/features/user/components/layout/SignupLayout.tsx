@@ -32,7 +32,7 @@ export default function SignupLayout({
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
-      <SafeAreaView className="flex-1 bg-white px-7 py-10" edges={['top']}>
+      <SafeAreaView className=" flex-1 bg-white px-7 py-10" edges={['bottom']}>
         {/* 본문 */}
         <View className="flex-1">
           <Text className="title-xl-bold">{title}</Text>

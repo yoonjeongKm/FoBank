@@ -44,13 +44,9 @@ export default function ForeignerRegFormInput({
     <View className="w-full">
       {/* 1. 등록된 이름 표시 */}
       <View className="mb-3 space-y-3">
-        <Text className="text-customGray1 body-xs-medium">
-          Name on Foreign Registration Card
-        </Text>
+        <Text className="text-customGray1 body-xs-medium">Name on Foreign Registration Card</Text>
         <View className="rounded-lg border border-gray-300 bg-gray-50 px-4 py-3">
-          <Text className="text-gray-700 body-sm-medium">
-            {fullName || 'Name not entered'}
-          </Text>
+          <Text className="text-gray-700 body-sm-medium">{fullName || 'Name not entered'}</Text>
         </View>
       </View>
 
@@ -62,8 +58,8 @@ export default function ForeignerRegFormInput({
         <View className="flex-row items-center gap-3">
           {/* 앞 6자리 */}
           <TextInput
-            className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
-            placeholder="First 6 digits (e.g., 900101)"
+            className="flex-1 items-center rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+            placeholder="First 6"
             placeholderTextColor={colors.customGray1}
             keyboardType="number-pad"
             maxLength={6}
@@ -79,7 +75,7 @@ export default function ForeignerRegFormInput({
 
           {/* 뒤 7자리 */}
           <TextInput
-            className="flex-1 rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
+            className="flex-1 items-center rounded-lg border border-customGray1 px-4 py-3 text-black body-sm-medium"
             placeholder="Last 7 digits"
             placeholderTextColor={colors.customGray1}
             keyboardType="number-pad"
@@ -130,7 +126,8 @@ export default function ForeignerRegFormInput({
         />
         <Text className="leading-snug text-customGray2 body-xxs-regular">
           The serial number is printed on the back of the card.{'\n'}
-          Registration cards issued before January 1, 2011 can be verified without entering the serial number.
+          Registration cards issued before January 1, 2011 can be verified without entering the
+          serial number.
         </Text>
       </View>
 

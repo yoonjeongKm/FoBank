@@ -233,28 +233,28 @@ export default function PhoneAuthPage() {
 
       // tempKey를 AuthStore에 저장 (API 응답에서 받은 값 사용)
       if (res.tempKey) {
-        console.log('🔑 SMS 검증 성공 - tempKey 저장 전:', { 
+        console.log('🔑 SMS 검증 성공 - tempKey 저장 전:', {
           receivedTempKey: res.tempKey,
           tempKeyLength: res.tempKey.length,
-          tempKeyType: res.tempKey.includes('-') ? 'UUID' : '기타'
+          tempKeyType: res.tempKey.includes('-') ? 'UUID' : '기타',
         });
         useAuthStore.getState().setTempKey(res.tempKey);
-        console.log('🔑 SMS 검증 성공 - tempKey 저장 후:', { 
+        console.log('🔑 SMS 검증 성공 - tempKey 저장 후:', {
           storedTempKey: useAuthStore.getState().tempKey,
-          storageSuccess: useAuthStore.getState().tempKey === res.tempKey
+          storageSuccess: useAuthStore.getState().tempKey === res.tempKey,
         });
       } else {
         console.warn('SMS 검증 성공하였지만 tempKey가 없습니다:', res);
       }
 
-        // 사용자 상태에 따라 알림 메시지 설정
-        if (res.newUser) {
-          setAlertMessage('Welcome! You are a new user. Let\'s start the onboarding process.');
-          setIsNewUser(true);
-        } else {
-          setAlertMessage('You are an existing user. Please proceed with login.');
-          setIsNewUser(false);
-        }
+      // 사용자 상태에 따라 알림 메시지 설정
+      if (res.newUser) {
+        setAlertMessage("Welcome! You are a new user. Let's start the onboarding process.");
+        setIsNewUser(true);
+      } else {
+        setAlertMessage('You are an existing user. Please proceed with login.');
+        setIsNewUser(false);
+      }
 
       setAlertVisible(true);
       setIsModalVisible(false); // 모달 닫기
@@ -269,22 +269,22 @@ export default function PhoneAuthPage() {
       } else if (error?.response?.status === 404) {
         setErrorMessage('Verification code not found or expired.');
       } else if (error?.response?.status === 410) {
-        setErrorMessage('Verification code has expired. Please request a new one.');  
+        setErrorMessage('Verification code has expired. Please request a new one.');
       } else if (error?.response?.status === 422) {
         setErrorMessage('Incorrect verification code. Please check and try again.');
       } else if (error?.response?.status === 500) {
         setErrorMessage('Server error occurred. Please try again later.');
+      } else {
+        // 백엔드 에러 메시지가 있으면 영어로 변환해서 사용
+        const errorMsg = error?.response?.data?.message || error?.message;
+        if (errorMsg) {
+          // 한국어 메시지를 영어로 변환
+          const translatedMsg = translateErrorMessage(errorMsg);
+          setErrorMessage(translatedMsg);
         } else {
-          // 백엔드 에러 메시지가 있으면 영어로 변환해서 사용
-          const errorMsg = error?.response?.data?.message || error?.message;
-          if (errorMsg) {
-            // 한국어 메시지를 영어로 변환
-            const translatedMsg = translateErrorMessage(errorMsg);
-            setErrorMessage(translatedMsg);
-          } else {
-            setErrorMessage('SMS verification failed. Please try again.');
-          }
+          setErrorMessage('SMS verification failed. Please try again.');
         }
+      }
     } finally {
       setIsLoading(false);
     }
@@ -294,7 +294,7 @@ export default function PhoneAuthPage() {
   return (
     <>
       <SignupLayout
-        title={isEditMode ? "Update your phone number" : "Please enter your phone number."}
+        title={isEditMode ? 'Update your phone number' : 'Please enter your phone number'}
         subTitle="Required for identity verification."
         buttonText={isSending ? 'Sending SMS...' : 'Send Verification Code'}
         isButtonDisabled={phone.length !== 11 || errorMessage !== '' || isSending}
@@ -375,12 +375,12 @@ export default function PhoneAuthPage() {
         </Button>
       </ModalBottom>
 
-        <AlertModal
+      <AlertModal
         isVisible={alertVisible}
         onClose={() => setAlertVisible(false)}
         title="Notification"
         variant="single-confirm-btn"
-        confirmText={isNewUser ? "Start Onboarding" : "Login"}
+        confirmText={isNewUser ? 'Start Onboarding' : 'Login'}
         onConfirm={async () => {
           setAlertVisible(false);
           if (params.resetPin === 'true') {
@@ -392,9 +392,9 @@ export default function PhoneAuthPage() {
               const response = await updateUserInfo({
                 phoneNo: phone,
               });
-              
+
               console.log('휴대폰 번호 수정 성공:', response);
-              
+
               // Zustand 상태 업데이트
               if (authUser) {
                 setUserInfo({
@@ -402,17 +402,17 @@ export default function PhoneAuthPage() {
                   phoneNo: phone,
                 });
               }
-              
+
               router.back(); // 마이페이지로 돌아가기
             } catch (error: any) {
               console.error('휴대폰 번호 수정 실패:', error);
-              
+
               // HTTP 상태 코드별 에러 처리
               if (error.response?.status === 409) {
                 console.warn('Same phone number already registered');
                 // 같은 번호인 경우에는 성공으로 처리
               }
-              
+
               router.back(); // 에러가 발생해도 일단 돌아가기
             }
           } else if (isNewUser) {

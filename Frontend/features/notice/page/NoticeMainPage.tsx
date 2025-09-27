@@ -115,7 +115,7 @@ export default function NoticeMainPage() {
               <IsError content={'No search results found'} />
             </View>
           ) : (
-            <View className="gap-3">
+            <View className="mb-6">
               {data?.items.map((notice) => (
                 <NoticeItem key={notice.noticeId} {...notice} />
               ))}

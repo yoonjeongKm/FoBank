@@ -1,20 +1,13 @@
-import { AntDesign, Feather, MaterialIcons } from '@expo/vector-icons';
+import { AntDesign, Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAuthStore } from '@/features/shared/store/authStore';
-import { logout, updateUserInfo, deleteUser } from '@/features/user/api/auth.api';
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { logout, updateUserInfo } from '@/features/user/api/auth.api';
 import type { UpdateUserRequestDTO } from '@/features/user/types/updateUser.request.dto';
 
 export default function MyPage() {
@@ -61,7 +54,6 @@ export default function MyPage() {
 
       // 성공 시 사용자 정보 다시 불러오기
       // TODO: 상태 업데이트 로직 추가 또는 리로드
-
     } catch (error) {
       console.error('❌ 회원정보 수정 실패:', error);
       // TODO: 에러 처리 UI 추가
@@ -80,9 +72,9 @@ export default function MyPage() {
     <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
       <MainHeader mainTitle={<Text className="text-gray-900 title-xl-bold">My Profile</Text>} />
 
-      <ScrollView 
-        className="flex-1" 
-        showsVerticalScrollIndicator={false} 
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
       >
         {/* 프로필 섹션 */}
@@ -100,7 +92,11 @@ export default function MyPage() {
             <View className="mb-4 h-24 w-24 items-center justify-center rounded-full bg-primaryBlue1">
               <Feather name="user" size={36} color="white" />
             </View>
-            <Text className="mb-2 text-gray-900 title-xl-bold" numberOfLines={1} ellipsizeMode="tail">
+            <Text
+              className="mb-2 text-gray-900 title-xl-bold"
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {user?.fullNm || 'User'}
             </Text>
             <Text className="text-gray-500 body-md-regular" numberOfLines={1} ellipsizeMode="tail">
@@ -198,8 +194,18 @@ export default function MyPage() {
               <Text className="text-gray-800 body-md-medium">Language</Text>
             </View>
             <View className="flex-row items-center">
-              <Text className="mr-2 font-medium text-primaryBlue1 body-md-regular" numberOfLines={1} ellipsizeMode="tail">
-                {user?.preferredLang === 'ko-KR' ? 'Korean' : user?.preferredLang === 'en-US' ? 'English' : user?.preferredLang === 'zh-CN' ? 'Chinese' : 'English'}
+              <Text
+                className="mr-2 font-medium text-primaryBlue1 body-md-regular"
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {user?.preferredLang === 'ko-KR'
+                  ? 'Korean'
+                  : user?.preferredLang === 'en-US'
+                    ? 'English'
+                    : user?.preferredLang === 'zh-CN'
+                      ? 'Chinese'
+                      : 'English'}
               </Text>
               <AntDesign name="right" size={16} color="#9CA3AF" />
             </View>
@@ -288,7 +294,6 @@ export default function MyPage() {
           if you need to update this information.
         </Text>
       </AlertModal>
-
     </SafeAreaView>
   );
 }

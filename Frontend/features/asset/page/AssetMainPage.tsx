@@ -136,14 +136,10 @@ export default function AssetMainPage() {
                       }
                     >
                       <MyAssetItem
-                        image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
+                        image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={30} />}
                         title={
                           <View className="flex-row items-center gap-2">
-                            <Text
-                              className="text-black body-sm-bold"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
+                            <Text className="flex-shrink text-black body-sm-bold" numberOfLines={1}>
                               {account.acctNick || account.acctPrdNmEn}
                             </Text>
                             {isMain && (
@@ -155,7 +151,7 @@ export default function AssetMainPage() {
                         }
                         amount={
                           <Text
-                            className="text-base font-bold text-gray-900"
+                            className="text-gray-900 body-xs-bold"
                             numberOfLines={1}
                             ellipsizeMode="tail"
                           >
@@ -238,11 +234,7 @@ export default function AssetMainPage() {
                         }
                         title={
                           <View className="flex-row items-center gap-2">
-                            <Text
-                              className="flex-shrink text-gray-800 body-sm-bold"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
+                            <Text className="flex-shrink text-black body-sm-bold" numberOfLines={1}>
                               {card.cardNick || `Card ${card.cardNo}`}
                             </Text>
                             {isMain && (

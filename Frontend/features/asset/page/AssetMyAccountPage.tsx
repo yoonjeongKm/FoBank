@@ -90,11 +90,7 @@ export default function AssetMyAccountPage() {
                       image={<BankLogo url={account.bank?.bankLogoUrl} size={25} />}
                       title={
                         <View className="flex-row items-center gap-2">
-                          <Text
-                            className="text-black body-sm-bold"
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
+                          <Text className="flex-shrink text-black body-sm-bold" numberOfLines={1}>
                             {account.acctNick || account.acctPrdNmEn}
                           </Text>
                           {isMain && (
