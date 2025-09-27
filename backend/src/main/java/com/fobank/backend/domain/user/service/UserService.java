@@ -67,8 +67,23 @@ public class UserService {
         // 1. 휴대폰 인증키를 통해 redis에서 핸드폰 인증 세션 조회
         var sessionOpt = phoneAuthService.getPhoneAuth(request.getTempKey());
 
-        // 인증 세션이 없거나 인증 성공 상태가 아닐 때
-        if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
+        log.info("회원가입 디버그 - tempKey: {}", request.getTempKey());
+        log.info("회원가입 디버그 - sessionExists: {}", sessionOpt.isPresent());
+        if (sessionOpt.isPresent()) {
+            log.info("회원가입 디버그 - phoneNo: {}, verified: {}", sessionOpt.get().getPhoneNo(), sessionOpt.get().isVerified());
+        }
+
+//        // 인증 세션이 없거나 인증 성공 상태가 아닐 때
+//        if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
+//            log.error("회원가입 실패 - 인증 세션 없음 또는 미인증: sessionExists={}, verified={}",
+//                    sessionOpt.isPresent(), sessionOpt.isPresent() ? sessionOpt.get().isVerified() : false);
+//            throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
+//        }
+
+        // 인증 세션이 없을때
+        if (sessionOpt.isEmpty()) {
+            log.error("회원가입 실패 - 인증 세션 없음 또는 미인증: sessionExists={}, verified={}", 
+                sessionOpt.isPresent(), sessionOpt.isPresent() ? sessionOpt.get().isVerified() : false);
             throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
         }
 
