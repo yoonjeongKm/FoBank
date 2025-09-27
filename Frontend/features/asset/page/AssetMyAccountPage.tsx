@@ -11,6 +11,7 @@ import SettingModal from '@/features/shared/components/layout/SettingModal';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 export default function AssetMyAccountPage() {
   const navigation = useNavigation();
@@ -21,7 +22,10 @@ export default function AssetMyAccountPage() {
 
   const { data, isLoading, isError } = useMyAccountList({});
 
-  const accountSortList = data?.accounts;
+  const accountSortList = data?.accounts ?? [];
+
+  // ✅ 주계좌 ID
+  const mainAccountId = useAuthStore.getState().user?.primaryAcctId;
 
   // 상단 오른쪽 + 아이콘
   useLayoutEffect(() => {
@@ -34,9 +38,7 @@ export default function AssetMyAccountPage() {
     });
   }, [navigation]);
 
-  const displayedAccounts = showAll
-    ? (accountSortList ?? [])
-    : (accountSortList?.slice(0, 5) ?? []);
+  const displayedAccounts = showAll ? accountSortList : accountSortList.slice(0, 5);
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
@@ -56,7 +58,7 @@ export default function AssetMyAccountPage() {
             <IsLoading />
           ) : isError ? (
             <IsError content={'Failed to load accounts. Please try again.'} />
-          ) : !accountSortList || accountSortList.length === 0 ? (
+          ) : accountSortList.length === 0 ? (
             <IsError content={'There are no linked accounts.'} />
           ) : (
             <View className="flex gap-4">
@@ -72,27 +74,49 @@ export default function AssetMyAccountPage() {
               </View>
 
               {/* Account List */}
-              {displayedAccounts.map((account) => (
-                <Pressable
-                  key={account.acctNo}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/asset/my-account-detail/[id]',
-                      params: { id: account.acctNo.toString() },
-                    })
-                  }
-                >
-                  <MyAssetItem
-                    image={<BankLogo url={account.bank?.bankLogoUrl} size={25} />}
-                    title={account.acctNick ? account.acctNick : account.acctPrdNmEn}
-                    amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
-                    className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
-                  />
-                </Pressable>
-              ))}
+              {displayedAccounts.map((account) => {
+                const isMain = mainAccountId && account.acctId === mainAccountId;
+                return (
+                  <Pressable
+                    key={account.acctNo}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/asset/my-account-detail/[id]',
+                        params: { id: account.acctNo.toString() },
+                      })
+                    }
+                  >
+                    <MyAssetItem
+                      image={<BankLogo url={account.bank?.bankLogoUrl} size={25} />}
+                      title={
+                        <View className="flex-row items-center gap-2">
+                          <Text
+                            className="text-black body-sm-bold"
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
+                            {account.acctNick || account.acctPrdNmEn}
+                          </Text>
+                          {isMain && (
+                            <View className="rounded-full bg-primaryBlue1 px-2 py-0.5">
+                              <Text className="text-xs font-bold text-white">Main</Text>
+                            </View>
+                          )}
+                        </View>
+                      }
+                      amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
+                      className={`rounded-xl px-4 py-3 ${
+                        isMain
+                          ? 'border-2 border-primaryBlue1 bg-blue-50'
+                          : 'border border-gray-100 bg-gray-50'
+                      }`}
+                    />
+                  </Pressable>
+                );
+              })}
 
               {/* Show More / Show Less */}
-              {accountSortList && accountSortList.length > 5 && (
+              {accountSortList.length > 5 && (
                 <View className="mt-2 flex-1 items-center">
                   <Pressable
                     onPress={() => setShowAll((prev) => !prev)}
