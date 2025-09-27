@@ -102,9 +102,9 @@ export default function AgreementModal({
           disabled={!allRequiredAgreed}
           onPress={() => {
             if (onPress) {
-              onPress(); // ✅ 외부 핸들러 실행
+              onPress();
             } else {
-              handleComplete(); // ✅ 기존 로직 실행
+              handleComplete();
             }
           }}
         >

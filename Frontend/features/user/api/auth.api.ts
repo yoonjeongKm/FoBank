@@ -71,6 +71,7 @@ export async function signup(reqBody: SignupRequest): Promise<SignupResponse['da
     }
     throw new Error(message);
   }
+  console.log('token : ', res.data.data.accessToken);
 
   return res.data.data;
 }
@@ -154,7 +155,9 @@ export async function getMyInfo(): Promise<UserInfoResponseDTO> {
  * - 기존 값과 동일할 경우 ALREADY_SAME_VALUE 예외 발생
  * - 이메일, 휴대폰 번호는 DB 중복 체크 수행 (본인 제외)
  */
-export async function updateUserInfo(request: UpdateUserRequestDTO): Promise<UpdateUserResponseDTO> {
+export async function updateUserInfo(
+  request: UpdateUserRequestDTO,
+): Promise<UpdateUserResponseDTO> {
   const { data } = await axiosInstance.patch('/api/user/profile', request);
 
   if (!data.data || !data.status) {

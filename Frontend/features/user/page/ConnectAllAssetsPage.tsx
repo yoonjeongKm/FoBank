@@ -1,7 +1,8 @@
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View, Pressable } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import AgreementModal from '@/features/user/components/layout/AgreementModal';
@@ -20,6 +21,7 @@ import { useAuthStore } from '@/features/shared/store/authStore';
 
 export default function ConnectAllAssetsPage() {
   const [isAgreementVisible, setAgreementVisible] = useState(false);
+  const pathname = usePathname();
 
   // 👉 Zustand store
   const agreements = useSignupStore((s) => s.agreements);
@@ -80,7 +82,6 @@ export default function ConnectAllAssetsPage() {
       const result = await linkAllAssets();
       console.log('✅ 연동 완료:', result);
 
-      // 결과에 따른 메시지 표시
       if (result.hasPartialSuccess) {
         alert(result.successMessage);
       }
@@ -94,9 +95,20 @@ export default function ConnectAllAssetsPage() {
     }
   };
 
+  // 👉 새로고침 함수
+  const handleRefresh = () => {
+    // @ts-ignore
+    router.replace(pathname);
+  };
+
   return (
     <DetailLayout buttonText="Open Agreement" onPress={() => setAgreementVisible(true)}>
-      <Text className="mx-6 my-4 title-xl-bold">Available Assets to Link</Text>
+      <View className="mx-6 my-4 flex-row items-center justify-between">
+        <Text className="title-xl-bold">Available Assets to Link</Text>
+        <Pressable onPress={handleRefresh}>
+          <Ionicons name="sync-outline" size={22} color="#4A4A4A" />
+        </Pressable>
+      </View>
 
       <ScrollView className="mb-2 flex-1 px-4">
         {/* Accounts Section */}
@@ -227,7 +239,7 @@ export default function ConnectAllAssetsPage() {
           onChangeAll={toggleAllAgreements}
           onComplete={() => setAgreementVisible(false)}
           filterPrefixes={['ASSET']}
-          onPress={handleLinkAll} // ✅ 버튼 클릭 시 계좌+카드 연동 후 이동
+          onPress={handleLinkAll}
         />
       </ModalBottom>
     </DetailLayout>

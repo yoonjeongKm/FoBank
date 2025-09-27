@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
 import { useAuthStore } from '@/features/shared/store/authStore';
-import { signup, resetPin } from '@/features/user/api/auth.api';
-import type { SignupResponse } from '@/features/user/types/signup.response.dto';
+import { resetPin, signup } from '@/features/user/api/auth.api';
 import type { ResetPinRequest } from '@/features/user/types/resetPin.request.dto';
 import type { ResetPinResponse } from '@/features/user/types/resetPin.response.dto';
+import type { SignupResponse } from '@/features/user/types/signup.response.dto';
 
 /**
  * 회원가입 훅
@@ -24,7 +24,7 @@ export function useSignup() {
      * 회원가입 성공 시 실행
      * - 서버 응답에서 accessToken, refreshToken, expiredIn, user 추출
      * - Zustand 상태에 저장하여 전역 인증 상태 갱신
-     * - 홈 화면으로 이동
+     * - 리다이렉트는 호출하는 컴포넌트에서 처리
      */
     onSuccess: (res) => {
       if (!res.accessToken || !res.refreshToken || !res.user) {
@@ -34,8 +34,7 @@ export function useSignup() {
       // Zustand 전역 상태 갱신
       setAuth(res.accessToken, res.refreshToken, res.expiredIn, res.user);
 
-      // 홈 화면으로 이동
-      router.replace('/');
+      // 리다이렉트는 호출하는 컴포넌트에서 처리 (자동 홈 이동 제거)
     },
 
     onError: (err: any) => {
