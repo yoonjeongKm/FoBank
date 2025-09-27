@@ -97,7 +97,7 @@ export default function SetPrimaryItemModal({
         <View className="mb-4 rounded-md bg-customGray3 px-3 py-2">
           <Text className="body-sm-bold">Current Primary</Text>
           <Text className="text-customGray1">
-            {currentPrimary.nick ?? currentPrimary.name} ({currentPrimary.acctNo})
+            {currentPrimary.nick ?? currentPrimary.name} {currentPrimary.acctNo}
           </Text>
         </View>
 

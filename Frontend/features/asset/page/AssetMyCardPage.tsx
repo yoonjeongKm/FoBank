@@ -1,16 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import React, { useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyCardList } from '@/features/asset/hooks/useCardQuery';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 import IsError from '@/features/shared/components/ui/IsError';
+import { useAuthStore } from '@/features/shared/store/authStore';
 
 export default function AssetMyCardPage() {
   const navigation = useNavigation();
@@ -19,6 +19,9 @@ export default function AssetMyCardPage() {
 
   const { data, isLoading, isError } = useMyCardList({});
   const [showAll, setShowAll] = useState(false);
+
+  // ✅ 주카드 ID (없으면 그냥 일반 처리)
+  const mainCardId = useAuthStore.getState().user?.primaryCardId;
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -61,34 +64,56 @@ export default function AssetMyCardPage() {
               </View>
 
               {/* 카드 리스트 */}
-              {displayedCards.map((card) => (
-                <Pressable
-                  key={card.cardNo}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/asset/my-card-detail/[id]',
-                      params: { id: card.cardNo.toString() },
-                    })
-                  }
-                >
-                  <MyAssetItem
-                    image={
-                      <Image
-                        source={{ uri: card.cardPrdImgUrl! }}
-                        resizeMode="contain"
-                        style={{
-                          width: 40,
-                          height: 40,
-                          transform: [{ rotate: '90deg' }], // 👉 오른쪽 90도 회전
-                        }}
-                      />
+              {displayedCards.map((card) => {
+                const isMain = mainCardId && card.cardId === mainCardId; // ✅ 주카드 여부 판별
+                return (
+                  <Pressable
+                    key={card.cardNo}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/asset/my-card-detail/[id]',
+                        params: { id: card.cardNo.toString() },
+                      })
                     }
-                    title={card.cardNick}
-                    className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
-                    amount={''}
-                  />
-                </Pressable>
-              ))}
+                  >
+                    <MyAssetItem
+                      image={
+                        <Image
+                          source={{ uri: card.cardPrdImgUrl! }}
+                          resizeMode="contain"
+                          style={{
+                            width: 40,
+                            height: 40,
+                            transform: [{ rotate: '90deg' }], // 👉 오른쪽 90도 회전
+                          }}
+                        />
+                      }
+                      title={
+                        <View className="flex-row items-center gap-2">
+                          <Text
+                            className="flex-shrink text-gray-800 body-sm-bold"
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
+                            {card.cardNick || `Card ${card.cardNo}`}
+                          </Text>
+                          {isMain && (
+                            <View className="rounded-full bg-primaryBlue1 px-2 py-0.5">
+                              <Text className="text-xs font-bold text-white">Main</Text>
+                            </View>
+                          )}
+                        </View>
+                      }
+                      className={`rounded-xl px-4 py-3 ${
+                        isMain
+                          ? 'border-2 border-primaryBlue1 bg-blue-50'
+                          : 'border border-gray-100 bg-gray-50'
+                      }`}
+                      amount={''}
+                    />
+                  </Pressable>
+                );
+              })}
 
               {/* Show More Button */}
               {data.cardList.length > 5 && (

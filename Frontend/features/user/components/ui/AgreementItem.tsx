@@ -15,9 +15,9 @@ interface AgreementItemProps {
 
 export default function AgreementItem({ item, expanded, onToggle, onExpand }: AgreementItemProps) {
   return (
-    <View className="mb-3 flex-1 rounded-lg border border-customGray2">
+    <Pressable className="mb-3 rounded-lg border border-customGray2">
       {/* 약관 제목 영역 */}
-      <View className="flex-row items-center px-3 py-3">
+      <Pressable className="flex-row items-center px-3 py-3">
         <CheckBox
           checked={item.isAgreed}
           onToggle={() => onToggle(item.agrmId, !item.isAgreed)}
@@ -25,7 +25,7 @@ export default function AgreementItem({ item, expanded, onToggle, onExpand }: Ag
         />
 
         <Text className="ml-3 flex-1 text-black body-sm-medium">
-          {item.isRequired ? '[필수] ' : '[선택] '}
+          {item.isRequired ? '[Required] ' : '[Optional] '}
           {item.title ?? item.agrmCode}
         </Text>
 
@@ -37,14 +37,13 @@ export default function AgreementItem({ item, expanded, onToggle, onExpand }: Ag
         >
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color="#666" />
         </Pressable>
-      </View>
-
+      </Pressable>
       {/* 상세 약관 전문 */}
       {expanded && (
-        <View className="border-t border-gray-100 bg-gray-50 px-3 py-2">
+        <Pressable className="border-t border-gray-100 bg-gray-50 px-3 py-2">
           <Text className="text-sm text-gray-600">{item.content ?? '약관 내용이 없습니다.'}</Text>
-        </View>
+        </Pressable>
       )}
-    </View>
+    </Pressable>
   );
 }
