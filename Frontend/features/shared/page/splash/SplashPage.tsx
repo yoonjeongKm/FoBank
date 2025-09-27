@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
-import FoFoPng from '@/features/shared/components/ui/FoFo/FoFo';
+import SplashLogo from '@/assets/svg/splashLogo.svg';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { getMyInfo } from '@/features/user/api/auth.api';
 
@@ -181,21 +181,23 @@ export default function SplashPage() {
   return (
     <SafeAreaView className="flex-1 items-center justify-center bg-white">
       <View className="flex-1 items-center justify-center">
-        <FoFoPng />
+        <View className="h-full w-full items-center justify-center">
+          <SplashLogo width={140} height={140} />
+        </View>
       </View>
 
       {/* 계정 잠김 알림 모달 */}
       <AlertModal
         isVisible={showAccountLockedModal}
         onClose={handleAccountLockedClose}
-        title="계정이 잠겼습니다"
+        title="Account Locked"
         variant="single-confirm-btn"
-        confirmText="PIN 재설정하기"
+        confirmText="Reset PIN"
         onConfirm={handleAccountLockedConfirm}
       >
         <Text className="text-gray-700 body-md-regular">
-          PIN 번호를 5번 이상 잘못 입력하여 계정이 잠겼습니다.{'\n'}
-          본인 인증을 통해 PIN을 재설정하세요.
+          Your account has been locked due to 5 incorrect PIN attempts.{'\n'}
+          Please reset your PIN through phone verification.
         </Text>
       </AlertModal>
     </SafeAreaView>

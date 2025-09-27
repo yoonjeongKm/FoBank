@@ -370,6 +370,7 @@ export default function VerificationScreen() {
           // Reset failure count on successful login
           setFailureCount(0);
           setError(null);
+          console.log('✅ PIN 로그인 성공 - 실패 횟수 초기화');
 
           if (
             res.data.accessToken &&
@@ -443,29 +444,59 @@ export default function VerificationScreen() {
           setPin('');
         }
       } catch (err: any) {
-        console.error('❌ 로그인 실패:', err);
-        console.error('📊 에러 상세:', {
+        console.error('❌ PIN 로그인 실패:', err);
+        console.error('📊 백엔드 응답 상세:', {
           status: err.response?.status,
           message: err.response?.data?.message,
-          code: err.response?.data?.code,
+          failCount: err.response?.data?.data?.failCount,
         });
 
-        // Increase failure count
-        const newFailureCount = failureCount + 1;
-        setFailureCount(newFailureCount);
+        const status = err.response?.status;
+        
+        // 백엔드에서 받은 실제 누적 실패 횟수 사용
+        // 백엔드 응답 예시: { "status": 401, "message": "잘못된 PIN 코드입니다.", "data": { "failCount": 2 } }
+        let currentFailCount: number | string = 1; // 기본값
+        if (err.response?.data?.data?.failCount !== undefined) {
+          // 백엔드 응답: response.data.data.failCount
+          currentFailCount = err.response.data.data.failCount;
+          if (typeof currentFailCount === 'number') {
+            setFailureCount(currentFailCount);
+          }
+          console.log('🔢 백엔드에서 받은 정확한 누적 실패 횟수 (data.data.failCount):', currentFailCount);
+        } else {
+          // 백엔드에서 failCount 미제공 시
+          console.warn('⚠️ 백엔드에서 failCount 미제공 - 정확한 실패 횟수 알 수 없음');
+          console.log('📊 현재 에러 응답 data 구조:', err.response?.data);
+          currentFailCount = '?'; // 알 수 없음 표시
+        }
 
-        // Lock account on 5th failure
-        if (newFailureCount >= 5) {
-          setError('Account locked due to 5 incorrect PIN attempts.');
+        // 403 USER_LOCKED 에러 처리
+        if (status === 403) {
+          setError('Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.');
           setTimeout(() => {
             handleAccountLock();
           }, 2000); // Move to splash after 2 seconds
           return;
         }
 
-        // Display error message with attempt count
+        // 401 INVALID_PIN 및 기타 에러 처리 (1-4회 실패)
         const baseErrorMessage = getPinLoginErrorMessage(err);
-        setError(`${baseErrorMessage}\n(${newFailureCount}/5)`);
+        
+        // 실패 횟수가 5 이상이면 계정 잠금 처리
+        if (typeof currentFailCount === 'number' && currentFailCount >= 5) {
+          setError('Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.');
+          setTimeout(() => {
+            handleAccountLock();
+          }, 2000);
+          return;
+        }
+
+        // 실패 횟수와 함께 에러 메시지 표시 (1-4회 실패)
+        const countDisplay = typeof currentFailCount === 'number' 
+          ? `\n(${currentFailCount}/5)` 
+          : ''; // 백엔드에서 정확한 failCount를 안 주면 표시 안 함
+        
+        setError(`${baseErrorMessage}${countDisplay}`);
         setPin('');
       }
     },
