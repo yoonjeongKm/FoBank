@@ -1,47 +1,28 @@
 import dayjs from 'dayjs';
-import {
-  ActivityIndicator,
-  Dimensions,
-  Image,
-  Linking,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Linking, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FoFoImage from '@/assets/png/FoFoOTL.png';
 import AttachmentCard from '@/features/notice/components/ui/AttachmentCard';
+import HtmlContent from '@/features/notice/components/ui/HtmlContent';
 import { useGetNoticeDetail } from '@/features/notice/hooks/useNoticeQuery';
 import type { NoticeDetailPageProps } from '@/features/notice/types/notice.props';
 import DetailLayout from '@/features/shared/components/layout/DetailLayout';
 import { Tag } from '@/features/shared/components/ui/Tag/Tag';
-import HtmlContent from '@/features/notice/components/ui/HtmlContent';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+import IsError from '@/features/shared/components/ui/IsError';
+import React from 'react';
 
 export default function NoticeDetailPage({ id }: NoticeDetailPageProps) {
   const { data, isLoading, isError } = useGetNoticeDetail({ noticeId: id });
   const attachFileList = data?.attchList;
 
   if (isLoading) {
-    return (
-      <DetailLayout buttonText="View Content" onPress={() => {}}>
-        <View className="flex-1 items-center justify-center py-10">
-          <ActivityIndicator size="large" color="#007AFF" />
-          <Text className="mt-3 text-customGray1">Loading notice...</Text>
-        </View>
-      </DetailLayout>
-    );
+    return <IsLoading />;
   }
 
   if (isError || !data) {
-    return (
-      <DetailLayout buttonText="View Content" onPress={() => {}}>
-        <SafeAreaView className="flex-1 items-center justify-center py-10">
-          <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
-          <Text className="title-md-medium mt-4 text-customGray1">Failed to load notice</Text>
-        </SafeAreaView>
-      </DetailLayout>
-    );
+    return <IsError content={'No search results found'} />;
   }
 
   return (

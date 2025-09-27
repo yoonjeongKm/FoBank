@@ -1,22 +1,37 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import RangeSlider from 'rn-range-slider';
 
 const LABELS = ['0%', '1%', '2%', '3%', '4%'];
 
-export default function RateFilter({ onChange }: { onChange: (range: [number, number]) => void }) {
-  const [low, setLow] = useState(0);
-  const [high, setHigh] = useState(4); // max 값과 일치하도록 수정
+interface RateFilterProps {
+  onChange: (range: [number, number]) => void;
+  defaultRange?: [number, number];
+  currentRange?: [number, number]; // 외부에서 컨트롤 가능하도록 추가
+}
 
-  // onChange 콜백을 useCallback으로 메모이제이션하여 무한 호출 방지
+export default function RateFilter({
+  onChange,
+  defaultRange = [0, 4],
+  currentRange,
+}: RateFilterProps) {
+  const [low, setLow] = useState(defaultRange[0]);
+  const [high, setHigh] = useState(defaultRange[1]);
+
+  // ✅ 외부에서 currentRange 변경되면 내부 state 동기화
+  useEffect(() => {
+    if (currentRange) {
+      setLow(currentRange[0]);
+      setHigh(currentRange[1]);
+    }
+  }, [currentRange]);
+
   const handleValueChange = useCallback(
     (l: number, h: number) => {
       setLow(l);
       setHigh(h);
-      // 디바운싱을 위해 setTimeout 사용
-      setTimeout(() => {
-        onChange([l, h]);
-      }, 100);
+      // 디바운싱은 제거하고 바로 전달 (필요시 debounce 훅 적용)
+      onChange([l, h]);
     },
     [onChange],
   );
@@ -28,7 +43,7 @@ export default function RateFilter({ onChange }: { onChange: (range: [number, nu
       {/* Range Slider */}
       <RangeSlider
         min={0}
-        max={4} // 0 ~ 5 → 총 6칸
+        max={4}
         step={1}
         low={low}
         high={high}

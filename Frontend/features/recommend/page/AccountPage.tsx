@@ -15,11 +15,12 @@ import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 const CATEGORIES = bankCategories;
+const DEFAULT_RATE = '0,4'; // ✅ 기본 전체 범위 값
 
 export default function AccountPrdListPage() {
   const [params, setParams] = useState<GetAccountPrdListRequest>({
     bankCode: '',
-    rate: '0,4',
+    rate: DEFAULT_RATE,
     page: 1,
     size: 100,
   });
@@ -31,7 +32,6 @@ export default function AccountPrdListPage() {
 
   const handleRateChange = useCallback((range: [number, number]) => {
     const rateParam = `${range[0]},${range[1]}`;
-
     setParams((prev) => ({
       ...prev,
       rate: rateParam,
@@ -39,20 +39,9 @@ export default function AccountPrdListPage() {
     }));
   }, []);
 
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <IsLoading />
-      </View>
-    );
-  }
-
-  if (isError) {
-    return <IsError />;
-  }
-
   return (
     <View className="flex-1 bg-white">
+      {/* 필터 버튼 */}
       <Pressable className="items-end px-4 py-2" onPress={() => setShowFilters((prev) => !prev)}>
         <Ionicons
           name={showFilters ? 'close-outline' : 'options-outline'}
@@ -61,10 +50,14 @@ export default function AccountPrdListPage() {
         />
       </Pressable>
 
+      {/* 필터 섹션 */}
       {showFilters && (
         <View className="mx-2 mb-2 rounded-2xl border border-gray-200 bg-white">
-          <RateFilter onChange={handleRateChange} />
-
+          <RateFilter
+            onChange={handleRateChange}
+            defaultRange={[0, 4]}
+            currentRange={params?.rate?.split(',').map(Number) as [number, number]}
+          />
           <CategoriesSection
             title="Bank Categories"
             categories={CATEGORIES}
@@ -96,38 +89,90 @@ export default function AccountPrdListPage() {
         </View>
       )}
 
+      {/* 리스트 / 상태 표시 */}
       <ScrollView className="bg-white">
-        {/* Filter status */}
-        {(params.bankCode || (params.rate && params.rate !== '0,4')) && (
+        {/* 적용된 필터 태그 */}
+        {(params.bankCode || (params.rate && params.rate !== DEFAULT_RATE)) && (
           <View className="mx-4 mb-3 rounded-xl bg-blue-50 p-3">
             <Text className="mb-2 text-sm font-semibold text-blue-800">Applied Filters:</Text>
             <View className="flex-row flex-wrap gap-2">
+              {/* Bank filter */}
               {params.bankCode && (
-                <View className="rounded-lg bg-blue-500 px-3 py-1">
-                  <Text className="text-xs font-medium text-white">
+                <View className="flex-row items-center rounded-lg bg-blue-500 px-2 py-1">
+                  <Text className="mr-2 text-xs font-medium text-white">
                     {
                       CATEGORIES.find(
                         (cat) => cat.id.toString().padStart(3, '0') === params.bankCode,
                       )?.engName
                     }
                   </Text>
+                  <Pressable
+                    onPress={() =>
+                      setParams((prev) => ({
+                        ...prev,
+                        bankCode: '',
+                        page: 1,
+                      }))
+                    }
+                  >
+                    <Ionicons name="close-circle" size={14} color="white" />
+                  </Pressable>
                 </View>
               )}
-              {params.rate && params.rate !== '0,4' && (
-                <View className="rounded-lg bg-blue-500 px-3 py-1">
-                  <Text className="text-xs font-medium text-white">
+
+              {/* Rate filter */}
+              {params.rate && params.rate !== DEFAULT_RATE && (
+                <View className="flex-row items-center rounded-lg bg-blue-500 px-2 py-1">
+                  <Text className="mr-2 text-xs font-medium text-white">
                     Interest: {params.rate.split(',').join(' ~ ')}%
                   </Text>
+                  <Pressable
+                    onPress={() =>
+                      setParams((prev) => ({
+                        ...prev,
+                        rate: DEFAULT_RATE, // ✅ 전체 범위로 초기화
+                        page: 1,
+                      }))
+                    }
+                  >
+                    <Ionicons name="close-circle" size={14} color="white" />
+                  </Pressable>
                 </View>
               )}
             </View>
           </View>
         )}
 
+        {/* 결과 영역 */}
         <View className="mt-4 gap-5 px-2 pb-5">
-          {prdList?.map((account: AcctProduct) => (
-            <AccountPrdItem key={account.acctPrdId} account={account} />
-          ))}
+          {/* 로딩 */}
+          {isLoading && (
+            <View className="flex-1 items-center justify-center">
+              <IsLoading />
+            </View>
+          )}
+
+          {/* 에러 */}
+          {!isLoading && isError && (
+            <View className="flex-1 items-center justify-center">
+              <IsError content="Failed to load account products. Please try again." />
+            </View>
+          )}
+
+          {/* 결과 없음 */}
+          {!isLoading && !isError && (prdList?.length ?? 0) === 0 && (
+            <View className="flex-1 items-center justify-center">
+              <IsError content="No matching account products found." />
+            </View>
+          )}
+
+          {/* 정상 결과 */}
+          {!isLoading &&
+            !isError &&
+            (prdList?.length ?? 0) > 0 &&
+            prdList?.map((account: AcctProduct) => (
+              <AccountPrdItem key={account.acctPrdId} account={account} />
+            ))}
         </View>
       </ScrollView>
     </View>
