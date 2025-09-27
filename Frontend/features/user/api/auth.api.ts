@@ -15,6 +15,10 @@ import type {
   UserInfoApiResponse,
   UserInfoResponseDTO,
 } from '@/features/user/types/userInfo.response.dto';
+import type { UpdateUserRequestDTO } from '@/features/user/types/updateUser.request.dto';
+import type { UpdateUserResponseDTO } from '@/features/user/types/updateUser.response.dto';
+import type { DeleteUserRequestDTO } from '@/features/user/types/deleteUser.request.dto';
+import type { DeleteUserResponseDTO } from '@/features/user/types/deleteUser.response.dto';
 
 /**
  * ===============================
@@ -135,6 +139,46 @@ export async function getMyInfo(): Promise<UserInfoResponseDTO> {
 
   if (!data.data || !data.status) {
     const message = data?.message || '사용자 정보 조회 실패';
+    throw new Error(message);
+  }
+
+  return data.data;
+}
+
+/**
+ * ===============================
+ *  회원정보 수정 API
+ * ===============================
+ * 요청 JSON에 포함된 항목만 업데이트됩니다.
+ * - 휴대폰 번호, 이름, 이메일, 서비스 언어, 대표 계좌, 대표 카드 수정 가능
+ * - 기존 값과 동일할 경우 ALREADY_SAME_VALUE 예외 발생
+ * - 이메일, 휴대폰 번호는 DB 중복 체크 수행 (본인 제외)
+ */
+export async function updateUserInfo(request: UpdateUserRequestDTO): Promise<UpdateUserResponseDTO> {
+  const { data } = await axiosInstance.patch('/api/user/profile', request);
+
+  if (!data.data || !data.status) {
+    const message = data?.message || '회원정보 수정 실패';
+    throw new Error(message);
+  }
+
+  return data.data;
+}
+
+/**
+ * ===============================
+ *  회원탈퇴 API
+ * ===============================
+ * PIN 검증 후 회원을 탈퇴 처리합니다.
+ * - Soft Delete 방식으로 isActive=false, deletedAt 기록
+ * - email/phoneNo는 더미값으로 치환
+ * - 기존 토큰은 무효화
+ */
+export async function deleteUser(request: DeleteUserRequestDTO): Promise<DeleteUserResponseDTO> {
+  const { data } = await axiosInstance.post('/api/user/delete', request);
+
+  if (!data.data || !data.status) {
+    const message = data?.message || '회원탈퇴 실패';
     throw new Error(message);
   }
 

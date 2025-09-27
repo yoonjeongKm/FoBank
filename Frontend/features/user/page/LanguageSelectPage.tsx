@@ -1,13 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import ModalBottom from '@/features/shared/components/layout/modal-bottom/ModalBottom';
 import CheckBox from '@/features/shared/components/ui/CheckBox/CheckBox';
-import { getAgreementList } from '@/features/user/api/agreement.api';
 import AgreementModal from '@/features/user/components/layout/AgreementModal';
 import SignupLayout from '@/features/user/components/layout/SignupLayout';
 import { useSignupStore } from '@/features/user/store/useSignupStore';
+import { useAuthStore } from '@/features/shared/store/authStore';
+import { updateUserInfo } from '@/features/user/api/auth.api';
 
 // ===============================
 // 언어 타입 정의 및 데이터
@@ -22,55 +23,30 @@ const languages = [
 ];
 
 export default function LanguageSelectPage() {
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const isEditMode = params.mode === 'edit'; // 수정 모드인지 확인
+  
+  const { user: authUser, setUserInfo } = useAuthStore(); // 현재 로그인된 사용자 정보
+  
   // ===============================
   // Zustand store 상태/액션
   // ===============================
   const selectedLang = useSignupStore((s) => s.user.preferredLang) as LanguageCode | undefined;
   const setUserField = useSignupStore((s) => s.setUserField);
-  const agreements = useSignupStore((s) => s.agreements);
-  const setAgreements = useSignupStore((s) => s.setAgreements);
-  const toggleAgreement = useSignupStore((s) => s.toggleAgreement);
-  const toggleAllAgreements = useSignupStore((s) => s.toggleAllAgreements);
+
+  // 수정 모드일 때만 기존 사용자 언어 설정 초기화
+  useEffect(() => {
+    if (isEditMode && authUser?.preferredLang) {
+      setUserField('preferredLang', authUser.preferredLang);
+    }
+  }, [isEditMode, authUser, setUserField]);
 
   // ===============================
   // 로컬 상태
   // ===============================
   const [isAgreementVisible, setAgreementVisible] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
 
-  // ===============================
-  // 약관 목록 API 호출 (React Query)
-  // ===============================
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['agreements'], // 캐싱/리패칭을 위한 queryKey (고유 키)
-    queryFn: () => getAgreementList(), // 전체 약관 목록 호출 (필수/선택 모두 포함)
-  });
-
-  // ===============================
-  // API 응답 도착 시 Zustand Store 업데이트
-  // ===============================
-  useEffect(() => {
-    if (data && data.length > 0) {
-      setAgreements(
-        data.map((a) => {
-          // agrmCode prefix 추출
-          const prefix = a.agrmCode.split('_')[0];
-
-          // 약관 전문에서 title/content 분리 (예시: "서비스 이용약관 동의: 본 서비스는...")
-          const [title, ...rest] = a.agrmContent.split('동의');
-          const content = rest.join('동의').trim();
-
-          return {
-            ...a,
-            prefix, // COMMON, ASSET, TRANSFER ...
-            title: title.trim(), // 앞부분 제목
-            content, // 나머지 전문
-            isAgreed: false, // 초기 상태
-            agreedAt: '', // 초기 상태
-          };
-        }),
-      );
-    }
-  }, [data, setAgreements]);
 
   // 약관 동의 완료 후 이동할 경로
   const nextPath = '/user/NameInputPage' as const;
@@ -78,31 +54,55 @@ export default function LanguageSelectPage() {
   // ===============================
   // UI 렌더링
   // ===============================
-  if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color="#007AFF" />
-        <Text className="mt-2 text-gray-600">Loading terms...</Text>
-      </View>
-    );
-  }
-
-  if (isError) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <Text className="text-red-500">Failed to load terms. Please try again.</Text>
-      </View>
-    );
-  }
 
   return (
     <>
       {/* 상단 레이아웃 */}
       <SignupLayout
-        title={'What language would you like\nto use in FoBank?'}
-        buttonText="Select Language"
-        isButtonDisabled={!selectedLang}
-        onPress={() => setAgreementVisible(true)}
+        title={isEditMode ? 'Select your preferred\nlanguage' : 'What language would you like\nto use in FoBank?'}
+        buttonText={isEditMode ? (saveLoading ? "Saving..." : "Save") : "Select Language"}
+        isButtonDisabled={!selectedLang || saveLoading}
+        onPress={async () => {
+          if (isEditMode && selectedLang) {
+            try {
+              setSaveLoading(true);
+              
+              // 회원정보 수정 API 호출
+              const response = await updateUserInfo({
+                preferredLang: selectedLang,
+              });
+              
+              console.log('✅ 언어 설정 수정 성공:', response);
+              
+              // Zustand 상태 업데이트
+              if (authUser) {
+                setUserInfo({
+                  ...authUser,
+                  preferredLang: selectedLang,
+                });
+              }
+              
+              router.back(); // 마이페이지로 돌아가기
+            } catch (error: any) {
+              console.error('❌ 언어 설정 수정 실패:', error);
+              
+              // HTTP 상태 코드별 에러 메시지 처리 - 현재는 콘솔 로그만
+              if (error.response?.status === 409) {
+                console.warn('Same language already selected');
+                // 같은 언어를 선택한 경우에는 성공으로 처리하고 돌아가기
+                router.back();
+                return;
+              }
+              
+              // TODO: 에러 처리 UI 추가 (Toast나 Alert 표시)
+            } finally {
+              setSaveLoading(false);
+            }
+          } else {
+            // 회원가입 플로우에서는 약관 동의 모달 표시
+            setAgreementVisible(true);
+          }
+        }}
       >
         {/* 언어 선택 영역 */}
         <View className="mt-6 space-y-3">
@@ -144,9 +144,6 @@ export default function LanguageSelectPage() {
         title="Terms Agreement"
       >
         <AgreementModal
-          agreements={agreements}
-          onChange={toggleAgreement}
-          onChangeAll={toggleAllAgreements}
           nextRoute={nextPath}
           onComplete={() => setAgreementVisible(false)}
           filterPrefixes={['COMMON']}
