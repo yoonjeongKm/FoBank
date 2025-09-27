@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import FoFoImage from '@/assets/png/FoFoQue.png';
 import { colors } from '@/constants/colors';
 import CategoriesSection from '@/features/recommend/components/layout/CategoriesSection';
 import PrdCardItem from '@/features/recommend/components/PrdCardItem';

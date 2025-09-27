@@ -1,5 +1,3 @@
-// src/features/mypage/api/mypage.api.ts
-import axiosInstance from '@/features/shared/api/axiosInstance';
 import type {
   AccountNickPatchRequest,
   DisconnectAccountRequest,
@@ -7,9 +5,8 @@ import type {
   GetMyAccountListRequest,
   GetMyAccountTransactionDetailRequest,
   GetMyAccountTransactionListRequest,
-  PrimaryAccountPatchRequest,
 } from '@/features/asset/types/account/myAcct.request.dto';
-import {
+import type {
   AccountNickPatchResponse,
   AvailableAccountList,
   DisconnectAccountResponse,
@@ -20,6 +17,7 @@ import {
   LinkingAccountResponse,
   PrimaryAccountPatchResponse,
 } from '@/features/asset/types/account/myAcct.response.dto';
+import axiosInstance from '@/features/shared/api/axiosInstance';
 
 /** GET /api/users/me/accounts */
 export async function getMyAccountList(params: GetMyAccountListRequest) {
