@@ -1,7 +1,7 @@
 import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BankLogo from '@/features/asset/components/ui/BankLogo';
@@ -15,11 +15,31 @@ import IsLoading from '@/features/shared/components/ui/IsLoading';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
 
+/**
+ *  데이터 분기 처리 로직 정리
+ *
+ * 1) isLoading === true
+ *    → 로딩 스피너(IsLoading 컴포넌트) 노출
+ *
+ * 2) isError === true
+ *    → 네트워크/서버 에러로 판단,
+ *      "Failed to load ..." 메시지 노출
+ *
+ * 3) !data?.accounts.accounts.length / !data?.cards.cardList.length
+ *    → 데이터 정상 조회되었으나 빈 배열 →
+ *      "There are no linked ..." 메시지 노출
+ *
+ * 4) 위 조건 모두 아니면
+ *    → 정상 데이터 렌더링
+ */
 export default function AssetMainPage() {
+  const { data, isLoading, isError } = useMyAssetList({}, {});
+
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
+
   const userName = useAuthStore.getState().user?.fullNm ?? 'User';
-  const { data, isLoading, isError } = useMyAssetList({}, {});
+
   const totalBalance =
     data?.accounts.accounts
       .map((a) => Number(a.acctBalance))
@@ -78,11 +98,13 @@ export default function AssetMainPage() {
 
             {isLoading ? (
               <View className="items-center justify-center py-6">
-                <ActivityIndicator size="large" color="#007AFF" />
+                <IsLoading />
               </View>
             ) : isError ? (
-              <IsError />
-            ) : data?.accounts.accounts.length ? (
+              <IsError content={'Failed to load accounts. Please try again.'} />
+            ) : !data?.accounts.accounts.length ? (
+              <IsError content={'There are no linked accounts.'} />
+            ) : (
               <View className="gap-3">
                 {data.accounts.accounts.slice(0, 5).map((account: Accounts) => (
                   <Pressable
@@ -102,8 +124,6 @@ export default function AssetMainPage() {
                   </Pressable>
                 ))}
               </View>
-            ) : (
-              <Text className="py-6 text-center text-gray-500">No accounts available</Text>
             )}
           </View>
 
@@ -129,10 +149,14 @@ export default function AssetMainPage() {
             </View>
 
             {isLoading ? (
-              <IsLoading />
+              <View className="items-center justify-center py-6">
+                <IsLoading />
+              </View>
             ) : isError ? (
-              <IsError />
-            ) : data?.cards.cardList.length ? (
+              <IsError content={'Failed to load cards. Please try again.'} />
+            ) : !data?.cards.cardList.length ? (
+              <IsError content={'There are no linked cards.'} />
+            ) : (
               <View className="gap-3">
                 {data.cards.cardList.slice(0, 5).map((card) => (
                   <Pressable
@@ -158,8 +182,6 @@ export default function AssetMainPage() {
                   </Pressable>
                 ))}
               </View>
-            ) : (
-              <Text className="py-6 text-center text-gray-500">No cards available</Text>
             )}
           </View>
         </View>

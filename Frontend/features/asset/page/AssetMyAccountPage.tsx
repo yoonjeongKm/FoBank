@@ -23,6 +23,7 @@ export default function AssetMyAccountPage() {
 
   const accountSortList = data?.accounts;
 
+  // 상단 오른쪽 + 아이콘
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
@@ -54,9 +55,9 @@ export default function AssetMyAccountPage() {
           {isLoading ? (
             <IsLoading />
           ) : isError ? (
-            <IsError />
+            <IsError content={'Failed to load accounts. Please try again.'} />
           ) : !accountSortList || accountSortList.length === 0 ? (
-            <IsError />
+            <IsError content={'There are no linked accounts.'} />
           ) : (
             <View className="flex gap-4">
               {/* Total Balance */}
@@ -90,6 +91,7 @@ export default function AssetMyAccountPage() {
                 </Pressable>
               ))}
 
+              {/* Show More / Show Less */}
               {accountSortList && accountSortList.length > 5 && (
                 <View className="mt-2 flex-1 items-center">
                   <Pressable

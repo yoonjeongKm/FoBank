@@ -1,14 +1,14 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 
-import DetailLayout from '@/features/shared/components/layout/DetailLayout';
-import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
-import { useAvailableLinkCardList, useLinkingCard } from '@/features/asset/hooks/useCardQuery';
-import IsLoading from '@/features/shared/components/ui/IsLoading';
-import IsError from '@/features/shared/components/ui/IsError';
 import BankLogo from '@/features/asset/components/ui/BankLogo';
+import { useAvailableLinkCardList, useLinkingCard } from '@/features/asset/hooks/useCardQuery';
+import AlertModal from '@/features/shared/components/layout/alert-modal/AlertModal';
+import DetailLayout from '@/features/shared/components/layout/DetailLayout';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 export default function AssetMyCardLinkPage() {
   const { data, isLoading, isError } = useAvailableLinkCardList();
@@ -114,25 +114,49 @@ export default function AssetMyCardLinkPage() {
             </View>
 
             <View className="flex gap-3">
-              {isLoading ? (
-                <IsLoading />
-              ) : isError ? (
-                <IsError />
-              ) : (availableCardList?.length ?? 0) === 0 ? (
-                <IsError content="No available cards." />
-              ) : (
-                displayedCards?.map((card) => (
-                  <View
-                    key={card.cardNo}
-                    className="flex-row items-center rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
-                  >
-                    <BankLogo url={card.cardPrdImgUrl} size={50} />
-                    <View className={'ml-5 flex-1'}>
-                      <Text className="text-base text-black">{card.cardName}</Text>
-                      <Text className="text-sm text-customGray1">{card.cardNo}</Text>
+              {/* 로딩 */}
+              {isLoading && <IsLoading />}
+
+              {/* 에러 */}
+              {!isLoading && isError && (
+                <IsError content="Failed to load available cards. Please try again." />
+              )}
+
+              {/* 데이터 없음 */}
+              {!isLoading && !isError && (availableCardList?.length ?? 0) === 0 && (
+                <IsError content="No linkable cards available." />
+              )}
+
+              {/* 정상 */}
+              {!isLoading && !isError && (availableCardList?.length ?? 0) > 0 && (
+                <>
+                  {displayedCards?.map((card) => (
+                    <View
+                      key={card.cardNo}
+                      className="flex-row items-center rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                    >
+                      <BankLogo url={card.cardPrdImgUrl} size={50} />
+                      <View className="ml-5 flex-1">
+                        <Text className="text-base text-black">{card.cardName}</Text>
+                        <Text className="text-sm text-customGray1">{card.cardNo}</Text>
+                      </View>
                     </View>
-                  </View>
-                ))
+                  ))}
+
+                  {/* 더보기 버튼 */}
+                  {availableCardList!.length > 5 && (
+                    <View className="mt-4 items-center">
+                      <Pressable
+                        onPress={() => setShowAll((prev) => !prev)}
+                        className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
+                      >
+                        <Text className="body-xss-medium text-primaryBlue1">
+                          {showAll ? 'Show Less ▲' : 'Show More ▼'}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </>
               )}
             </View>
 

@@ -93,22 +93,6 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
     setActiveModal('DETAIL');
   };
 
-  if (isLoading) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
-        <IsLoading />
-      </SafeAreaView>
-    );
-  }
-
-  if (isError || !data) {
-    return (
-      <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
-        <IsError />
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
       <ScrollView className="p-4">
@@ -123,63 +107,78 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
             elevation: 2,
           }}
         >
-          {/* Card Info Header */}
-          <View className="flex flex-row items-center justify-between">
-            <View className="flex gap-2">
-              <Text className="text-customGray1 body-md-regular">{detailValue?.cardNick}</Text>
-              <Text className="text-gray-900 title-xl-bold">
-                -{Number(totalBalance).toLocaleString('en-US')} KRW
-              </Text>
-            </View>
+          {isLoading ? (
+            <IsLoading />
+          ) : isError ? (
+            <IsError content="Failed to load card details. Please try again." />
+          ) : !detailValue ? (
+            <IsError content="No card details available." />
+          ) : (
+            <>
+              {/* Card Info Header */}
+              <View className="flex flex-row items-center justify-between">
+                <View className="flex gap-2">
+                  <Text className="text-customGray1 body-md-regular">{detailValue.cardNick}</Text>
+                  <Text className="text-gray-900 title-xl-bold">
+                    {Number(totalBalance).toLocaleString('en-US')} KRW
+                  </Text>
+                </View>
 
-            {detailValue?.cardPrdImgUrl ? (
-              <Image
-                source={{ uri: detailValue?.cardPrdImgUrl }}
-                style={{ width: 70, height: 110, resizeMode: 'contain' }}
-              />
-            ) : (
-              <View className="h-28 w-20 items-center justify-center rounded-lg bg-gray-200">
-                <Text className="text-xs text-gray-400">No Image</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Card Issuer Info */}
-          {detailValue?.cardIssuer && (
-            <View className="flex flex-row">
-              <View className="mb-2 flex flex-row items-center gap-2">
-                {detailValue.cardIssuer.cardIssuerLogoUrl && (
-                  <BankLogo url={detailValue?.cardIssuer?.cardIssuerLogoUrl.toString()} size={23} />
-                )}
-                <Text className="font-medium text-gray-600">
-                  {detailValue.cardIssuer.cardIssuerNmEn || 'Unknown Issuer'}
-                </Text>
-              </View>
-              <Text className="text-gray-600 body-sm-regular"> ({detailValue?.cardNo})</Text>
-            </View>
-          )}
-
-          {/* Card Benefits */}
-          {detailValue?.benefit && detailValue.benefit.length > 0 && (
-            <View className="border-t border-gray-100 pt-4">
-              <Text className="mb-3 font-semibold text-gray-700">Card Benefits</Text>
-              <View className="flex flex-row flex-wrap gap-2">
-                {detailValue.benefit.map((benefit, index) => (
-                  <View
-                    key={index}
-                    className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2"
-                  >
-                    <Text className="text-sm font-medium text-blue-800">
-                      {benefit.benefitCtgNmEn || benefit.benefitCtgNm}
-                    </Text>
-                    <Text className="text-xs text-blue-600">{benefit.dscntRate}% Discount</Text>
-                    {benefit.benefitDscrpt && (
-                      <Text className="mt-1 text-xs text-blue-500">{benefit.benefitDscrpt}</Text>
-                    )}
+                {detailValue.cardPrdImgUrl ? (
+                  <Image
+                    source={{ uri: detailValue.cardPrdImgUrl }}
+                    style={{ width: 70, height: 110, resizeMode: 'contain' }}
+                  />
+                ) : (
+                  <View className="h-28 w-20 items-center justify-center rounded-lg bg-gray-200">
+                    <Text className="text-xs text-gray-400">No Image</Text>
                   </View>
-                ))}
+                )}
               </View>
-            </View>
+
+              {/* Card Issuer Info */}
+              {detailValue.cardIssuer && (
+                <View className="flex flex-row">
+                  <View className="mb-2 flex flex-row items-center gap-2">
+                    {detailValue.cardIssuer.cardIssuerLogoUrl && (
+                      <BankLogo
+                        url={detailValue.cardIssuer.cardIssuerLogoUrl.toString()}
+                        size={23}
+                      />
+                    )}
+                    <Text className="font-medium text-gray-600">
+                      {detailValue.cardIssuer.cardIssuerNmEn || 'Unknown Issuer'}
+                    </Text>
+                  </View>
+                  <Text className="text-gray-600 body-sm-regular"> ({detailValue.cardNo})</Text>
+                </View>
+              )}
+
+              {/* Card Benefits */}
+              {detailValue.benefit && detailValue.benefit.length > 0 && (
+                <View className="border-t border-gray-100 pt-4">
+                  <Text className="mb-3 font-semibold text-gray-700">Card Benefits</Text>
+                  <View className="flex flex-row flex-wrap gap-2">
+                    {detailValue.benefit.map((benefit, index) => (
+                      <View
+                        key={index}
+                        className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2"
+                      >
+                        <Text className="text-sm font-medium text-blue-800">
+                          {benefit.benefitCtgNmEn || benefit.benefitCtgNm}
+                        </Text>
+                        <Text className="text-xs text-blue-600">{benefit.dscntRate}% Discount</Text>
+                        {benefit.benefitDscrpt && (
+                          <Text className="mt-1 text-xs text-blue-500">
+                            {benefit.benefitDscrpt}
+                          </Text>
+                        )}
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
+            </>
           )}
         </View>
 
@@ -197,11 +196,20 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
           <Text className="mb-4 text-lg font-bold text-gray-900">
             This Month&#39;s Card Spending
           </Text>
-          <TransactionHistory
-            groupedBills={groupedBills}
-            type="card"
-            onPressItem={handlePressItem}
-          />
+
+          {isLoading ? (
+            <IsLoading />
+          ) : isError ? (
+            <IsError content="Failed to load transactions. Please try again." />
+          ) : txList.length === 0 ? (
+            <IsError content="No transactions this month." />
+          ) : (
+            <TransactionHistory
+              groupedBills={groupedBills}
+              type="card"
+              onPressItem={handlePressItem}
+            />
+          )}
         </View>
       </ScrollView>
 
