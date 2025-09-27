@@ -14,50 +14,56 @@ interface ErrorResponse {
 }
 
 /**
- * PIN 로그인 관련 에러를 사용자 친화적인 메시지로 변환
+ * PIN 로그인 관련 에러를 사용자 친화적인 메시지로 변환 (영어)
  */
 export function getPinLoginErrorMessage(error: ErrorResponse): string {
   const status = error.response?.status;
   const serverMessage = error.response?.data?.message;
   const errorCode = error.response?.data?.code;
 
+  // 먼저 서버 메시지가 한국어인 경우 영어로 번역
+  if (serverMessage && isKoreanMessage(serverMessage)) {
+    const translatedMessage = translateKoreanToEnglish(serverMessage);
+    if (translatedMessage !== 'An error occurred. Please try again.') {
+      return translatedMessage; // 번역이 성공한 경우
+    }
+  }
+
   switch (status) {
     case 400:
       if (serverMessage?.includes('PIN') || serverMessage?.includes('pin')) {
-        return 'PIN 번호가 올바르지 않습니다.';
+        return 'Incorrect PIN. Please try again.';
       }
-      return '잘못된 요청입니다.';
+      return 'Invalid request.';
 
     case 401:
-      return 'PIN 번호를 다시 확인해주세요.';
+      return 'Incorrect PIN. Please try again.';
 
     case 403:
-      if (serverMessage?.includes('잠김') || serverMessage?.includes('lock')) {
-        return 'PIN을 5번 이상 틀려 계정이 잠겼습니다.\n본인 인증을 통해 PIN을 재설정해주세요.';
+      // 403은 USER_LOCKED 에러 - 계정 잠김 상태
+      if (serverMessage?.includes('잠김') || serverMessage?.includes('lock') || 
+          serverMessage?.includes('잠긴') || serverMessage?.includes('USER_LOCKED')) {
+        return 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.';
       }
-      return 'PIN 번호를 다시 확인해주세요.';
+      // 일반적인 403은 계정 잠금으로 처리
+      return 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.';
 
     case 404:
       // PIN 로그인에서 404는 보통 잘못된 PIN을 의미함
       if (serverMessage?.includes('사용자') || serverMessage?.includes('user')) {
-        return 'PIN 번호를 다시 확인해주세요.';
+        return 'Incorrect PIN. Please try again.';
       }
-      return 'PIN 번호를 다시 확인해주세요.';
+      return 'Incorrect PIN. Please try again.';
 
     case 429:
-      return '너무 많은 시도를 했습니다.\n잠시 후 다시 시도해주세요.';
+      return 'Too many attempts.\nPlease try again later.';
 
     case 500:
     case 502:
     case 503:
-      return '서버에 문제가 발생했습니다.\n잠시 후 다시 시도해주세요.';
+      return 'Server error occurred.\nPlease try again later.';
 
     default:
-      // 서버에서 한국어 메시지를 보낸 경우 그대로 사용
-      if (serverMessage && isKoreanMessage(serverMessage)) {
-        return serverMessage;
-      }
-      
       // 일반적인 PIN 관련 에러 키워드 확인
       const pinErrorKeywords = [
         'pin', 'password', 'incorrect', 'wrong', 'invalid', 
@@ -66,10 +72,10 @@ export function getPinLoginErrorMessage(error: ErrorResponse): string {
       
       const lowerMessage = serverMessage?.toLowerCase() || '';
       if (pinErrorKeywords.some(keyword => lowerMessage.includes(keyword))) {
-        return 'PIN 번호를 다시 확인해주세요.';
+        return 'Incorrect PIN. Please try again.';
       }
 
-      return '로그인 중 오류가 발생했습니다.\n다시 시도해주세요.';
+      return 'Login failed.\nPlease try again.';
   }
 }
 
@@ -163,6 +169,23 @@ function translateKoreanToEnglish(koreanMessage: string): string {
     'Redis에서 인증 정보를 찾을 수 없습니다': 'Phone verification has expired. Please verify your phone number again.',
     '휴대폰 인증이 만료되었습니다': 'Phone verification has expired. Please verify your phone number again.',
     
+    // PIN 로그인 관련
+    'PIN 번호가 올바르지 않습니다': 'Incorrect PIN. Please try again.',
+    'PIN 번호를 다시 확인해주세요': 'Incorrect PIN. Please try again.',
+    '비밀번호가 틀렸습니다': 'Incorrect PIN. Please try again.',
+    '잘못된 PIN입니다': 'Incorrect PIN. Please try again.',
+    'PIN이 일치하지 않습니다': 'Incorrect PIN. Please try again.',
+    '핀번호가 올바르지 않습니다': 'Incorrect PIN. Please try again.',
+    '핀번호를 다시 확인해주세요': 'Incorrect PIN. Please try again.',
+    '사용자를 찾을 수 없습니다': 'Incorrect PIN. Please try again.',
+    
+    // 계정 잠금 관련
+    'PIN을 5번 이상 틀려 계정이 잠겼습니다': 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.',
+    '계정이 잠겼습니다': 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.',
+    '잠긴 계정입니다': 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.',
+    'USER_LOCKED': 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.',
+    '잠김': 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.',
+    
     // 회원가입 관련
     '회원가입 정보가 올바르지 않습니다': 'Invalid signup information.',
     '이미 가입된 사용자입니다': 'User already exists.',
@@ -173,6 +196,7 @@ function translateKoreanToEnglish(koreanMessage: string): string {
     '서버 오류가 발생했습니다': 'Server error occurred.',
     '잘못된 요청입니다': 'Invalid request.',
     '권한이 없습니다': 'Access denied.',
+    '로그인에 실패했습니다': 'Login failed.',
   };
 
   // 완전 일치 번역
@@ -193,6 +217,17 @@ function translateKoreanToEnglish(koreanMessage: string): string {
     }
   }
 
+  if (koreanMessage.includes('PIN') || koreanMessage.includes('핀번호') || koreanMessage.includes('비밀번호')) {
+    if (koreanMessage.includes('올바르지') || koreanMessage.includes('틀렸') || koreanMessage.includes('일치하지') || koreanMessage.includes('확인해주세요')) {
+      console.log('✅ 부분 일치 번역: PIN 오류');
+      return 'Incorrect PIN. Please try again.';
+    }
+    if (koreanMessage.includes('잠김') || koreanMessage.includes('5번')) {
+      console.log('✅ 부분 일치 번역: 계정 잠금');
+      return 'Account locked due to 5 incorrect PIN attempts.\nPlease reset your PIN through phone verification.';
+    }
+  }
+
   if (koreanMessage.includes('인증번호')) {
     if (koreanMessage.includes('일치하지') || koreanMessage.includes('맞지')) {
       console.log('✅ 부분 일치 번역: 인증번호 불일치');
@@ -207,6 +242,11 @@ function translateKoreanToEnglish(koreanMessage: string): string {
   if (koreanMessage.includes('tempKey') || koreanMessage.includes('임시')) {
     console.log('✅ 부분 일치 번역: TempKey 관련');
     return 'Temporary authentication key is invalid or expired.';
+  }
+
+  if (koreanMessage.includes('사용자를 찾을 수 없습니다') || koreanMessage.includes('로그인에 실패')) {
+    console.log('✅ 부분 일치 번역: 로그인 실패');
+    return 'Incorrect PIN. Please try again.';
   }
 
   // 번역이 없으면 기본 에러 메시지
