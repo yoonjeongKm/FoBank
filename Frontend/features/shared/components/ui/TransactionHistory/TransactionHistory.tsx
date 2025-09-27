@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import IsError from '@/features/shared/components/ui/IsError';
 import { formatDateTime } from '@/features/shared/utils/dateFormat';
 
 import type {
@@ -9,7 +10,6 @@ import type {
   TransactionHistoryProps,
   TransactionItem,
 } from './TransactionHistory.types';
-import IsError from '@/features/shared/components/ui/IsError';
 
 function TransactionHistory<T extends TransactionItem>({
   groupedBills,

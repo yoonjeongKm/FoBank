@@ -9,6 +9,8 @@ import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
 import { useMyCardList } from '@/features/asset/hooks/useCardQuery';
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+import IsError from '@/features/shared/components/ui/IsError';
 
 export default function AssetMyCardPage() {
   const navigation = useNavigation();
@@ -46,18 +48,12 @@ export default function AssetMyCardPage() {
           }}
         >
           {isLoading ? (
-            <View className="flex-1 items-center justify-center py-8">
-              <ActivityIndicator size="large" color="#007AFF" />
-            </View>
+            <IsLoading />
           ) : isError ? (
-            <View className="flex-1 items-center justify-center py-8">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="title-md-medium mt-4 text-customGray1">Failed to load cards</Text>
-            </View>
-          ) : data && data.cardList.length > 0 ? (
+            <IsError content={'Failed to load accounts. Please try again.'} />
+          ) : !data || data.cardList.length === 0 ? (
+            <IsError content={'There are no linked cards.'} />
+          ) : (
             <View className="flex gap-4">
               {/* 이번 달 총 지출 */}
               <View className="mb-2">
@@ -107,10 +103,6 @@ export default function AssetMyCardPage() {
                   </Pressable>
                 </View>
               )}
-            </View>
-          ) : (
-            <View className="flex-1 items-center justify-center py-8">
-              <Text className="text-customGray1">No cards available</Text>
             </View>
           )}
         </View>
