@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { AxiosError } from 'axios';
 
 import { PinDisplay } from '@/features/shared/components/layout/PinDisplay';
 import { useSignupStore } from '@/features/user/store/useSignupStore';
 import { useAuthStore } from '@/features/shared/store/authStore';
 import { Keypad } from '@/features/shared/components/layout/KeyPad';
 import { useSignup, useResetPin } from '@/features/user/hooks/useAuth';
-import { loginPin } from '@/features/user/api/auth.api';
+import { loginPin, deleteUser } from '@/features/user/api/auth.api';
+import queryClient from '@/features/shared/providers/QueryProvider';
 import {
   getPinLoginErrorMessage,
   getPinResetErrorMessage,
@@ -24,6 +26,8 @@ export default function VerificationScreen() {
   const [error, setError] = useState<string | null>(null);
   const [failureCount, setFailureCount] = useState(0); // PIN 실패 횟수
   const [isResetMode, setIsResetMode] = useState(false);
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const LENGTH = 6;
 
@@ -31,6 +35,7 @@ export default function VerificationScreen() {
   const tempKey = useAuthStore((s) => s.tempKey);
   const accessToken = useAuthStore((s) => s.accessToken);
   const setAuth = useAuthStore((s) => s.setAuth);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
   const setUserField = useSignupStore((s) => s.setUserField);
   const buildSignupRequest = useSignupStore((s) => s.buildSignupRequest);
 
@@ -47,6 +52,7 @@ export default function VerificationScreen() {
     resetPin?: string;
     payload?: string;
     payloadKey?: string;
+    deleteAccount?: string;
   }>();
 
   // 디버깅용 로그
@@ -57,95 +63,233 @@ export default function VerificationScreen() {
     if (params.resetPin === 'true' || params.mode === 'reset') {
       setIsResetMode(true);
     }
-  }, [params.resetPin, params.mode]);
+    if (params.deleteAccount === 'true' || params.mode === 'delete') {
+      setIsDeleteMode(true);
+    }
+  }, [params.resetPin, params.mode, params.deleteAccount]);
 
   // ✅ 현재 모드 결정 (쿼리 파라미터 > accessToken 여부)
-  const mode: 'signup' | 'login' | 'reset' = isResetMode
-    ? 'reset'
-    : params.mode === 'login'
-      ? 'login'
-      : params.mode === 'signup'
-        ? 'signup'
-        : accessToken
-          ? 'login'
-          : 'signup';
+  const mode: 'signup' | 'login' | 'reset' | 'delete' = isDeleteMode
+    ? 'delete'
+    : isResetMode
+      ? 'reset'
+      : params.mode === 'login'
+        ? 'login'
+        : params.mode === 'signup'
+          ? 'signup'
+          : accessToken
+            ? 'login'
+            : 'signup';
 
-  // 숫자 버튼 입력
+  // 회원가입 모드에서 tempKey 유효성 체크
+  useEffect(() => {
+    if (mode === 'signup') {
+      if (!tempKey) {
+        setError('Phone verification required. Please verify your phone number first.');
+        console.error('❌ 회원가입 시도 시 tempKey 없음');
+      } else if (tempKey.length < 10) {
+        setError('Authentication key is invalid. Please verify your phone number again.');
+        console.error('❌ 회원가입 시도 시 tempKey가 유효하지 않음:', tempKey.length);
+      } else {
+        // tempKey가 존재하고 형태가 올바르면 에러 제거
+        setError(null);
+      }
+    }
+  }, [mode, tempKey]);
+
+  // Number button input
   const onNumberPress = useCallback(
     (d: string) => {
-      // 로딩 중이거나 계정이 잠긴 상태면 입력 차단
-      if (isPending || isResetPending || failureCount >= 5) {
+      // Block input if loading or account is locked
+      if (isPending || isResetPending || deleteLoading || failureCount >= 5) {
         return;
       }
       setPin((prev) => (prev.length < LENGTH ? prev + d : prev));
     },
-    [isPending, isResetPending, failureCount],
+    [isPending, isResetPending, deleteLoading, failureCount],
   );
 
-  // 백스페이스
+  // Backspace
   const onBackspace = useCallback(() => {
-    // 로딩 중이거나 계정이 잠긴 상태면 입력 차단
-    if (isPending || isResetPending || failureCount >= 5) {
+    // Block input if loading or account is locked
+    if (isPending || isResetPending || deleteLoading || failureCount >= 5) {
       return;
     }
     setPin((prev) => prev.slice(0, -1));
-  }, [isPending, isResetPending, failureCount]);
+  }, [isPending, isResetPending, deleteLoading, failureCount]);
 
-  // 회원가입 실행
+  // Execute signup
   const handleSignup = useCallback(
     (pinCode: string) => {
       if (!tempKey) {
-        setError('인증 정보가 없습니다. 다시 시도해주세요.');
-        setPin(''); // 즉시 PIN 리셋
+        setError('Authentication information not found. Please try again.');
+        setPin(''); // Reset PIN immediately
         return;
       }
+
+      // tempKey 유효성 미리 체크 (기본적인 형태 검사)
+      if (tempKey.length < 10) {
+        console.warn('⚠️ tempKey가 너무 짧음:', tempKey.length);
+        setError('Authentication key is invalid. Please verify your phone number again.');
+        setPin('');
+        setStep(1);
+        setFirstPin('');
+        return;
+      }
+
       setUserField('pinCode', pinCode);
-      setPin(''); // API 호출 전 즉시 PIN 리셋하여 무한 요청 방지
+      setPin(''); // Reset PIN immediately before API call to prevent infinite requests
 
       const request = buildSignupRequest();
       const finalRequest = { ...request, tempKey };
 
-      console.log('📤 회원가입 요청 DTO:', finalRequest);
+      console.log('📤 회원가입 요청 상세 정보:', {
+        tempKey: `${tempKey.substring(0, 10)}...`,
+        tempKeyLength: tempKey.length,
+        tempKeyFull: tempKey, // 전체 tempKey (디버깅용)
+        tempKeyType: tempKey.includes('-') ? 'UUID 형태' : '기타 형태',
+        requestTime: new Date().toISOString()
+      });
+
+      // 📊 회원가입 요청 데이터 상세 분석
+      console.log('📊 회원가입 요청 필드 분석:', {
+        hasEmail: !!finalRequest.email,
+        emailValue: finalRequest.email,
+        hasPhoneNo: !!finalRequest.phoneNo,
+        phoneNoValue: finalRequest.phoneNo,
+        hasFirstNm: !!finalRequest.firstNm,
+        firstNmValue: finalRequest.firstNm,
+        hasLastNm: !!finalRequest.lastNm,
+        lastNmValue: finalRequest.lastNm,
+        hasArcNo: !!finalRequest.arcNo,
+        arcNoLength: finalRequest.arcNo?.length,
+        hasArcIssueDate: !!finalRequest.arcIssueDate,
+        arcIssueDateValue: finalRequest.arcIssueDate,
+        hasPreferredLang: !!finalRequest.preferredLang,
+        preferredLangValue: finalRequest.preferredLang,
+        hasPinCode: !!finalRequest.pinCode,
+        pinCodeLength: finalRequest.pinCode?.length,
+        hasAgreements: !!finalRequest.agreements,
+        agreementsCount: finalRequest.agreements?.length || 0,
+        agreementsDetails: finalRequest.agreements?.map(a => ({
+          agrmId: a.agrmId,
+          isAgreed: a.isAgreed,
+          hasAgreedAt: !!a.agreedAt
+        }))
+      });
+
+      console.log('📤 회원가입 요청 DTO (일부):', {
+        ...finalRequest,
+        tempKey: `${tempKey.substring(0, 10)}...` // 로그에서는 일부만
+      });
 
       signup(finalRequest, {
         onSuccess: () => {
           console.log('🎉 회원가입 & 자동 로그인 성공');
-          setFailureCount(0); // 성공 시 실패 횟수 초기화
+          setFailureCount(0); // Reset failure count on success
           router.replace('/');
         },
         onError: (err) => {
+          const axiosErr = err as any; // Type assertion for axios error properties
           console.error('❌ 회원가입 실패:', err);
-          setError(getSignupErrorMessage(err));
+          console.error('❌ 에러 상세 분석:', {
+            // HTTP 상태 정보
+            httpStatus: axiosErr?.response?.status,
+            statusText: axiosErr?.response?.statusText,
+
+            // 서버 응답 메시지
+            serverMessage: axiosErr?.response?.data?.message,
+            serverCode: axiosErr?.response?.data?.code,
+            serverData: axiosErr?.response?.data,
+
+            // 요청 상태 정보
+            tempKeyExists: !!tempKey,
+            tempKeyLength: tempKey?.length,
+            requestUrl: axiosErr?.config?.url,
+            requestMethod: axiosErr?.config?.method,
+
+            // 클라이언트 에러 정보
+            clientMessage: err?.message,
+            errorName: err?.name,
+            errorStack: err?.stack,
+
+            // 네트워크 정보
+            isNetworkError: axiosErr?.code === 'NETWORK_ERROR',
+            isTimeout: axiosErr?.code === 'ECONNABORTED',
+
+            timestamp: new Date().toISOString()
+          });
+
+          // 500 에러인 경우 추가 분석
+          if (axiosErr?.response?.status === 500) {
+            console.error('🚨 500 Internal Server Error 상세 분석:', {
+              possibleCauses: [
+                'SSAFY OpenAPI 연동 실패',
+                'Database 연결 문제',
+                'ARC 암호화 실패',
+                'Agreement 처리 실패',
+                'User 생성 실패'
+              ],
+              troubleshooting: [
+                '백엔드 서버 로그 확인 필요',
+                'Database 연결 상태 확인',
+                '외부 API 상태 확인',
+                '요청 데이터 유효성 검증'
+              ],
+              requestDataSummary: {
+                email: finalRequest?.email,
+                phoneNo: finalRequest?.phoneNo,
+                arcNo: finalRequest?.arcNo ? `${finalRequest.arcNo.substring(0, 3)}***` : 'none',
+                agreementsCount: finalRequest?.agreements?.length || 0
+              }
+            });
+          }
+
+          const errorMessage = getSignupErrorMessage(err);
+          setError(errorMessage);
           setStep(1);
           setFirstPin('');
           setPin('');
+
+          // tempKey 관련 에러면 전화번호 인증 페이지로 이동 안내
+          const serverMessage = axiosErr?.response?.data?.message || err?.message || '';
+          if (
+            serverMessage.includes('sms') ||
+            serverMessage.includes('인증번호') ||
+            serverMessage.includes('tempKey') || serverMessage.includes('임시')) {
+            setTimeout(() => {
+              console.log('🔄 tempKey 관련 에러로 전화번호 인증 페이지 이동 안내');
+              // 3초 후 전화번호 인증 페이지로 자동 이동
+              router.replace('/user/PhoneAuthPage');
+            }, 3000);
+          }
         },
       });
     },
     [tempKey, signup, setUserField, buildSignupRequest],
   );
 
-  // PIN 재설정 실행
+  // Execute PIN reset
   const handleResetPin = useCallback(
     (newPinCode: string) => {
-      // PhoneAuthPage에서 입력한 실제 전화번호 사용 (마스킹 안 된 번호)
+      // Use actual phone number entered in PhoneAuthPage (non-masked number)
       const actualPhoneNo = useSignupStore.getState().user.phoneNo;
       if (!actualPhoneNo) {
         console.error('❌ 실제 전화번호 정보 없음');
-        setError('전화번호 정보를 찾을 수 없습니다. 다시 인증해주세요.');
-        setPin(''); // 즉시 PIN 리셋
+        setError('Phone number information not found. Please verify again.');
+        setPin(''); // Reset PIN immediately
         return;
       }
 
       console.log('📱 실제 전화번호:', actualPhoneNo);
-      setPin(''); // API 호출 전 즉시 PIN 리셋하여 무한 요청 방지
+      setPin(''); // Reset PIN immediately before API call to prevent infinite requests
 
       resetPinMutation(
         { phoneNo: actualPhoneNo, newPinCode },
         {
           onSuccess: () => {
             console.log('🎉 PIN 재설정 & 자동 로그인 성공');
-            setFailureCount(0); // 성공 시 실패 횟수 초기화
+            setFailureCount(0); // Reset failure count on success
             // redirect 경로가 있으면 해당 경로로, 없으면 홈으로
             const redirectPath = params.redirect ? decodeURIComponent(params.redirect) : '/';
             router.replace(redirectPath as any);
@@ -163,25 +307,64 @@ export default function VerificationScreen() {
     [resetPinMutation, params],
   );
 
-  // 계정 잠김 처리 함수
+  // Execute account deletion
+  const handleDeleteAccount = useCallback(
+    async (pinCode: string) => {
+      try {
+        setDeleteLoading(true);
+        setPin(''); // Reset PIN immediately before API call to prevent infinite requests
+
+        const response = await deleteUser({ pinCode });
+        console.log('✅ 회원탈퇴 성공:', response);
+
+        // Initialize all states after account deletion completion
+        await clearAuth();                // Initialize Zustand
+        queryClient.removeQueries();      // Initialize React Query cache
+
+        // Navigate to account deletion completion page (or splash page)
+        router.replace('/common/SplashPage');
+
+      } catch (error: any) {
+        console.error('❌ 회원탈퇴 실패:', error);
+
+        // Handle PIN errors
+        if (error.response?.status === 400) {
+          setError('Invalid PIN. Please try again.');
+        } else if (error.response?.status === 404) {
+          setError('User not found. Please contact support.');
+        } else if (error.response?.status === 409) {
+          setError('Account is already deleted.');
+        } else {
+          setError('Failed to delete account. Please try again.');
+        }
+
+        setPin('');
+      } finally {
+        setDeleteLoading(false);
+      }
+    },
+    [clearAuth],
+  );
+
+  // Account lock handling function
   const handleAccountLock = useCallback(async () => {
     console.log('🔒 계정 잠김 처리 시작');
     await AsyncStorage.setItem('accountLocked', 'true');
-    await useAuthStore.getState().clearAuth(); // 현재 인증 상태 정리
+    await useAuthStore.getState().clearAuth(); // Clear current authentication state
     router.replace('/common/SplashPage');
   }, []);
 
-  // 로그인 실행
+  // Execute login
   const handleLogin = useCallback(
     async (pinCode: string) => {
-      setPin(''); // API 호출 전 즉시 PIN 리셋하여 무한 요청 방지
+      setPin(''); // Reset PIN immediately before API call to prevent infinite requests
 
       try {
         const res = await loginPin(pinCode);
         console.log('📥 로그인 응답:', res);
 
         if (res.status === 200) {
-          // 로그인 성공 시 실패 횟수 초기화
+          // Reset failure count on successful login
           setFailureCount(0);
           setError(null);
 
@@ -253,7 +436,7 @@ export default function VerificationScreen() {
             router.replace(redirectPath as any);
           }
         } else {
-          setError(res.message || '로그인에 실패했습니다.');
+          setError(res.message || 'Login failed.');
           setPin('');
         }
       } catch (err: any) {
@@ -264,20 +447,20 @@ export default function VerificationScreen() {
           code: err.response?.data?.code,
         });
 
-        // 실패 횟수 증가
+        // Increase failure count
         const newFailureCount = failureCount + 1;
         setFailureCount(newFailureCount);
 
-        // 5번째 실패 시 계정 잠김 처리
+        // Lock account on 5th failure
         if (newFailureCount >= 5) {
-          setError('PIN을 5번 잘못 입력하여 계정이 잠겼습니다.');
+          setError('Account locked due to 5 incorrect PIN attempts.');
           setTimeout(() => {
             handleAccountLock();
-          }, 2000); // 2초 후 스플래시로 이동
+          }, 2000); // Move to splash after 2 seconds
           return;
         }
 
-        // 시도 횟수와 함께 에러 메시지 표시
+        // Display error message with attempt count
         const baseErrorMessage = getPinLoginErrorMessage(err);
         setError(`${baseErrorMessage}\n(${newFailureCount}/5)`);
         setPin('');
@@ -286,12 +469,12 @@ export default function VerificationScreen() {
     [setAuth, params, failureCount, handleAccountLock],
   );
 
-  // PIN 입력 완료 시
+  // When PIN input is completed
   useEffect(() => {
-    console.log('현재 모드:', mode, 'PIN 입력 길이:', pin.length);
+    console.log('Current mode:', mode, 'PIN input length:', pin.length);
 
-    // 로딩 중이면 처리하지 않음 (무한 요청 방지)
-    if (isPending || isResetPending) {
+    // Don't process if loading (prevent infinite requests)
+    if (isPending || isResetPending || deleteLoading) {
       return;
     }
 
@@ -310,12 +493,14 @@ export default function VerificationScreen() {
               handleResetPin(pin);
             }
           } else {
-            setError('PIN이 일치하지 않습니다. 다시 시도해주세요.');
+            setError('PINs do not match. Please try again.');
             setFirstPin('');
             setPin('');
             setStep(1);
           }
         }
+      } else if (mode === 'delete') {
+        handleDeleteAccount(pin);
       } else {
         handleLogin(pin);
       }
@@ -327,9 +512,11 @@ export default function VerificationScreen() {
     handleSignup,
     handleLogin,
     handleResetPin,
+    handleDeleteAccount,
     mode,
     isPending,
     isResetPending,
+    deleteLoading,
   ]);
 
   return (
@@ -337,7 +524,7 @@ export default function VerificationScreen() {
       <View className="flex-1 items-center justify-center">
         <PinDisplay
           title={
-            isPending || isResetPending
+            isPending || isResetPending || deleteLoading
               ? 'Processing...'
               : mode === 'signup'
                 ? step === 1
@@ -347,19 +534,21 @@ export default function VerificationScreen() {
                   ? step === 1
                     ? 'Set new PIN'
                     : 'Confirm new PIN'
-                  : failureCount >= 5
-                    ? '계정이 잠겼습니다'
-                    : 'Enter your PIN'
+                  : mode === 'delete'
+                    ? 'Enter your PIN to delete account'
+                    : failureCount >= 5
+                      ? 'Account Locked'
+                      : 'Enter your PIN'
           }
           value={pin}
         />
         {error && <Text className="mt-4 text-center text-errorColor body-sm-regular">{error}</Text>}
 
-        {/* 비밀번호를 몰라요 버튼 - 로그인 모드일 때만 표시 (회원가입, PIN 재설정 모드에서는 숨김) */}
+        {/* "I don't know the password" button - shown only in login mode (hidden in signup and PIN reset modes) */}
         {mode === 'login' && (
           <TouchableOpacity
             onPress={() => {
-              // 휴대폰 인증을 위해 PhoneAuthPage로 이동
+              // Navigate to PhoneAuthPage for phone verification
               router.push('/user/PhoneAuthPage?resetPin=true');
             }}
             className="mt-12 rounded-md border border-black px-4 py-2"
@@ -372,7 +561,7 @@ export default function VerificationScreen() {
       <Keypad
         onNumberPress={onNumberPress}
         onBackspace={onBackspace}
-        disabled={pin.length >= LENGTH || isPending || isResetPending || failureCount >= 5}
+        disabled={pin.length >= LENGTH || isPending || isResetPending || deleteLoading || failureCount >= 5}
         className="shadow-[0px_-4px_16px_rgba(0,0,0,0.06)]"
       />
     </SafeAreaView>

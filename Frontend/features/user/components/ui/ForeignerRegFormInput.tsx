@@ -2,6 +2,7 @@ import { TextInput, View, Text } from 'react-native';
 import { colors } from '@/constants/colors';
 
 interface ForeignerRegFormInputProps {
+  fullName: string; // 사용자 전체 이름 (표시용)
   arcNo: string; // 외국인등록번호 전체 (앞6 + 뒤7)
   issueDate: string; // 발급일자
   serialNo: string; // 일련번호
@@ -12,6 +13,7 @@ interface ForeignerRegFormInputProps {
 }
 
 export default function ForeignerRegFormInput({
+  fullName,
   arcNo,
   issueDate,
   serialNo,
@@ -40,7 +42,19 @@ export default function ForeignerRegFormInput({
 
   return (
     <View className="w-full">
-      {/* 1. 외국인등록번호 */}
+      {/* 1. 등록된 이름 표시 */}
+      <View className="mb-3 space-y-3">
+        <Text className="text-customGray1 body-xs-medium">
+          Name on Foreign Registration Card
+        </Text>
+        <View className="rounded-lg border border-gray-300 bg-gray-50 px-4 py-3">
+          <Text className="text-gray-700 body-sm-medium">
+            {fullName || 'Name not entered'}
+          </Text>
+        </View>
+      </View>
+
+      {/* 2. 외국인등록번호 */}
       <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
           Foreign Registration Number <Text className="text-errorColor">*</Text>
@@ -87,7 +101,7 @@ export default function ForeignerRegFormInput({
         </View>
       </View>
 
-      {/* 2. 발급일자 */}
+      {/* 3. 발급일자 */}
       <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">
           Issue Date <Text className="text-errorColor">*</Text>
@@ -103,7 +117,7 @@ export default function ForeignerRegFormInput({
         />
       </View>
 
-      {/* 3. 일련번호 */}
+      {/* 4. 일련번호 */}
       <View className="mb-3 space-y-3">
         <Text className="text-customGray1 body-xs-medium">Serial Number</Text>
         <TextInput
