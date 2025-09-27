@@ -50,9 +50,9 @@ export default function CardDetailPage({ cardUniqueNo }: CardDetailPageProps) {
           style={{
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.5,
-            shadowRadius: 12,
-            elevation: 1,
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
+            elevation: 2,
           }}
         >
           <View className="flex items-center gap-5">
@@ -97,9 +97,9 @@ export default function CardDetailPage({ cardUniqueNo }: CardDetailPageProps) {
           className="mx-2 rounded-2xl bg-white p-6"
           style={{
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.5,
-            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
             elevation: 2,
           }}
         >

@@ -10,6 +10,8 @@ import { cardIssuers } from '@/features/recommend/constants/cardIssuers';
 import { cardCategories } from '@/features/recommend/constants/cardPrdCategory';
 import { useCardSearch } from '@/features/recommend/hooks/useCardSearch';
 import { useCardPrdList } from '@/features/recommend/hooks/usePrdCardQuery';
+import IsError from '@/features/shared/components/ui/IsError';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 const CATEGORIES = cardCategories;
 const CARD_ISSUERS = cardIssuers;
@@ -31,7 +33,7 @@ function CardPage() {
         />
       </Pressable>
 
-      {/*  필터 섹션은 항상 카드 결과 위에 고정 */}
+      {/*  필터 섹션 */}
       {showFilters && (
         <View className="mx-2 mb-2 rounded-2xl border border-gray-200 bg-white">
           {/* Benefit Categories */}
@@ -66,15 +68,42 @@ function CardPage() {
         </View>
       )}
 
+      {/* 적용된 필터 태그 */}
+      {(params.ctg || params.cardIssuer) && (
+        <View className="mx-4 mb-3 rounded-xl bg-blue-50 p-3">
+          <Text className="mb-2 text-sm font-semibold text-blue-800">Applied Filters:</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {/* Category filter */}
+            {params.ctg && (
+              <View className="flex-row items-center rounded-lg bg-blue-500 px-2 py-1">
+                <Text className="mr-2 text-xs font-medium text-white">{params.ctg}</Text>
+                <Pressable onPress={() => handleCategorySelect(undefined)}>
+                  <Ionicons name="close-circle" size={14} color="white" />
+                </Pressable>
+              </View>
+            )}
+
+            {/* Issuer filter */}
+            {params.cardIssuer && (
+              <View className="flex-row items-center rounded-lg bg-blue-500 px-2 py-1">
+                <Text className="mr-2 text-xs font-medium text-white">{params.cardIssuer}</Text>
+                <Pressable onPress={() => handleIssuerSelect(undefined)}>
+                  <Ionicons name="close-circle" size={14} color="white" />
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
+
       {/*  카드 리스트 / 에러 처리 */}
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#007AFF" />
+          <IsLoading />
         </View>
       ) : isError ? (
         <View className="flex-1 items-center justify-center">
-          <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
-          <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
+          <IsError content="Failed to load card products. Please try again." />
         </View>
       ) : data && data.cardPrdList.length > 0 ? (
         <ScrollView className="bg-white">
@@ -86,8 +115,7 @@ function CardPage() {
         </ScrollView>
       ) : (
         <View className="flex-1 items-center justify-center">
-          <Image source={FoFoImage} style={{ width: 150, height: 150, resizeMode: 'contain' }} />
-          <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
+          <IsError content="No matching card products found." />
         </View>
       )}
     </View>

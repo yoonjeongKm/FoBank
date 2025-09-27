@@ -1,6 +1,5 @@
-import clsx from 'clsx';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import clsx from 'clsx';
 import React, { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'react-native';
@@ -15,6 +14,8 @@ import { useNoticeInputFocus } from '@/features/notice/hooks/useNoticeInputFocus
 import { useGetNoticeList } from '@/features/notice/hooks/useNoticeQuery';
 import { useNoticeSearch } from '@/features/notice/hooks/useNoticeSearch';
 import MainHeader from '@/features/shared/components/layout/main-header/MainHeader';
+import IsLoading from '@/features/shared/components/ui/IsLoading';
+import IsError from '@/features/shared/components/ui/IsError';
 
 export default function NoticeMainPage() {
   const methods = useNoticeForm();
@@ -106,17 +107,12 @@ export default function NoticeMainPage() {
 
           {/* 공지 리스트 */}
           {isLoading ? (
-            <View className="flex-1 items-center justify-center py-12">
-              <ActivityIndicator size="large" color="#007AFF" />
-              <Text className="mt-3 text-customGray1">Loading notices...</Text>
+            <View className={'flex items-center justify-center py-6'}>
+              <IsLoading />
             </View>
           ) : data?.items.length === 0 ? (
-            <View className="flex-1 items-center justify-center py-12">
-              <Image
-                source={FoFoImage}
-                style={{ width: 150, height: 150, resizeMode: 'contain' }}
-              />
-              <Text className="title-md-medium mt-4 text-customGray1">No search results found</Text>
+            <View className={'flex items-center justify-center py-6'}>
+              <IsError content={'No search results found'} />
             </View>
           ) : (
             <View className="gap-3">

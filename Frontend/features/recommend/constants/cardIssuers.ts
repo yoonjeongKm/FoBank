@@ -5,7 +5,7 @@ interface issuersCategory {
 export const cardIssuers: issuersCategory[] = [
   {
     id: 1,
-    engName: 'KB Kookmin Bank',
+    engName: 'KB Kookmin',
   },
   {
     id: 2,
