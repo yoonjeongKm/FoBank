@@ -12,7 +12,7 @@ export function useUserInfoQuery() {
   const { accessToken } = useAuthStore();
 
   return useQuery({
-    queryKey: ['userInfo', accessToken],
+    queryKey: ['userInfo'],
     queryFn: getMyInfo,
     enabled: !!accessToken, // 토큰이 있을 때만 실행
     staleTime: 5 * 60 * 1000, // 5분간 캐시 유지
