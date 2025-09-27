@@ -1,8 +1,9 @@
 import { AntDesign, FontAwesome5 } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import MyAssetItem from '@/features/asset/components/ui/MyAssetItem';
@@ -12,33 +13,38 @@ import MainHeader from '@/features/shared/components/layout/main-header/MainHead
 import SettingModal from '@/features/shared/components/layout/SettingModal';
 import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
-import { useAuthStore } from '@/features/shared/store/authStore';
 import { requirePinVerification } from '@/features/shared/utils/authRedirect';
+import { useUserInfoQuery } from '@/features/user/hooks/useUserInfo';
 
-/**
- *  데이터 분기 처리 로직 정리
- *
- * 1) isLoading === true
- *    → 로딩 스피너(IsLoading 컴포넌트) 노출
- *
- * 2) isError === true
- *    → 네트워크/서버 에러로 판단,
- *      "Failed to load ..." 메시지 노출
- *
- * 3) !data?.accounts.accounts.length / !data?.cards.cardList.length
- *    → 데이터 정상 조회되었으나 빈 배열 →
- *      "There are no linked ..." 메시지 노출
- *
- * 4) 위 조건 모두 아니면
- *    → 정상 데이터 렌더링
- */
 export default function AssetMainPage() {
-  const { data, isLoading, isError } = useMyAssetList({}, {});
+  // ✅ 사용자 정보 쿼리
+  const { data: userInfo, refetch } = useUserInfoQuery();
 
+  // ✅ 자산 목록 쿼리
+  const { data, isLoading, isError } = useMyAssetList({}, {});
   const [isMenuModalVisible, setIsMenuModalVisible] = useState(false);
   const closeMenuModal = () => setIsMenuModalVisible(false);
 
-  const userName = useAuthStore.getState().user?.fullNm ?? 'User';
+  // ✅ 유저 정보 상태
+  const [userName, setUserName] = useState('User');
+  const [mainAccountId, setMainAccountId] = useState<number | null>(null);
+  const [mainCardId, setMainCardId] = useState<number | null>(null);
+
+  // ✅ 화면 focus될 때마다 사용자 정보 refetch
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
+
+  // ✅ userInfo 갱신될 때마다 반영
+  useEffect(() => {
+    if (userInfo) {
+      setUserName(userInfo.fullNm ?? 'User');
+      setMainAccountId(userInfo.primaryAcctId ?? null);
+      setMainCardId(userInfo.primaryCardId ?? null);
+    }
+  }, [userInfo]);
 
   const totalBalance =
     data?.accounts.accounts
@@ -75,7 +81,7 @@ export default function AssetMainPage() {
             <Text className="text-primaryBlue1 title-xl-bold">{totalBalance} KRW</Text>
           </View>
 
-          {/* Account Section 카드 */}
+          {/* Account Section */}
           <View
             className="rounded-3xl bg-white p-6"
             style={{
@@ -106,28 +112,70 @@ export default function AssetMainPage() {
               <IsError content={'There are no linked accounts.'} />
             ) : (
               <View className="gap-3">
-                {data.accounts.accounts.slice(0, 5).map((account: Accounts) => (
+                {!mainAccountId && (
                   <Pressable
-                    key={account.acctNo}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/asset/my-account-detail/[id]',
-                        params: { id: account.acctNo.toString() },
-                      })
-                    }
+                    onPress={() => router.push('/asset/my-account/MyAccountPage')}
+                    className="mb-2 rounded-lg border border-dashed border-gray-400 bg-gray-50 p-3"
                   >
-                    <MyAssetItem
-                      image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
-                      title={account.acctNick || account.acctPrdNmEn}
-                      amount={`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
-                    />
+                    <Text className="text-center text-sm font-semibold text-gray-600">
+                      Set your Main Account →
+                    </Text>
                   </Pressable>
-                ))}
+                )}
+
+                {data.accounts.accounts.slice(0, 3).map((account: Accounts) => {
+                  const isMain = mainAccountId && account.acctId === mainAccountId;
+                  return (
+                    <Pressable
+                      key={account.acctNo}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/asset/my-account-detail/[id]',
+                          params: { id: account.acctNo.toString() },
+                        })
+                      }
+                    >
+                      <MyAssetItem
+                        image={<BankLogo url={account.bank?.bankLogoUrl ?? null} size={40} />}
+                        title={
+                          <View className="flex-row items-center gap-2">
+                            <Text
+                              className="text-black body-sm-bold"
+                              numberOfLines={1}
+                              ellipsizeMode="tail"
+                            >
+                              {account.acctNick || account.acctPrdNmEn}
+                            </Text>
+                            {isMain && (
+                              <View className="rounded-full bg-primaryBlue1 px-2 py-0.5">
+                                <Text className="text-xs font-bold text-white">Main</Text>
+                              </View>
+                            )}
+                          </View>
+                        }
+                        amount={
+                          <Text
+                            className="text-base font-bold text-gray-900"
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                          >
+                            {`${Number(account.acctBalance).toLocaleString('ko-KR')} KRW`}
+                          </Text>
+                        }
+                        className={`${
+                          isMain
+                            ? 'border-2 border-primaryBlue1 bg-blue-50'
+                            : 'border border-gray-100 bg-white'
+                        } rounded-xl px-4 py-3`}
+                      />
+                    </Pressable>
+                  );
+                })}
               </View>
             )}
           </View>
 
-          {/* Card Section 카드 */}
+          {/* Card Section */}
           <View
             className="rounded-3xl bg-white p-6"
             style={{
@@ -158,29 +206,61 @@ export default function AssetMainPage() {
               <IsError content={'There are no linked cards.'} />
             ) : (
               <View className="gap-3">
-                {data.cards.cardList.slice(0, 5).map((card) => (
+                {!mainCardId && (
                   <Pressable
-                    key={card.cardNo}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/asset/my-card-detail/[id]',
-                        params: { id: card.cardNo.toString() },
-                      })
-                    }
+                    onPress={() => router.push('/asset/my-card/MyCardPage')}
+                    className="mb-2 rounded-lg border border-dashed border-gray-400 bg-gray-50 p-3"
                   >
-                    <MyAssetItem
-                      image={
-                        <Image
-                          source={{ uri: card.cardPrdImgUrl! }}
-                          style={{ width: 60, height: 40, resizeMode: 'contain' }}
-                        />
-                      }
-                      title={card.cardNick}
-                      amount={''}
-                      className="ml-2"
-                    />
+                    <Text className="text-center text-sm font-semibold text-gray-600">
+                      Set your Main Card →
+                    </Text>
                   </Pressable>
-                ))}
+                )}
+
+                {data.cards.cardList.slice(0, 3).map((card) => {
+                  const isMain = mainCardId && card.cardId === mainCardId;
+                  return (
+                    <Pressable
+                      key={card.cardNo}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/asset/my-card-detail/[id]',
+                          params: { id: card.cardNo.toString() },
+                        })
+                      }
+                    >
+                      <MyAssetItem
+                        image={
+                          <Image
+                            source={{ uri: card.cardPrdImgUrl! }}
+                            style={{ width: 60, height: 40, resizeMode: 'contain' }}
+                          />
+                        }
+                        title={
+                          <View className="flex-row items-center gap-2">
+                            <Text
+                              className="flex-shrink text-gray-800 body-sm-bold"
+                              numberOfLines={1}
+                              ellipsizeMode="tail"
+                            >
+                              {card.cardNick || `Card ${card.cardNo}`}
+                            </Text>
+                            {isMain && (
+                              <View className="rounded-full bg-primaryBlue1 px-2 py-0.5">
+                                <Text className="text-xs font-bold text-white">Main</Text>
+                              </View>
+                            )}
+                          </View>
+                        }
+                        className={`ml-2 px-4 py-3 ${
+                          isMain
+                            ? 'rounded-xl border-2 border-primaryBlue1 bg-blue-50'
+                            : 'rounded-xl border border-gray-100 bg-white'
+                        }`}
+                      />
+                    </Pressable>
+                  );
+                })}
               </View>
             )}
           </View>
@@ -189,7 +269,6 @@ export default function AssetMainPage() {
 
       {/* 자산 연결 모달 */}
       <SettingModal isVisible={isMenuModalVisible} onClose={closeMenuModal} setTitle="Link">
-        {/* 계좌 연결 */}
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
@@ -201,7 +280,6 @@ export default function AssetMainPage() {
           </View>
         </Pressable>
 
-        {/* 카드 연결 */}
         <Pressable
           onPress={() => {
             setIsMenuModalVisible(false);
@@ -210,6 +288,17 @@ export default function AssetMainPage() {
         >
           <View className="py-3">
             <Text>Link Card</Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {
+            setIsMenuModalVisible(false);
+            requirePinVerification('/user/ConnectAllAssetsPage');
+          }}
+        >
+          <View className="py-3">
+            <Text>테스트 링크</Text>
           </View>
         </Pressable>
       </SettingModal>

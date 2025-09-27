@@ -161,6 +161,7 @@ export function useLinkingAccount() {
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.ACCOUNT.LIST });
       queryClient.invalidateQueries({ queryKey: ASSET_QUERY_KEYS.MY_ASSET_LIST });
       queryClient.invalidateQueries({ queryKey: ['available-accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['userInfo'] });
     },
   });
 }
