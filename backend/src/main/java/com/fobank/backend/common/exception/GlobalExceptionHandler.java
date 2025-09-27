@@ -55,6 +55,17 @@ public class GlobalExceptionHandler {
                 .body(ApiResponseDTO.fail(ErrorCode.METHOD_NOT_ALLOWED));
     }
 
+    @ExceptionHandler(CustomExceptionWithData.class)
+    public ResponseEntity<ApiResponseDTO<?>> handleCustomExceptionWithData(CustomExceptionWithData e) {
+        return ResponseEntity.status(e.getHttpStatus())
+                .body(ApiResponseDTO.<Object>builder()
+                        .httpStatus(e.getErrorCode().getHttpStatus())
+                        .status(e.getErrorCode().getCode())
+                        .message(e.getErrorCode().getMessage())
+                        .data(e.getData())
+                        .build());
+    }
+
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ApiResponseDTO<?>> handleCustomException(CustomException e) {
         return ResponseEntity.status(e.getHttpStatus())
