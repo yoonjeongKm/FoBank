@@ -74,19 +74,13 @@ public class UserService {
             log.info("회원가입 디버그 - phoneNo: {}, verified: {}", sessionOpt.get().getPhoneNo(), sessionOpt.get().isVerified());
         }
 
-//        // 인증 세션이 없거나 인증 성공 상태가 아닐 때
-//        if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
-//            log.error("회원가입 실패 - 인증 세션 없음 또는 미인증: sessionExists={}, verified={}",
-//                    sessionOpt.isPresent(), sessionOpt.isPresent() ? sessionOpt.get().isVerified() : false);
-//            throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
-//        }
-
-        // 인증 세션이 없을때
-        if (sessionOpt.isEmpty()) {
-            log.error("회원가입 실패 - 인증 세션 없음 또는 미인증: sessionExists={}, verified={}", 
-                sessionOpt.isPresent(), sessionOpt.isPresent() ? sessionOpt.get().isVerified() : false);
+        // 인증 세션이 없거나 인증 성공 상태가 아닐 때
+        if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
+            log.error("회원가입 실패 - 인증 세션 없음 또는 미인증: sessionExists={}, verified={}",
+                    sessionOpt.isPresent(), sessionOpt.isPresent() ? sessionOpt.get().isVerified() : false);
             throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
         }
+
 
         // 2. Redis에서 핸드폰 번호 가져오기
         String phoneNo = sessionOpt.get().getPhoneNo();
@@ -203,13 +197,8 @@ public class UserService {
             // tempKey 기반 조회
             var sessionOpt = phoneAuthService.getPhoneAuth(tempKey);
 
-//            // 인증 세션이 없거나 인증 성공 상태가 아닐 때
-//            if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
-//                throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
-//            }
-
-            // 인증 세션이 없을때
-            if (sessionOpt.isEmpty()) {
+            // 인증 세션이 없거나 인증 성공 상태가 아닐 때
+            if (sessionOpt.isEmpty() || !sessionOpt.get().isVerified()) {
                 throw new CustomException(ErrorCode.PHONE_AUTH_FAILED);
             }
 
