@@ -1,50 +1,32 @@
-# Welcome to your Expo app 👋
+- 📝 [노션](https://nutritious-silk-3f4.notion.site/25b82ad76a0e808991eaf28ccb3fe5f5?source=copy_link)
+- 🗂️ [ERD](https://www.erdcloud.com/d/DCFnNqbHBPrgFMng9)
+- 🎨 [피그마](https://www.figma.com/files/team/1544231502647030643/all-projects?fuid=1525003154138309164)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+** erd는 public으로 권한 설정 시, 한 명만 수정 가능해서 현재 팀 권한으로 되어있습니다. 현재까지의 erd(수정 중)는 아래 사진과 같습니다.
+![erd](ForBank_erd_수정중.png)
+---
 
-## Get started
+# 프로젝트 소개
 
-1. Install dependencies
+**🌍 외국인을 위한 통합 은행 앱 (ForeignBank)**
 
-   ```bash
-   npm install
-   ```
+Toss 홈처럼 한 화면에서 **잔액 · 계좌 · 이체 · 거래 · 환율 · 커뮤니티 · 카드 추천/등록**까지 해결하는 영어 지원 뱅킹 앱
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 🎯 1. 프로젝트 목표
 
-In the output, you'll find options to open the app in a
+- 한국 거주 외국인이 **영어 UI**로 쉽고 안전하게 **계좌 조회·이체·지출 관리**를 할 수 있게 함  
+- 개인 소비 패턴을 분석해 **맞춤 카드 추천**을 제공, 금융 혜택을 극대화함  
+- 생활 정보(비자/세금/의료 등)와 커뮤니티를 연결해 **정착·생활 편의**를 높임  
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 📌 2. 프로젝트를 하게 된 배경 또는 근거
 
-## Get a fresh project
+- 외국인 거주자 증가에도 다수의 은행/앱을 오가며 **잔액·거래 조회가 번거로움**  
+- 한국어 위주 UX, 복잡한 용어/절차로 **이체·카드 관리 진입 장벽** 높음  
+- 카드 혜택·전월실적 구조가 복잡해 **본인에게 맞는 카드 선택이 어려움**  
+- 환율 변동/생활 행정(비자·세금) 정보를 **한 곳에서 보기 어려움**  
 
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+➡ 외국인 맥락에 특화된 **통합 홈형 은행 앱** 필요
