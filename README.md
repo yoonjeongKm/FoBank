@@ -12,7 +12,11 @@
 
 ---
 ## ERD
+![alt text](<ForBank (2) (1).png>)
 
+
+## 시스템 아키텍처
+![alt text](fobank아키텍처최종.png)
 
 ---
 ## 기획 배경
