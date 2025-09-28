@@ -169,29 +169,6 @@ tasks.named('test') {
 
 * IDE: **VS Code**
 
-**주요 의존성 (package.json 요약)**:
-
-```json
-
-```
-
----
-
-## 🧱 아키텍처 & 인프라
-
-* **Reverse Proxy:** Nginx (`duckon-proxy`)
-* **Prod 컨테이너 예시**
-
-  * `duckon-front:prod` → Nginx 정적서버
-  * `duckonback:prod`  → Spring Boot
-  * `mysql:8.0`        → 3307(host)→3306(container)
-  * `mongo:latest`     → 27017
-  * `redis:7-alpine`   → prod(6379, localhost 바인드)
-* **Dev 컨테이너 예시**
-
-  * `duckon-front:latest` (8081→80)
-  * `duckonback:latest`  (8080→8080)
-  * `duckon-translate:latest` (8089) *— 운영 비활성 권장(메모리)*
 
 > 배포는 **GitLab Runner**로 자동화. 빌드된 이미지를 원격 EC2에서 컨테이너로 기동합니다.
 
@@ -276,50 +253,6 @@ solapi:
  api-secret: '****************************'
  from: 01000000000
 
-```
-
-*Frontend (Vite)*
-
-```
-```
-
-
----
-
-## 🚀 로컬/서버 실행 (요약)
-
-> 실제 배포는 GitLab Runner로 자동화. 아래는 단일 노드 예시입니다.
-
-```bash
-# 공용 네트워크
-docker network create duckon-net || true
-
-# Front/Back
-docker run -d --name duckon-front-prod --network duckon-net duckon-front:prod
-docker run -d --name duckon-app-prod   --network duckon-net duckonback:prod
-
-# DB/스토리지
-docker run -d --name mysql-prod  -p 3307:3306 --network duckon-net \
-  -e MYSQL_ROOT_PASSWORD=*** -e MYSQL_DATABASE=duckon mysql:8.0
-docker run -d --name duckon-mongo -p 27017:27017 --network duckon-net mongo:latest
-docker run -d --name redis-prod   -p 127.0.0.1:6379:6379 --network duckon-net redis:7-alpine
-
-# 프록시
-docker run -d --name duckon-proxy -p 80:80 -p 443:443 --network duckon-net nginx:alpine
-```
-
-Nginx 리버스 프록시(요지):
-
-```nginx
-location /      { proxy_pass http://duckon-front-prod:80; }
-location /api   { proxy_pass http://duckon-app-prod:8080; }
-location /ws-chat {
-  proxy_http_version 1.1;
-  proxy_set_header Upgrade $http_upgrade;
-  proxy_set_header Connection "upgrade";
-  proxy_pass http://duckon-app-prod:8080;
-}
-```
 
 ---
 
