@@ -138,7 +138,7 @@ public class PhoneAuthService {
                 .verified(true) // 핸드폰 인증 API 성공 시 결과 반영
                 .build();
 
-        redisTemplate.opsForValue().set("phoneAuth:" + tempKey, session);
+        redisTemplate.opsForValue().set("phoneAuth:" + tempKey, paSession);
 
         //반환 : 번호, newUser, tempkey
         return SmsVerifyResponseDTO.builder()
