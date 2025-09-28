@@ -42,14 +42,15 @@ export default function PrdCardItem({
     >
       <View className="flex-row items-start gap-5">
         {/* 로고 이미지 */}
-        <View className="rounded-2xl">
+        <View className="flex-1 rounded-2xl">
           {cardPrdLogoUrl ? (
             <Image
               source={{ uri: cardPrdLogoUrl }}
-              resizeMode="contain"
               style={{
-                width: 140,
-                height: cardHeight > 0 ? cardHeight * 0.8 - 24 : 100,
+                flex: 3 / 5,
+                width: '100%',
+                height: '100%',
+                resizeMode: 'contain',
                 transform: [{ rotate: '90deg' }],
               }}
             />
