@@ -91,7 +91,7 @@ function TransactionHistory<T extends TransactionItem>({
 
                 {/* 거래 내역 내용 */}
                 <View className="ml-2 flex-1 flex-row items-center justify-between px-2 py-2">
-                  <View>
+                  <View className={'flex-shrink'}>
                     <Text className="body-sm-medium">{getMerchantNameEn(bill)}</Text>
                     <Text className="text-customGray1 body-xs-regular">
                       ({getMerchantName(bill)})
