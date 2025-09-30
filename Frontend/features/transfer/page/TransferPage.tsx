@@ -165,103 +165,103 @@ export default function TransferScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-white">
-      <DetailLayout buttonText="Next" onPress={goNext}>
-        {/* From / To */}
-        <View className="mt-4 gap-2 px-6 pb-4 pt-2">
-          <View className="flex-row items-center gap-4">
-            <Text className="body-xxs-medium">From</Text>
-            <QuickChip
-              logo={fromLogoSrc}
-              label={fromLabel}
-              backNum={fromBackNum}
-              className="bg-grayBackground"
-            />
-          </View>
-
-          <View className="ml-4 flex-row items-center gap-4">
-            <Text className="body-xxs-medium">To</Text>
-            <QuickChip
-              logo={recipient?.bankLogoUrl}
-              label={recipient ? recipient.acctNick : 'Select Recipient Account'}
-              backNum={recipient ? recipient.acctNo.slice(-4) : undefined}
-              onPress={openRecipient}
-              textClassName={`body-xxs-medium ${recipient ? 'text-neutral-900' : 'text-neutral-400'}`}
-              className="bg-grayBackground"
-            />
-          </View>
+      {/* From / To */}
+      <View className="mt-4 gap-2 px-6 pb-4 pt-2">
+        <View className="flex-row items-center gap-4">
+          <Text className="body-xxs-medium">From</Text>
+          <QuickChip
+            logo={fromLogoSrc}
+            label={fromLabel}
+            backNum={fromBackNum}
+            className="bg-grayBackground"
+          />
         </View>
 
-        {/* 금액 박스 */}
-        <View className="mx-4 mt-20 bg-white px-6 py-4">
-          <View className={'flex flex-row items-center justify-between'}>
-            {!hasInput ? (
-              <Text className="text-grayText display-xxl-bold">Enter Amount</Text>
-            ) : (
-              <View className={'flex-1 flex-row items-center justify-between gap-2'}>
-                <Text className={`display-xxl-bold ${exceeds ? 'text-errorColor' : 'text-black'}`}>
-                  {amountDisplay} KRW
-                </Text>
-                <Pressable onPress={() => clearAmountRaw()}>
-                  <MaterialIcons name="cancel" size={22} color={colors.customGray1} />
-                </Pressable>
-              </View>
-            )}
-          </View>
-          <Text className="mt-3 text-grayText body-xs-medium">
-            {isAcctLoading
-              ? 'Balance: Loading...'
-              : acctError
-                ? 'Balance: -'
-                : `Balance: ${formatKRW(String(balance))} KRW`}
-          </Text>
-          {exceeds && (
-            <Text className="mt-2 text-errorColor body-xs-medium">
-              Amount exceeds available balance.
-            </Text>
+        <View className="ml-4 flex-row items-center gap-4">
+          <Text className="body-xxs-medium">To</Text>
+          <QuickChip
+            logo={recipient?.bankLogoUrl}
+            label={recipient ? recipient.acctNick : 'Select Recipient Account'}
+            backNum={recipient ? recipient.acctNo.slice(-4) : undefined}
+            onPress={openRecipient}
+            textClassName={`body-xxs-medium ${recipient ? 'text-neutral-900' : 'text-neutral-400'}`}
+            className="bg-grayBackground"
+          />
+        </View>
+      </View>
+
+      {/* 금액 박스 */}
+      <View className="mx-4 mt-5 bg-white px-6 py-4">
+        <View className={'flex flex-row items-center justify-between'}>
+          {!hasInput ? (
+            <Text className="text-grayText display-xxl-bold">Enter Amount</Text>
+          ) : (
+            <View className={'flex-1 flex-row items-center justify-between gap-2'}>
+              <Text className={`display-xxl-bold ${exceeds ? 'text-errorColor' : 'text-black'}`}>
+                {amountDisplay} KRW
+              </Text>
+              <Pressable onPress={() => clearAmountRaw()}>
+                <MaterialIcons name="cancel" size={22} color={colors.customGray1} />
+              </Pressable>
+            </View>
           )}
         </View>
+        <Text className="mt-3 text-grayText body-xs-medium">
+          {isAcctLoading
+            ? 'Balance: Loading...'
+            : acctError
+              ? 'Balance: -'
+              : `Balance: ${formatKRW(String(balance))} KRW`}
+        </Text>
+        {exceeds && (
+          <Text className="mt-2 text-errorColor body-xs-medium">
+            Amount exceeds available balance.
+          </Text>
+        )}
+      </View>
 
-        {/* spacer */}
-        <View className="flex-1" />
+      {/* spacer */}
+      <View className="flex-1" />
 
-        {/* QuickChip + Keypad */}
-        <View className="mt-20 px-6 pb-6">
-          <View className="mb-4 flex-1 flex-row justify-start gap-2">
-            <Chip
-              label="+1K"
-              onPress={() => handleQuickAdd(1_000)}
-              className=" bg-grayBackground"
-            />
-            <Chip
-              label="+10K"
-              onPress={() => handleQuickAdd(10_000)}
-              className=" bg-grayBackground"
-            />
-            <Chip
-              label="+50K"
-              onPress={() => handleQuickAdd(50_000)}
-              className=" bg-grayBackground"
-            />
-            <Chip
-              label="+100K"
-              onPress={() => handleQuickAdd(100_000)}
-              className=" bg-grayBackground"
-            />
-          </View> 
-
-          <View className="bg-white pt-2">
-            <Keypad
-              onNumberPress={onNumberPress}
-              onBackspace={onBackspace}
-              showShuffle={false}
-              autoShuffle={false}
-              includeZeroInShuffle={false}
-              disabled={false}
-              className="px-6 pb-6"
-            />
-          </View>
+      {/* QuickChip + Keypad */}
+      <View className="mt-20 px-6 pb-6">
+        <View className="mb-4 flex flex-row justify-start gap-2">
+          <Chip label="+1K" onPress={() => handleQuickAdd(1_000)} className=" bg-grayBackground" />
+          <Chip
+            label="+10K"
+            onPress={() => handleQuickAdd(10_000)}
+            className=" bg-grayBackground"
+          />
+          <Chip
+            label="+50K"
+            onPress={() => handleQuickAdd(50_000)}
+            className=" bg-grayBackground"
+          />
+          <Chip
+            label="+100K"
+            onPress={() => handleQuickAdd(100_000)}
+            className=" bg-grayBackground"
+          />
         </View>
-      </DetailLayout>
+
+        <View className="bg-white pt-2">
+          <Keypad
+            onNumberPress={onNumberPress}
+            onBackspace={onBackspace}
+            showShuffle={false}
+            autoShuffle={false}
+            includeZeroInShuffle={false}
+            disabled={false}
+            className="px-6 pb-6"
+          />
+        </View>
+        <Pressable
+          onPress={goNext}
+          className={'flex items-center justify-center rounded-2xl bg-primaryBlue1 py-3'}
+        >
+          <Text className={'text-white body-md-bold'}>Next</Text>
+        </Pressable>
+      </View>
 
       {/* 수취인 시트 */}
       <AccountsSheet
