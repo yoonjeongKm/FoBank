@@ -50,10 +50,7 @@ function ModalBottomForTransfer({
           keyboardVerticalOffset={0}
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View
-              className="rounded-t-2xl bg-white px-5 pt-3"
-              style={{ height: SHEET_H }}
-            >
+            <View className="rounded-t-2xl bg-white px-5 pt-3" style={{ height: SHEET_H }}>
               {/* 핸들바 */}
               <View className="mb-2 h-1 w-12 self-center rounded-full bg-customGray1" />
 
@@ -83,7 +80,7 @@ function ModalBottomForTransfer({
               </View>
 
               {/* 푸터(고정) */}
-              {footer ? <View className="pt-3">{footer}</View> : null}
+              {footer ? <View className="py-5">{footer}</View> : null}
             </View>
           </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
