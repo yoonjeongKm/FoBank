@@ -15,7 +15,7 @@ import IsError from '@/features/shared/components/ui/IsError';
 import IsLoading from '@/features/shared/components/ui/IsLoading';
 
 const CATEGORIES = bankCategories;
-const DEFAULT_RATE = '0,4'; // ✅ 기본 전체 범위 값
+const DEFAULT_RATE = '0,4';
 
 export default function AccountPrdListPage() {
   const [params, setParams] = useState<GetAccountPrdListRequest>({
@@ -28,7 +28,7 @@ export default function AccountPrdListPage() {
   const { data, isLoading, isError } = useAccountPrdList(params);
   const prdList = data?.acctPrdList;
 
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
 
   const handleRateChange = useCallback((range: [number, number]) => {
     const rateParam = `${range[0]},${range[1]}`;

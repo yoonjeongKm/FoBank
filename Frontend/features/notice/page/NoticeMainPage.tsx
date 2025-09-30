@@ -27,7 +27,7 @@ export default function NoticeMainPage() {
   const { data, isLoading } = useGetNoticeList(params);
 
   // 🔽 필터 섹션 열고 닫기 상태
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
 
   return (
     <FormProvider {...methods}>

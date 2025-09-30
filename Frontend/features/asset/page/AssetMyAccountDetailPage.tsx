@@ -36,7 +36,7 @@ interface MyAccountDetailPageProps {
 type ModalType = 'NONE' | 'SETTING' | 'ALIAS' | 'DETAIL' | 'DELETE' | 'PRIMARY';
 
 export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps) {
-  const [type, setType] = useState<string>('ALL');
+  const [type, setType] = useState<'ALL' | 'DEPOSIT' | 'WITHDRAWAL'>('ALL');
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
   const [activeModal, setActiveModal] = useState<ModalType>('NONE');
@@ -60,10 +60,10 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const startDate = selectedMonth.startOf('month').format('YYYYMMDD');
   const endDate = selectedMonth.endOf('month').format('YYYYMMDD');
 
-  // 계좌 상세 + 거래 목록
+  // ✅ 항상 ALL 타입으로만 가져오기
   const { data, isLoading, isError } = useMyAccountTxAndDetail(
     { acctNo },
-    { acctNo, startDate, endDate, type },
+    { acctNo, startDate, endDate, type: 'ALL' },
   );
 
   // 선택된 거래 상세
@@ -83,11 +83,15 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   }, [txDetail]);
 
   const detailValue = data?.detail;
-  const txList = data?.transactionList.acctTxntList ?? [];
-  const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
+  const allTxList = data?.transactionList.acctTxntList ?? [];
 
-  // ✅ 월별 거래 총합 계산
-  const monthlyTotal = txList.reduce((sum, tx) => sum + Number(tx.acctTxntBalance ?? 0), 0);
+  // ✅ monthlyTotal은 항상 ALL 기준
+  const monthlyTotal = allTxList.reduce((sum, tx) => sum + Number(tx.acctTxntBalance ?? 0), 0);
+
+  // ✅ 화면에 보여줄 거래목록은 type에 따라 필터링
+  const txList = type === 'ALL' ? allTxList : allTxList.filter((tx) => tx.acctTxntType === type);
+
+  const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
 
   const handlePressItem = (tx: any) => {
     setSelectedTxId(tx.acctTxntUniqueNo);
@@ -125,7 +129,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
                     <Ionicons name="create-outline" size={20} />
                   </Pressable>
                 </View>
-                {/* ✅ 월별 거래 총합 표시 */}
+                {/* ✅ 월별 거래 총합 (항상 ALL 기준) */}
                 <Text className="mt-1 text-gray-900 title-xl-bold">
                   {monthlyTotal.toLocaleString()} KRW
                 </Text>
@@ -166,7 +170,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
           {/* 필터 버튼 */}
           <View className="mb-4 flex-row gap-2">
             {['ALL', 'DEPOSIT', 'WITHDRAWAL'].map((t) => (
-              <Pressable key={t} onPress={() => setType(t)}>
+              <Pressable key={t} onPress={() => setType(t as typeof type)}>
                 <View
                   className={`rounded-full px-4 py-2 ${
                     type === t ? 'bg-primaryBlue1' : 'bg-gray-200'
