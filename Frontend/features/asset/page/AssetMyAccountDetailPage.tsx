@@ -60,7 +60,6 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const startDate = selectedMonth.startOf('month').format('YYYYMMDD');
   const endDate = selectedMonth.endOf('month').format('YYYYMMDD');
 
-  // ✅ 항상 ALL 타입으로만 가져오기
   const { data, isLoading, isError } = useMyAccountTxAndDetail(
     { acctNo },
     { acctNo, startDate, endDate, type: 'ALL' },
@@ -85,10 +84,8 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const detailValue = data?.detail;
   const allTxList = data?.transactionList.acctTxntList ?? [];
 
-  // ✅ monthlyTotal은 항상 ALL 기준
   const monthlyTotal = allTxList.reduce((sum, tx) => sum + Number(tx.acctTxntBalance ?? 0), 0);
 
-  // ✅ 화면에 보여줄 거래목록은 type에 따라 필터링
   const txList = type === 'ALL' ? allTxList : allTxList.filter((tx) => tx.acctTxntType === type);
 
   const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
@@ -122,10 +119,10 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
             <View className="flex flex-row items-start justify-between">
               <View className="flex-1">
                 <View className="flex flex-row items-center gap-1">
-                  <Text className="max-w-[200px] body-md-regular" numberOfLines={1}>
+                  <Text className="flex-shrink body-md-regular" numberOfLines={1}>
                     {detailValue.acctNick ?? detailValue.acctPrdNmEn}
                   </Text>
-                  <Pressable onPress={() => setActiveModal('ALIAS')}>
+                  <Pressable onPress={() => setActiveModal('ALIAS')} className={'mr-2'}>
                     <Ionicons name="create-outline" size={20} />
                   </Pressable>
                 </View>
