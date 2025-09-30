@@ -66,8 +66,7 @@ export default function AssetMyAccountPage() {
               <View className="mb-2">
                 <Text className="text-customGray1 body-sm-medium">Total Balance</Text>
                 <Text className="mt-1 text-gray-900 title-xl-bold">
-                  {totalBalance?.toLocaleString('ko-KR') || 0}
-                  KRW
+                  {Number(totalBalance ?? 0).toLocaleString('ko-KR')} KRW
                 </Text>
               </View>
 
