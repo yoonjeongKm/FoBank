@@ -108,3 +108,16 @@ export async function updateMainAccount(acctId: number) {
   });
   return data.data;
 }
+
+export async function getMyAccountTransactionAllList({
+  acctNo,
+  startDate,
+  endDate,
+  type = 'ALL',
+}: GetMyAccountTransactionListRequest) {
+  const { data } = await axiosInstance.get<GetMyAccountTransactionListResponse>(
+    `/api/users/me/accounts/${acctNo}/transactions`,
+    { params: { startDate, endDate, type } },
+  );
+  return data.data;
+}

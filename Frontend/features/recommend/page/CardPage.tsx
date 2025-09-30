@@ -19,7 +19,7 @@ function CardPage() {
   const { params, handleCategorySelect, handleIssuerSelect } = useCardSearch();
   const { data, isLoading, isError } = useCardPrdList(params);
 
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
 
   return (
     <View className="flex-1 bg-backGroundColor1">

@@ -7,7 +7,7 @@ const LABELS = ['0%', '1%', '2%', '3%', '4%'];
 interface RateFilterProps {
   onChange: (range: [number, number]) => void;
   defaultRange?: [number, number];
-  currentRange?: [number, number]; // 외부에서 컨트롤 가능하도록 추가
+  currentRange?: [number, number];
 }
 
 export default function RateFilter({
@@ -18,19 +18,18 @@ export default function RateFilter({
   const [low, setLow] = useState(defaultRange[0]);
   const [high, setHigh] = useState(defaultRange[1]);
 
-  // ✅ 외부에서 currentRange 변경되면 내부 state 동기화
+  // 🔄 외부 값이 바뀔 때만 state 동기화
   useEffect(() => {
-    if (currentRange) {
+    if (currentRange && (currentRange[0] !== low || currentRange[1] !== high)) {
       setLow(currentRange[0]);
       setHigh(currentRange[1]);
     }
-  }, [currentRange]);
+  }, [currentRange, low, high]);
 
   const handleValueChange = useCallback(
     (l: number, h: number) => {
       setLow(l);
       setHigh(h);
-      // 디바운싱은 제거하고 바로 전달 (필요시 debounce 훅 적용)
       onChange([l, h]);
     },
     [onChange],
@@ -40,7 +39,6 @@ export default function RateFilter({
     <View className="p-4">
       <Text className="mb-2 text-base font-semibold text-gray-800">Interest Rate Range</Text>
 
-      {/* Range Slider */}
       <RangeSlider
         min={0}
         max={4}
@@ -53,7 +51,6 @@ export default function RateFilter({
         renderRailSelected={() => <View className="h-2 flex-1 rounded bg-orange-400" />}
       />
 
-      {/* 라벨 */}
       <View className="mt-2 flex-row justify-between">
         {LABELS.map((label, idx) => (
           <Text key={idx} className="text-xs text-gray-600">
