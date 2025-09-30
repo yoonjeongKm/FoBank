@@ -39,7 +39,7 @@ export default function AssetMyCardLinkPage() {
   // 카드 연동 뮤테이션
   const linkingCardMutation = useLinkingCard();
 
-  // 연동 성공/실패 처리
+  // 연동 성공 처리
   React.useEffect(() => {
     if (linkingCardMutation.isSuccess) {
       setAlertModal({
@@ -57,6 +57,7 @@ export default function AssetMyCardLinkPage() {
     }
   }, [linkingCardMutation.isSuccess]);
 
+  // 연동 실패 처리
   React.useEffect(() => {
     if (linkingCardMutation.isError) {
       setAlertModal({
@@ -143,7 +144,7 @@ export default function AssetMyCardLinkPage() {
                     </View>
                   ))}
 
-                  {/* 더보기 버튼 */}
+                  {/* ✅ 더보기 버튼 (한 군데만 유지) */}
                   {availableCardList!.length > 5 && (
                     <View className="mt-4 items-center">
                       <Pressable
@@ -159,20 +160,6 @@ export default function AssetMyCardLinkPage() {
                 </>
               )}
             </View>
-
-            {/* Show More Button */}
-            {Array.isArray(availableCardList) && availableCardList.length > 5 && (
-              <View className="mt-4 items-center">
-                <Pressable
-                  onPress={() => setShowAll((prev) => !prev)}
-                  className="flex w-1/2 items-center justify-center rounded-full border border-primaryBlue1 px-4 py-2"
-                >
-                  <Text className="body-xss-medium text-primaryBlue1">
-                    {showAll ? 'Show Less ▲' : 'Show More ▼'}
-                  </Text>
-                </Pressable>
-              </View>
-            )}
           </View>
 
           {/* Card Linking Info Section */}

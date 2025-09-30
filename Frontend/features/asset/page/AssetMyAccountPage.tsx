@@ -23,8 +23,8 @@ export default function AssetMyAccountPage() {
   const { data, isLoading, isError } = useMyAccountList({});
 
   const accountSortList = data?.accounts ?? [];
+  const totalBalance = useMyAccountList({}).data?.totalBalance;
 
-  // ✅ 주계좌 ID
   const mainAccountId = useAuthStore.getState().user?.primaryAcctId;
 
   // 상단 오른쪽 + 아이콘
@@ -66,9 +66,7 @@ export default function AssetMyAccountPage() {
               <View className="mb-2">
                 <Text className="text-customGray1 body-sm-medium">Total Balance</Text>
                 <Text className="mt-1 text-gray-900 title-xl-bold">
-                  {displayedAccounts
-                    .reduce((sum, acc) => sum + Number(acc.acctBalance), 0)
-                    .toLocaleString('ko-KR')}{' '}
+                  {totalBalance?.toLocaleString('ko-KR') || 0}
                   KRW
                 </Text>
               </View>
