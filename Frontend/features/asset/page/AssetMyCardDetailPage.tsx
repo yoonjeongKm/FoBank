@@ -120,7 +120,7 @@ export default function MyCardDetailPage({ cardNo }: MyCardDetailPageProps) {
                 <View className="flex gap-2">
                   <Text className="text-customGray1 body-md-regular">{detailValue.cardNick}</Text>
                   <Text className="text-gray-900 title-xl-bold">
-                    {Number(totalBalance).toLocaleString('en-US')} KRW
+                    - {Number(totalBalance).toLocaleString('en-US')} KRW
                   </Text>
                 </View>
 

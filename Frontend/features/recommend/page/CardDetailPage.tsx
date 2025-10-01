@@ -111,11 +111,6 @@ export default function CardDetailPage({ cardUniqueNo }: CardDetailPageProps) {
               value={`${Number(data.baselinePerformance).toLocaleString()} KRW`}
             />
             <InfoRow label="Availability" value={data.createAvail ? 'Available' : 'Unavailable'} />
-            <InfoRow
-              label="Maximum Benefit Limit"
-              value={`${Number(data.maxBenefitLimit).toLocaleString()} KRW`}
-              withBorder={false}
-            />
           </View>
 
           {/* Issuer info */}

@@ -99,11 +99,13 @@ export default function EditAccountAliasModal({
               rules={{
                 required: 'Please enter an account alias.',
                 validate: (value) => {
-                  const trimmed = value?.trim();
+                  const trimmed = value?.trim() ?? '';
                   if (!trimmed) return 'Please enter an account alias.';
-                  if (/^[가-힣]{1,15}$/.test(trimmed)) return true; // 최대 15자 한글
-                  if (/^[A-Za-z0-9]{1,30}$/.test(trimmed)) return true; // 최대 30자 영문+숫자
-                  return 'Alias must be up to 15 Korean characters or 30 English letters/numbers.';
+
+                  // 한글/영문/숫자/모든 공백 허용, 최대 30자
+                  if (/^[가-힣A-Za-z0-9\s]{1,30}$/.test(trimmed)) return true;
+
+                  return 'Alias must be up to 30 characters (Korean, English, numbers, spaces allowed).';
                 },
               }}
               render={({ field: { value, onChange } }) => (
