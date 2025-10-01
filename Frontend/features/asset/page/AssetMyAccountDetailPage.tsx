@@ -13,6 +13,7 @@ import TransactionDetailModal from '@/features/asset/components/layout/Transacti
 import BankLogo from '@/features/asset/components/ui/BankLogo';
 import { ASSET_QUERY_KEYS } from '@/features/asset/constants/assetQueryKeys';
 import {
+  useMyAccountDetail,
   useMyAccountList,
   useMyAccountTransactionDetail,
   useMyAccountTxAndDetail,
@@ -52,6 +53,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
     (account) => account.acctId === mainAccountId,
   );
   const currentAccountId = currentAccount?.acctId;
+  const myAccountDetail = useMyAccountDetail({ acctNo });
 
   const { selectedMonth } = useCardHeaderNavigation({
     onPressMenu: () => setActiveModal('SETTING'),
@@ -128,7 +130,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
                 </View>
                 {/* ✅ 월별 거래 총합 (항상 ALL 기준) */}
                 <Text className="mt-1 text-gray-900 title-xl-bold">
-                  {monthlyTotal.toLocaleString()} KRW
+                  {Number(myAccountDetail?.data?.acctBalance ?? 0).toLocaleString('ko-KR')} KRW
                 </Text>
                 <View className="mt-1 flex flex-row items-center gap-1">
                   <BankLogo url={detailValue.bank?.bankLogoUrl} size={20} />

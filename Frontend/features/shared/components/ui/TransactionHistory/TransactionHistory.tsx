@@ -100,9 +100,12 @@ function TransactionHistory<T extends TransactionItem>({
                       {formatDateTime(getTransactionCreatedAt(bill) || '').time}
                     </Text>
                   </View>
-                  <View>
+                  <View className={'flex items-end justify-end'}>
                     <Text className="body-sm-medium">
-                      {Number(getTransactionBalance(bill) || 0).toLocaleString('ko-KR')} KRW
+                      {type === 'account'
+                        ? Number(getTransactionBalance(bill) ?? 0).toLocaleString('ko-KR')
+                        : Number(-(getTransactionBalance(bill) ?? 0)).toLocaleString('ko-KR')}{' '}
+                      KRW
                     </Text>
                     {type === 'account' && (bill as AccountTransactionItem).balanceAfter && (
                       <Text className="text-customGray1 body-xs-regular">
