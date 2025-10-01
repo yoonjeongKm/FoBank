@@ -35,9 +35,10 @@ interface MyAccountDetailPageProps {
 }
 
 type ModalType = 'NONE' | 'SETTING' | 'ALIAS' | 'DETAIL' | 'DELETE' | 'PRIMARY';
+type TxFilterType = 'ALL' | 'DEPOSIT' | 'WITHDRAWAL';
 
 export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps) {
-  const [type, setType] = useState<'ALL' | 'DEPOSIT' | 'WITHDRAWAL'>('ALL');
+  const [type, setType] = useState<TxFilterType>('ALL');
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
   const [selectedTxDetail, setSelectedTxDetail] = useState<any>(null);
   const [activeModal, setActiveModal] = useState<ModalType>('NONE');
@@ -64,7 +65,7 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
 
   const { data, isLoading, isError } = useMyAccountTxAndDetail(
     { acctNo },
-    { acctNo, startDate, endDate, type: 'ALL' },
+    { acctNo, startDate, endDate, type: 'ALL' }, // 서버는 ALL로 가져오고 프론트에서 필터링
   );
 
   // 선택된 거래 상세
@@ -86,9 +87,18 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
   const detailValue = data?.detail;
   const allTxList = data?.transactionList.acctTxntList ?? [];
 
-  const monthlyTotal = allTxList.reduce((sum, tx) => sum + Number(tx.acctTxntBalance ?? 0), 0);
+  // ✅ 타입 매핑 테이블
+  const typeMap: Record<TxFilterType, string[]> = {
+    ALL: [],
+    DEPOSIT: ['DEPOSIT', 'DEPOSIT_TRANSFER'],
+    WITHDRAWAL: ['WITHDRAWAL', 'WITHDRAWAL_TRANSFER'],
+  };
 
-  const txList = type === 'ALL' ? allTxList : allTxList.filter((tx) => tx.acctTxntType === type);
+  const selectedTypes = typeMap[type];
+
+  // ✅ 필터링 적용
+  const txList =
+    type === 'ALL' ? allTxList : allTxList.filter((tx) => selectedTypes.includes(tx.acctTxntType));
 
   const groupedBills = groupByDate(txList, 'acctTxntCreatedAt');
 
@@ -168,8 +178,8 @@ export default function MyAccountDetailPage({ acctNo }: MyAccountDetailPageProps
         >
           {/* 필터 버튼 */}
           <View className="mb-4 flex-row gap-2">
-            {['ALL', 'DEPOSIT', 'WITHDRAWAL'].map((t) => (
-              <Pressable key={t} onPress={() => setType(t as typeof type)}>
+            {(['ALL', 'DEPOSIT', 'WITHDRAWAL'] as TxFilterType[]).map((t) => (
+              <Pressable key={t} onPress={() => setType(t)}>
                 <View
                   className={`rounded-full px-4 py-2 ${
                     type === t ? 'bg-primaryBlue1' : 'bg-gray-200'
