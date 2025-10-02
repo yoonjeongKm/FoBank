@@ -30,7 +30,7 @@ public class TransactionService {
     }
 
     /**
-     * 거래 내역을 DB에 저장 (신용카드 거래 등)
+     * 거래 내역을 DB에 저장 (신용카드 거래 등..)
      */
     private void saveTransactionIfNeeded(Map<String, Object> transaction, UserAccount userAccount) {
         Long transactionUniqueNo = Long.valueOf(String.valueOf(transaction.get("transactionUniqueNo")));
