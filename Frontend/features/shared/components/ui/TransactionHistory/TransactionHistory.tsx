@@ -50,7 +50,12 @@ function TransactionHistory<T extends TransactionItem>({
     return (bill as AccountTransactionItem).displayName || '';
   };
 
-  // groupedBills가 비어있으면 로딩 표시
+  // ✅ 입금 여부 체크 함수
+  const isDeposit = (bill: AccountTransactionItem) => {
+    return bill.acctTxntType === 'DEPOSIT' || bill.acctTxntType === 'DEPOSIT_TRANSFER';
+  };
+
+  // groupedBills가 비어있으면 에러 표시
   if (groupedBills.length === 0) {
     return <IsError content={'No transactions found.'} />;
   }
@@ -93,20 +98,34 @@ function TransactionHistory<T extends TransactionItem>({
                 <View className="ml-2 flex-1 flex-row items-center justify-between px-2 py-2">
                   <View className={'flex-shrink'}>
                     <Text className="body-sm-medium">{getMerchantNameEn(bill)}</Text>
-                    <Text className="text-customGray1 body-xs-regular">
-                      ({getMerchantName(bill)})
-                    </Text>
+                    {type === 'account' ? (
+                      <View></View>
+                    ) : (
+                      <Text className="text-customGray1 body-xs-regular">
+                        ({getMerchantName(bill)})
+                      </Text>
+                    )}
                     <Text className="text-black body-xs-regular">
                       {formatDateTime(getTransactionCreatedAt(bill) || '').time}
                     </Text>
                   </View>
+
                   <View className={'flex items-end justify-end'}>
-                    <Text className="body-sm-medium">
+                    {/* ✅ 금액 표시 */}
+                    <Text
+                      className={`body-sm-medium ${
+                        type === 'account' && isDeposit(bill as AccountTransactionItem)
+                          ? 'text-primaryBlue1'
+                          : 'text-black'
+                      }`}
+                    >
                       {type === 'account'
                         ? Number(getTransactionBalance(bill) ?? 0).toLocaleString('ko-KR')
                         : Number(-(getTransactionBalance(bill) ?? 0)).toLocaleString('ko-KR')}{' '}
                       KRW
                     </Text>
+
+                    {/* 잔액 표시 */}
                     {type === 'account' && (bill as AccountTransactionItem).balanceAfter && (
                       <Text className="text-customGray1 body-xs-regular">
                         {Number((bill as AccountTransactionItem).balanceAfter).toLocaleString(
