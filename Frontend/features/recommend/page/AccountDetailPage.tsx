@@ -125,10 +125,10 @@ export default function AccountDetailPage({ acctPrdId }: AccountPrdItemDetailPro
           {/* 금리 정보 */}
           <View className="mb-6">
             <Text className="mb-4 text-lg font-bold text-gray-900">Interest Rates</Text>
-            <InfoRow label="Maximum Rate" value={`${data.maxInterRate}%`} />
+            <InfoRow label="Maximum Rate" value={`${data.maxInterRate}`} />
             <InfoRow
               label="Base Rate (60 months)"
-              value={`${data.basisInterRate}%`}
+              value={`${data.basisInterRate}`}
               withBorder={false}
             />
           </View>
