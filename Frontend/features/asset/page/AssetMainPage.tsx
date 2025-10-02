@@ -53,7 +53,7 @@ export default function AssetMainPage() {
       .toLocaleString('ko-KR') ?? 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
       <ScrollView className="flex-1">
         {/* 헤더 */}
         <MainHeader
