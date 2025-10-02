@@ -15,6 +15,7 @@ import com.fobank.backend.domain.transaction.dto.TransactionDetailResponseDTO;
 import com.fobank.backend.domain.transaction.dto.TransactionListResponseDTO;
 import com.fobank.backend.domain.transaction.entity.AccountTransaction;
 import com.fobank.backend.domain.transaction.repository.AccountTransactionRepository;
+import com.fobank.backend.domain.transaction.service.TransactionService;
 import com.fobank.backend.domain.transfer.entity.Transfer;
 import com.fobank.backend.domain.transfer.repository.TransferRepository;
 import com.fobank.backend.domain.user.entity.User;
@@ -26,7 +27,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import java.time.LocalDate;
@@ -55,6 +58,8 @@ public class UserAccountService {
     private final AccountProductRepository accountProductRepository;
     private final TransferRepository transferRepository;
     private final AccountTransactionRepository accountTransactionRepository;
+    private final TransactionService transactionService;
+    private final TransactionTemplate transactionTemplate;
 
     private static final String INQUIRE_ACCOUNT_LIST_PATH = "/edu/demandDeposit/inquireDemandDepositAccountList";
     private static final String TRANSACTION_HISTORY_PATH = "/edu/demandDeposit/inquireTransactionHistoryList";
@@ -558,6 +563,17 @@ public class UserAccountService {
             @SuppressWarnings("unchecked")
             Map<String, Object> rec = (Map<String, Object>) apiResponse.get("REC");
 
+            // transactionList 추출
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> transactionList = (List<Map<String, Object>>) rec.get("list");
+
+            // 거래 내역 DB 저장
+            if (transactionList != null && !transactionList.isEmpty()) {
+                transactionTemplate.executeWithoutResult(status -> {
+                    transactionService.saveNewTransactions(transactionList, userAccount);
+                });
+            }
+
             // 5. 응답 데이터 파싱 및 페이징 처리
             return buildTransactionResponse(userAccount, rec, page, size);
 
@@ -850,32 +866,6 @@ public class UserAccountService {
                 "WITHDRAWAL_TRANSFER".equals(transactionType);
     }
 
-//    /**
-//     * 이체 거래의 표시명 조회 (Transfer 엔티티 연동)
-//     */
-//    private String getTransferDisplayName(AccountTransaction accountTransaction) {
-//        try {
-//            // Transfer 테이블에서 거래 고유번호로 이체 정보 조회
-//            Optional<Transfer> transferOpt = transferRepository
-//                    .findByTransactionUniqueNo(accountTransaction.getAcctTxntUniqueNo());
-//
-//            if (transferOpt.isPresent()) {
-//                Transfer transfer = transferOpt.get();
-//                return transfer.getTnsfDisplayName();
-//            } else {
-//                // Transfer 정보가 없는 경우 거래 메모 반환
-//                return accountTransaction.getAcctTxntMemo() != null ?
-//                        accountTransaction.getAcctTxntMemo() : "";
-//            }
-//
-//        } catch (Exception e) {
-//            log.warn("Transfer 표시명 조회 실패: acctTxntUniqueNo={}, error={}",
-//                    accountTransaction.getAcctTxntUniqueNo(), e.getMessage());
-//            // 실패 시 거래 메모 반환
-//            return accountTransaction.getAcctTxntMemo() != null ?
-//                    accountTransaction.getAcctTxntMemo() : "";
-//        }
-//    }
 
     /**
      * 이체 거래의 표시명 조회 (수정된 버전)
